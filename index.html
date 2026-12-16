@@ -14,15 +14,22 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
 
   <title>Grelle</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" href="fonts/figtree-500.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin />
   <style>
+    /* Fonts are kept with the app (no Google Fonts call): faster to open and they work offline */
+    @font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 200 800; font-display: swap; src: url(fonts/bricolage.woff2) format("woff2"); }
+    @font-face { font-family: "Figtree"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/figtree-400.woff2) format("woff2"); }
+    @font-face { font-family: "Figtree"; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/figtree-500.woff2) format("woff2"); }
+    @font-face { font-family: "Figtree"; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/figtree-600.woff2) format("woff2"); }
+    @font-face { font-family: "Figtree"; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/figtree-700.woff2) format("woff2"); }
+    @font-face { font-family: "Figtree"; font-style: normal; font-weight: 800; font-display: swap; src: url(fonts/figtree-800.woff2) format("woff2"); }
+
     /* =====================================================================
        GRELLE — "botanical desk planner" design system
        ===================================================================== */
     :root {
-      --ink: #4a2e25; --ink-2: #6b4a3e; --muted: #8a7268; --faint: #b3a198;
+      --ink: #4a2e25; --ink-2: #6b4a3e; --muted: #765e55; --faint: #b3a198;
       --paper: #fbf8f1; --paper-2: #f1ebdf; --sheet: #ffffff; --sheet-2: #fdfaf4;
       --line: #ece2cf; --line-2: #dccdb1;
       --leaf: #b5737a; --leaf-2: #965860; --leaf-soft: #f3dfe0; --mint: #f2c8cc;
@@ -145,7 +152,8 @@
     .stat { background: var(--sheet); border-radius: var(--r-item); padding: 12px 14px; min-width: 0; box-shadow: var(--lift); }
     .stat-label { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .stat-value { font-family: var(--display); font-size: 17px; font-weight: 700; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.01em; }
-    @media (max-width: 420px) { .stat { padding: 10px 11px; } .stat-value { font-size: 15px; } .stat-label { font-size: 12px; } }
+    @media (max-width: 420px) { .stat { padding: 10px 10px; } .stat-value { font-size: 15px; } .stat-label { font-size: 12px; } }
+    .stat-value.fit, .fact-v.fit { text-overflow: clip; }
     @media (min-width: 640px) { .stat-value { font-size: 22px; } }
 
     /* ---------- Controls ---------- */
@@ -165,7 +173,7 @@
     input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
     .field, .funds-meta > *, .grid-2 > * { min-width: 0; }
     .textarea { height: auto; min-height: 96px; padding: 11px 13px; resize: vertical; line-height: 1.5; }
-    .input:focus, .select:focus, .textarea:focus, .peso-wrap:focus-within { border-color: var(--leaf); background: #fff; box-shadow: 0 0 0 4px rgba(47,125,85,.12); }
+    .input:focus, .select:focus, .textarea:focus, .peso-wrap:focus-within { border-color: var(--leaf); background: #fff; box-shadow: 0 0 0 4px rgba(181,115,122,.18); }
     .peso-wrap { display: flex; align-items: center; background: var(--sheet-2); border: 1px solid var(--line-2); border-radius: var(--r-ctl); padding: 0 12px; height: 44px; width: 100%; transition: border-color .15s, box-shadow .15s; }
     .peso-wrap span { font-size: 14px; font-weight: 600; color: var(--faint); margin-right: 6px; }
     .peso-wrap input { width: 100%; min-width: 0; border: 0; background: transparent; font-size: 16px; font-weight: 600; text-align: right; outline: none; font-variant-numeric: tabular-nums; }
@@ -225,12 +233,13 @@
     .agenda-items { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .agenda-head { display: none; }
     .agenda-syms { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; font-weight: 600; color: var(--ink-2); padding: 2px 2px 0; }
-    .row-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--r-item); background: var(--sheet-2); position: relative; }
-    .row-item::before { content: ""; width: 4px; align-self: stretch; border-radius: 4px; background: var(--line-2); flex-shrink: 0; }
-    .row-main { flex: 1; min-width: 0; cursor: pointer; }
-    .row-title { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px 10px 26px; border-radius: var(--r-item); background: var(--sheet-2); position: relative; }
+    .row-item::before { content: ""; position: absolute; left: 12px; top: 10px; bottom: 10px; width: 4px; border-radius: 4px; background: var(--line-2); }
+    .row-main { flex: 1 1 120px; min-width: 0; cursor: pointer; }
+    .row-title { font-size: 15px; font-weight: 700; overflow: hidden; overflow-wrap: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
     .row-sub { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .row-amt { font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .row-act { display: flex; align-items: center; gap: 10px; margin-left: auto; }
     .row-item .btn-sm { height: 34px; }
     .t-bill::before { background: var(--blush); } .t-bill.paid::before { background: var(--paid); } .t-bill.paid { opacity: .7; }
     .t-vl::before { background: var(--vl); } .t-sl::before { background: var(--sl); } .t-event::before { background: var(--ev); }
@@ -436,7 +445,7 @@
     .swatch { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(74,46,37,.12); }
     .swatch.active { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--leaf); }
     .todo-add { display: grid; grid-template-columns: 1fr 160px auto; gap: 8px; padding: 16px 18px 12px; }
-    @media (max-width: 560px) { .todo-add { grid-template-columns: 1fr auto; } .todo-add .todo-date { grid-column: 1 / 2; } }
+    @media (max-width: 560px) { .todo-add { grid-template-columns: minmax(0,1fr) auto; } .todo-add > .input:first-child { grid-column: 1 / -1; } .todo-add .todo-date { grid-column: 1 / 2; } }
     .todo-row { display: flex; align-items: center; gap: 12px; padding: 12px 18px; }
     .todo-row + .todo-row { border-top: 1px solid var(--line); }
     .tab-chip { padding: 0 14px 0 8px; }
@@ -448,7 +457,7 @@
     .list-note { font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 1px; }
     .fav-ic { width: 26px; text-align: center; color: #c2576a; font-size: 18px; flex-shrink: 0; }
     .list-add { grid-template-columns: 1fr 200px auto; }
-    @media (max-width: 560px) { .list-add { grid-template-columns: 1fr auto; } .list-add .todo-date { grid-column: 1 / 2; } }
+    @media (max-width: 560px) { .list-add { grid-template-columns: minmax(0,1fr) auto; } .list-add > .input:first-child { grid-column: 1 / -1; } .list-add .todo-date { grid-column: 1 / 2; } }
     .check { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-2); background: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: 14px; font-weight: 900; transition: background-color .15s, border-color .15s; }
     .check.on { background: var(--leaf); border-color: var(--leaf); }
     .todo-text { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; word-break: break-word; }
@@ -461,7 +470,7 @@
     .backdrop { position: fixed; inset: 0; background: rgba(74,46,37,.42); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .backdrop.open { display: flex; animation: fade .18s ease; }
     @keyframes fade { from { opacity: 0; } }
-    .dialog { background: var(--sheet); border-radius: 26px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; box-shadow: var(--lift-2); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; animation: pop .22s cubic-bezier(.2,.9,.3,1.2); }
+    .dialog { background: var(--sheet); border-radius: 26px; width: 100%; max-width: 480px; max-height: 90vh; max-height: 90dvh; overflow-y: auto; box-shadow: var(--lift-2); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; animation: pop .22s cubic-bezier(.2,.9,.3,1.2); }
     @keyframes pop { from { transform: translateY(14px) scale(.98); opacity: .4; } }
     .dialog-head { position: sticky; top: 0; z-index: 2; background: var(--sheet); padding: 20px 20px 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .dialog-title { font-size: 21px; font-weight: 700; line-height: 1.15; }
@@ -469,7 +478,7 @@
     .dialog-body { padding: 6px 20px 22px; display: flex; flex-direction: column; gap: 14px; }
     @media (max-width: 600px) {
       .backdrop { align-items: flex-end; padding: 0; }
-      .dialog { max-width: 100%; border-radius: 26px 26px 0 0; max-height: 93vh; padding-bottom: env(safe-area-inset-bottom); animation: up .26s cubic-bezier(.2,.9,.3,1); }
+      .dialog { max-width: 100%; border-radius: 26px 26px 0 0; max-height: 93vh; max-height: 93dvh; padding-bottom: env(safe-area-inset-bottom); animation: up .26s cubic-bezier(.2,.9,.3,1); }
       @keyframes up { from { transform: translateY(60%); } }
       .dialog-head { padding-top: 24px; }
       .dialog-head::before { content: ""; position: absolute; left: 50%; top: 8px; width: 40px; height: 5px; margin-left: -20px; border-radius: 99px; background: var(--line-2); }
@@ -500,6 +509,9 @@
     .toast { position: fixed; left: 50%; bottom: calc(108px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(16px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; box-shadow: var(--lift-2); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 90; max-width: 92vw; text-align: center; }
     @media (min-width: 760px) { .toast { bottom: 28px; } }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    /* While a dialog is open, show messages at the top so they never cover its fields or buttons */
+    body:has(.backdrop.open) .toast { top: calc(14px + env(safe-area-inset-top)); bottom: auto; transform: translateX(-50%) translateY(-16px); }
+    body:has(.backdrop.open) .toast.show { transform: translateX(-50%) translateY(0); }
     .toast.has-action { pointer-events: auto; display: flex; align-items: center; gap: 14px; padding-right: 8px; }
     .toast-undo { border: 0; background: rgba(242,200,204,.2); color: var(--mint); font-weight: 700; font-size: 14px; padding: 7px 14px; border-radius: 999px; }
     .pin { position: fixed; inset: 0; z-index: 95; background: var(--paper); display: flex; align-items: center; justify-content: center; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); }
@@ -610,7 +622,7 @@
         </div>
       </div>
       <div id="year-view" class="hidden" style="flex-direction:column;gap:12px">
-        <div class="legend">
+        <div class="legend hidden">
           <div class="legend-list">
             <span class="legend-item"><i class="dot" style="background:var(--rose-bg);border:1px solid var(--rose-border)"></i>Unpaid</span>
             <span class="legend-item"><i class="dot" style="background:var(--emerald-bg);border:1px solid var(--emerald-border)"></i>Paid</span>
@@ -672,9 +684,9 @@
         <div class="card-header"><div><h2 class="card-title">Progress over time</h2></div></div>
         <div class="card-body">
           <div class="legend-list" style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:8px">
-            <span class="legend-item"><i class="dot" style="background:#16a34a"></i>Remaining</span>
-            <span class="legend-item"><i class="dot" style="background:#2563eb"></i>Savings</span>
-            <span class="legend-item"><i class="dot" style="background:#e11d48"></i>CC</span>
+            <span class="legend-item"><i class="dot" style="background:#5f7f55"></i>Remaining</span>
+            <span class="legend-item"><i class="dot" style="background:#4a2e25"></i>Savings</span>
+            <span class="legend-item"><i class="dot" style="background:#b2423b"></i>CC</span>
           </div>
           <div id="chart"></div>
         </div>
@@ -988,7 +1000,12 @@
       lsSet(LS_KEY, state); saveUI(); setSync('saved'); renderAll();
     }).catch(err => { setSync('error', String(err && err.message || err)); if (err && err.auth && !err.locked) { ui.pin = ''; saveUI(); showPin('Enter your PIN again.'); return; } sync.retry = setTimeout(() => pullNow(true), 20000); });
   }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !ui.dirty) pullNow(true); });
+  document.addEventListener('visibilitychange', () => {
+    if (Backend.mode() === 'local') return;
+    if (document.visibilityState === 'hidden') { if (ui.dirty && !sync.inFlight) { clearTimeout(sync.timer); pushNow(); } return; }
+    if (ui.dirty) pushNow(); else pullNow(true);
+  });
+  window.addEventListener('online', () => { if (Backend.mode() !== 'local' && ui.dirty) { clearTimeout(sync.retry); pushNow(); } });
 
   /* =====================================================================
      NAVIGATION / HEADER
@@ -1007,6 +1024,21 @@
     ({ today: renderToday, calendar: renderCalendar, salary: renderSalary, funds: renderFunds, notes: renderNotes })[ui.tab]();
   }
   function renderAll() { renderHeader(); renderTab(); }
+  // Money totals shrink to fit their box on small phones instead of being cut off ("₱13,50…")
+  function fitText() {
+    fitText.q = 0;
+    const panel = document.getElementById('panel-' + ui.tab) || document.querySelector('main');
+    // read first, then change only the boxes that need it (keeps it fast with long lists)
+    const els = [...panel.querySelectorAll('.stat-value, .fact-v')].filter(el => el.offsetParent && (el.classList.contains('fit') || el.scrollWidth > el.clientWidth + 1));
+    els.forEach(el => {
+      el.style.fontSize = ''; el.classList.remove('fit');
+      let fs = parseFloat(getComputedStyle(el).fontSize), n = 0;
+      while (el.scrollWidth > el.clientWidth + 1 && fs > 11 && n++ < 14) { fs -= 0.5; el.style.fontSize = fs + 'px'; el.classList.add('fit'); }
+    });
+  }
+  function queueFit() { if (!fitText.q) fitText.q = requestAnimationFrame(fitText); }
+  new MutationObserver(queueFit).observe(document.querySelector('main'), { childList: true, subtree: true, characterData: true });
+  window.addEventListener('resize', queueFit);
 
   /* =====================================================================
      ENTRY QUERIES
@@ -1154,7 +1186,7 @@
     const sub = [showDate ? prettyDate(e.year, e.month, e.day) : '', e.time ? fmtTime(e.time) : '', isBill ? (e.paid ? 'Paid' : 'Unpaid') : TYPE_NAME[e.type], e.notes].filter(Boolean).join(', ');
     return `<div class="row-item t-${e.type} ${isBill && e.paid ? 'paid' : ''}">
       <div class="row-main" onclick="openEntryModal(${e.year},${e.month},${e.day},null,'${e.id}')"><div class="row-title">${esc(e.title)}</div><div class="row-sub">${esc(sub)}</div></div>
-      ${isBill ? `<span class="row-amt ${e.paid ? 'green' : 'rose'}">${hasAmt(e.amount) ? php(e.amount) : 'Enter ₱'}</span><button type="button" class="btn btn-sm ${e.paid ? '' : 'btn-primary'}" onclick="togglePaid('${e.id}')">${e.paid ? 'Undo' : 'Paid'}</button>` : ''}
+      ${isBill ? `<div class="row-act"><span class="row-amt ${e.paid ? 'green' : 'rose'}">${hasAmt(e.amount) ? php(e.amount) : 'Enter ₱'}</span><button type="button" class="btn btn-sm ${e.paid ? '' : 'btn-primary'}" onclick="togglePaid('${e.id}')">${e.paid ? 'Undo' : 'Paid'}</button></div>` : ''}
     </div>`;
   }
   function quickAdd(cat) {
@@ -1604,7 +1636,9 @@
     $('cc-grid').innerHTML = CARDS.map(inp).join('');
     $('f-date').value = d.date || todayISO();
     $('f-note').value = d.note || '';
-    recalcFunds(); renderChart(); renderLogs();
+    recalcFunds();
+    const sig = state.logs.map(l => l.id + l.date + l.remaining + l.totalSavings + l.totalExpenses + (l.note || '')).join('|');
+    if (sig !== renderFunds.sig || !$('logs').firstChild) { renderFunds.sig = sig; renderChart(); renderLogs(); }
   }
   function updateDraft(k, v) { state.draftFunds[k] = v; commit(); if (k !== 'date' && k !== 'note') recalcFunds(); }
   function sortedLogs() { return state.logs.slice().sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt); }
@@ -1645,14 +1679,14 @@
     if (mx === mn) mx = mn + 1000; const range = mx - mn;
     const X = i => s.length === 1 ? pL + w / 2 : pL + i / (s.length - 1) * w, Y = v => pT + h - (v - mn) / range * h;
     let svg = '';
-    [mn, mn + range / 2, mx].forEach(v => { const y = Y(v).toFixed(1); svg += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="#dfe5e2" stroke-dasharray="3,3"/><text x="${pL - 6}" y="${+y + 4}" text-anchor="end" font-size="10" fill="#53665c" font-weight="700">${shortPHP(v)}</text>`; });
+    [mn, mn + range / 2, mx].forEach(v => { const y = Y(v).toFixed(1); svg += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="#ece2cf" stroke-dasharray="3,3"/><text x="${pL - 6}" y="${+y + 4}" text-anchor="end" font-size="10" fill="#8a7268" font-weight="700">${shortPHP(v)}</text>`; });
     const line = (p, c) => s.length < 2 ? '' : `<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${s.map((r, i) => X(i).toFixed(1) + ',' + Y(r[p]).toFixed(1)).join(' ')}"/>`;
-    svg += line('totalSavings', '#2563eb') + line('totalExpenses', '#e11d48') + line('remaining', '#16a34a');
+    svg += line('totalSavings', '#4a2e25') + line('totalExpenses', '#b2423b') + line('remaining', '#5f7f55');
     const step = Math.ceil(s.length / 8);
     s.forEach((r, i) => {
       const x = X(i).toFixed(1);
-      svg += `<circle cx="${x}" cy="${Y(r.totalSavings).toFixed(1)}" r="3.5" fill="#2563eb"/><circle cx="${x}" cy="${Y(r.totalExpenses).toFixed(1)}" r="3.5" fill="#e11d48"/><circle cx="${x}" cy="${Y(r.remaining).toFixed(1)}" r="4.2" fill="#16a34a" stroke="#fff" stroke-width="1.2"><title>${esc(r.date)}: ${php(r.remaining)}</title></circle>`;
-      if (i % step === 0 || i === s.length - 1) { const p = parseISO(r.date); svg += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#53665c" font-weight="700">${MON[p.m] || ''} ${p.d}</text>`; }
+      svg += `<circle cx="${x}" cy="${Y(r.totalSavings).toFixed(1)}" r="3.5" fill="#4a2e25"/><circle cx="${x}" cy="${Y(r.totalExpenses).toFixed(1)}" r="3.5" fill="#b2423b"/><circle cx="${x}" cy="${Y(r.remaining).toFixed(1)}" r="4.2" fill="#5f7f55" stroke="#fff" stroke-width="1.2"><title>${esc(r.date)}: ${php(r.remaining)}</title></circle>`;
+      if (i % step === 0 || i === s.length - 1) { const p = parseISO(r.date); svg += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#8a7268" font-weight="700">${MON[p.m] || ''} ${p.d}</text>`; }
     });
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible" role="img" aria-label="Funds progress chart">${svg}</svg>`;
   }
@@ -1716,7 +1750,7 @@
       $('notes-area').innerHTML = `<div class="card"><div class="todo-add">
           <input type="text" id="todo-text" class="input" placeholder="Add a to-do…" onkeydown="if(event.key==='Enter') addTodo()" />
           <input type="date" id="todo-due" class="input todo-date" title="Due date (optional)" />
-          <button type="button" class="btn btn-primary" style="height:38px" onclick="addTodo()">Add</button></div>
+          <button type="button" class="btn btn-primary" style="height:44px" onclick="addTodo()">Add</button></div>
         ${open.length ? open.map(todoRow).join('') : '<div class="empty-note">No open to-dos ✨</div>'}
         ${done.length ? `<div class="section-label">Done (${done.length})</div>` + done.slice(0, 30).map(todoRow).join('') + `<div style="padding:8px 14px 12px"><button type="button" class="btn btn-sm" onclick="clearDone()">Clear done</button></div>` : ''}</div>`;
       return;
