@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#fbf8f1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Grelle" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="application-name" content="Grelle" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+
+  <title>Grelle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       GRELLE — "botanical desk planner" design system
+       ===================================================================== */
+    :root {
+      --ink: #4a2e25; --ink-2: #6b4a3e; --muted: #8a7268; --faint: #b3a198;
+      --paper: #fbf8f1; --paper-2: #f1ebdf; --sheet: #ffffff; --sheet-2: #fdfaf4;
+      --line: #ece2cf; --line-2: #dccdb1;
+      --leaf: #b5737a; --leaf-2: #965860; --leaf-soft: #f3dfe0; --mint: #f2c8cc;
+      --blush: #b2423b; --blush-bg: #f9e0da; --blush-line: #e9b2a8;
+      --paid: #5f7f55; --paid-bg: #e6eedc;
+      --vl: #3f6e9e; --vl-bg: #e0ebf6; --sl: #a06a1e; --sl-bg: #f8ecd0;
+      --ev: #7a5195; --ev-bg: #efe6f5; --rem: #2d7570; --rem-bg: #dcefec; --hol: #b5562c; --hol-bg: #fbe6da;
+      --duty: #c2650f; --duty-bg: #fde8d2;
+      --shade-pyellow: #fdf3c4; --shade-byellow: #ffe45c; --shade-pblue: #dcebfb;
+      --r-sheet: 22px; --r-item: 14px; --r-ctl: 12px;
+      --lift: 0 1px 0 rgba(74,46,37,.04), 0 10px 28px -16px rgba(74,46,37,.30);
+      --lift-2: 0 24px 60px -20px rgba(74,46,37,.45);
+      --display: "Bricolage Grotesque", "Figtree", -apple-system, "Segoe UI", sans-serif;
+      --text: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --side: 248px;
+      /* legacy aliases used by inline styles in the app */
+      --text-muted: var(--muted); --text-faint: var(--faint); --text-main: var(--ink);
+      --forest-50: #fbf3f0; --forest-100: var(--leaf-soft); --forest-700: var(--leaf); --forest-800: var(--leaf-2); --forest-900: var(--ink);
+      --rose-text: var(--blush); --rose-bg: var(--blush-bg); --rose-border: var(--blush-line); --rose-line: var(--blush);
+      --emerald-text: var(--paid); --emerald-bg: var(--paid-bg); --emerald-border: #bccfae; --emerald-line: var(--paid);
+      --blue-text: var(--vl); --blue-bg: var(--vl-bg); --blue-line: var(--vl);
+      --amber-text: var(--sl); --amber-bg: var(--sl-bg); --amber-line: var(--sl);
+      --violet-bg: var(--ev-bg); --violet-text: var(--ev); --teal-bg: var(--rem-bg); --teal-text: var(--rem);
+      --border: var(--line); --border-strong: var(--line-2); --bg-subtle: var(--sheet-2);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { background: var(--paper); color: var(--ink); font-family: var(--text); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased; overflow-x: hidden; padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2.5px solid var(--leaf); outline-offset: 2px; border-radius: 6px; }
+    .hidden { display: none !important; }
+    .num, .stat-value, .row-amt, .ans-v, .lm-v, .mp-r, .sal-meta, .sal-foot { font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .green { color: var(--paid); } .rose { color: var(--blush); } .forest { color: var(--leaf-2); }
+    h1, h2, h3, .card-title, .dialog-title { font-family: var(--display); letter-spacing: -.01em; }
+
+    /* ---------- App frame: top bar (phone/tablet) → sidebar (desktop) ---------- */
+    .app-header { position: sticky; top: 0; z-index: 40; background: var(--paper); padding-top: env(safe-area-inset-top); box-shadow: 0 1px 0 rgba(74,46,37,.06); }
+    .header-top { max-width: 1120px; margin: 0 auto; padding: 10px 14px; display: flex; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; margin-right: auto; }
+    .brand-badge { width: 38px; height: 38px; border-radius: 12px; overflow: hidden; flex-shrink: 0; box-shadow: 0 6px 14px -6px rgba(74,46,37,.55); }
+    .brand-badge svg { width: 100%; height: 100%; display: block; }
+    .brand-title { font-family: var(--display); font-size: 19px; font-weight: 700; line-height: 1; letter-spacing: -.02em; color: var(--ink); white-space: nowrap; }
+    @media (max-width: 400px) { .brand-title span { display: none; } }
+    .brand-title span { font-weight: 400; color: var(--leaf); }
+    .brand-sub { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: nowrap; }
+    .sync-pill { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--sheet); font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+    .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); flex-shrink: 0; }
+    .sync-pill.saved .sync-dot { background: #7fa66f; box-shadow: 0 0 0 3px rgba(127,166,111,.2); }
+    .sync-pill.saving .sync-dot, .sync-pill.pending .sync-dot, .sync-pill.loading .sync-dot { background: #e0a526; animation: pulse 1s infinite; }
+    .sync-pill.error .sync-dot { background: var(--blush); }
+    @keyframes pulse { 50% { opacity: .3; } }
+    .year-seg { display: inline-flex; background: var(--paper-2); border-radius: 999px; padding: 3px; flex-shrink: 0; }
+    .year-seg button { border: 0; background: transparent; color: var(--muted); font-family: var(--display); font-size: 13.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; transition: background-color .15s, color .15s; }
+    .year-seg button.active { background: var(--ink); color: #fff; }
+    .icon-btn { width: 38px; height: 38px; border-radius: 999px; border: 1px solid var(--line); background: var(--sheet); color: var(--ink-2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .icon-btn svg { width: 18px; height: 18px; }
+
+    /* Phone: floating dock */
+    .nav { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 45; background: var(--ink); border-radius: 24px; box-shadow: var(--lift-2); padding: 6px; }
+    .nav-inner { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+    .nav-tab { appearance: none; border: 0; background: transparent; color: rgba(255,255,255,.62); font-size: 11px; font-weight: 600; padding: 7px 2px 6px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; gap: 3px; transition: background-color .2s, color .2s; }
+    .nav-tab svg { width: 22px; height: 22px; }
+    .nav-tab.active { background: rgba(242,200,204,.18); color: var(--mint); }
+    @media (max-width: 440px) { .sync-text { display: none; } .sync-pill { width: 38px; padding: 0; justify-content: center; } .brand-sub { display: none; } }
+    @media (max-width: 370px) { .brand-title span { display: none; } .year-seg button { padding: 6px 9px; font-size: 12.5px; } .header-top { gap: 6px; padding: 9px 10px; } }
+
+    /* Tablet: tabs under the bar */
+    @media (min-width: 760px) {
+      body { padding-bottom: 48px; }
+      .nav { position: static; background: transparent; box-shadow: none; border-radius: 0; padding: 0 14px 10px; max-width: 1120px; margin: 0 auto; }
+      .nav-inner { display: flex; gap: 6px; }
+      .nav-tab { flex-direction: row; gap: 8px; font-size: 14px; padding: 9px 16px; color: var(--muted); border-radius: 999px; }
+      .nav-tab svg { width: 18px; height: 18px; }
+      .nav-tab.active { background: var(--ink); color: #fff; }
+    }
+    /* Desktop: sidebar */
+    @media (min-width: 1100px) {
+      .app-header { position: fixed; inset: 0 auto 0 0; width: var(--side); background: var(--ink); color: #fff; display: flex; flex-direction: column; padding: 22px 16px; box-shadow: none; }
+      .header-top { flex-direction: column; align-items: stretch; padding: 0; gap: 14px; margin: 0; }
+      .brand { margin: 0 0 6px 4px; }
+      .brand-title { color: #fff; } .brand-title span { color: var(--mint); } .brand-sub { color: rgba(255,255,255,.55); }
+      .year-seg { order: 3; background: rgba(255,255,255,.08); align-self: stretch; }
+      .year-seg button { flex: 1; color: rgba(255,255,255,.7); }
+      .year-seg button.active { background: var(--mint); color: var(--ink); }
+      .sync-pill { order: 4; background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.1); color: rgba(255,255,255,.75); justify-content: flex-start; }
+      .icon-btn { position: absolute; bottom: 22px; left: 16px; width: auto; padding: 0 14px; border-radius: 12px; gap: 8px; background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.1); color: rgba(255,255,255,.8); }
+      .icon-btn::after { content: "Settings"; font-size: 13.5px; font-weight: 600; }
+      .nav { padding: 18px 0 0; margin: 0; }
+      .nav-inner { flex-direction: column; gap: 2px; }
+      .nav-tab { justify-content: flex-start; color: rgba(255,255,255,.66); padding: 11px 14px; border-radius: 12px; font-size: 14.5px; }
+      .nav-tab:hover { background: rgba(255,255,255,.05); color: #fff; }
+      .nav-tab.active { background: rgba(242,200,204,.16); color: var(--mint); }
+      .main { margin-left: var(--side); }
+      .toast { left: calc(50% + var(--side) / 2) !important; }
+    }
+
+    /* ---------- Layout ---------- */
+    .main { width: auto; max-width: 1120px; margin: 0 auto; padding: 6px 12px 12px; }
+    @media (min-width: 760px) { .main { padding: 10px 20px 20px; } }
+    @media (min-width: 1100px) { .main { max-width: none; margin-left: var(--side); padding: 32px 40px 40px; } .main > .panel { max-width: 1080px; margin: 0 auto; } }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+    .panel-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; }
+    .panel-title { font-family: var(--display); font-size: 30px; font-weight: 700; letter-spacing: -.025em; line-height: 1.1; margin: 4px 2px 2px; }
+    .panel-lede { color: var(--muted); font-size: 14px; margin: 0 2px 4px; }
+    .card { background: var(--sheet); border-radius: var(--r-sheet); box-shadow: var(--lift); overflow: hidden; }
+    .card-header { padding: 16px 18px 10px; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+    .card-title { font-size: 18px; font-weight: 700; line-height: 1.2; }
+    .card-subtitle { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .card-body { padding: 6px 18px 18px; }
+    .empty-note { padding: 22px 18px 26px; text-align: center; font-size: 14px; color: var(--muted); }
+    .empty-art { font-size: 28px; display: block; margin-bottom: 6px; }
+    .two-col { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 900px) { .two-col { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; } }
+    .stats-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .stats-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 720px) { .stats-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .stats-3 { gap: 12px; } }
+    .stat { background: var(--sheet); border-radius: var(--r-item); padding: 12px 14px; min-width: 0; box-shadow: var(--lift); }
+    .stat-label { font-size: 12.5px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stat-value { font-family: var(--display); font-size: 17px; font-weight: 700; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.01em; }
+    @media (max-width: 420px) { .stat { padding: 10px 11px; } .stat-value { font-size: 15px; } .stat-label { font-size: 12px; } }
+    @media (min-width: 640px) { .stat-value { font-size: 22px; } }
+
+    /* ---------- Controls ---------- */
+    .btn { height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--sheet); font-size: 14px; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform .1s, background-color .15s; }
+    .btn:active, .chip:active, .paid-btn:active, .check:active, .cat-btn:active { transform: scale(.96); }
+    .btn-primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+    .btn-primary:hover { background: var(--ink-2); }
+    .btn-danger { background: var(--blush-bg); border-color: var(--blush-line); color: var(--blush); }
+    .btn-mint { background: var(--mint); border-color: var(--mint); color: var(--ink); font-weight: 700; }
+    .btn-sm { height: 32px; padding: 0 12px; font-size: 13px; }
+    .btn-block { width: 100%; height: 48px; font-size: 15px; font-weight: 700; }
+    .btn-today { height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--sheet); color: var(--ink-2); font-size: 13.5px; font-weight: 600; }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field-label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+    .input, .select, .textarea { height: 44px; padding: 0 13px; border-radius: var(--r-ctl); border: 1px solid var(--line-2); background: var(--sheet-2); font-size: 16px; font-weight: 500; width: 100%; outline: none; transition: border-color .15s, background-color .15s, box-shadow .15s; }
+    input[type="date"].input, input[type="time"].input { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; display: block; text-align: left; line-height: 44px; }
+    input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+    .field, .funds-meta > *, .grid-2 > * { min-width: 0; }
+    .textarea { height: auto; min-height: 96px; padding: 11px 13px; resize: vertical; line-height: 1.5; }
+    .input:focus, .select:focus, .textarea:focus, .peso-wrap:focus-within { border-color: var(--leaf); background: #fff; box-shadow: 0 0 0 4px rgba(47,125,85,.12); }
+    .peso-wrap { display: flex; align-items: center; background: var(--sheet-2); border: 1px solid var(--line-2); border-radius: var(--r-ctl); padding: 0 12px; height: 44px; width: 100%; transition: border-color .15s, box-shadow .15s; }
+    .peso-wrap span { font-size: 14px; font-weight: 600; color: var(--faint); margin-right: 6px; }
+    .peso-wrap input { width: 100%; min-width: 0; border: 0; background: transparent; font-size: 16px; font-weight: 600; text-align: right; outline: none; font-variant-numeric: tabular-nums; }
+    .seg { display: inline-flex; background: var(--paper-2); border-radius: 999px; padding: 3px; }
+    .seg button { border: 0; background: transparent; padding: 7px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+    .seg button.active { background: var(--sheet); color: var(--ink); box-shadow: 0 1px 3px rgba(74,46,37,.15); }
+    .switch { position: relative; width: 46px; height: 28px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch i { position: absolute; inset: 0; background: var(--line-2); border-radius: 999px; transition: .2s; }
+    .switch i::before { content: ""; position: absolute; width: 22px; height: 22px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+    .switch input:checked + i { background: var(--leaf); }
+    .switch input:checked + i::before { transform: translateX(18px); }
+    .switch input:focus-visible + i { outline: 2.5px solid var(--leaf); outline-offset: 2px; }
+    .word { margin: 0; padding: 14px 18px 14px 20px; background: var(--sheet); border-radius: var(--r-item); box-shadow: var(--lift); border-left: 4px solid var(--leaf); }
+    .word blockquote { font-family: var(--display); font-size: 16.5px; font-weight: 500; line-height: 1.4; color: var(--ink); letter-spacing: -.005em; }
+    .word figcaption { margin-top: 6px; font-size: 13px; font-weight: 600; color: var(--leaf-2); }
+    @media (min-width: 760px) { .word blockquote { font-size: 19px; } }
+    .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: 0 -2px; }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip { flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px 0 8px; border-radius: 999px; border: 1px solid var(--line); background: var(--sheet); font-size: 14px; font-weight: 600; color: var(--ink); box-shadow: 0 1px 0 rgba(74,46,37,.04); }
+    .chip i { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-style: normal; font-size: 14px; font-weight: 800; }
+
+    /* ---------- Today: the tear-off page ---------- */
+    .today-top { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center; padding: 6px 2px 2px; }
+    .tear { position: relative; width: 118px; background: var(--sheet); border-radius: 18px; box-shadow: var(--lift); text-align: center; overflow: hidden; }
+    .tear::before, .tear::after { content: ""; position: absolute; top: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 1px 2px rgba(0,0,0,.25); z-index: 2; }
+    .tear::before { left: 30px; } .tear::after { right: 30px; }
+    .tear-month { background: var(--leaf); color: #fff; font-family: var(--display); font-weight: 600; font-size: 14px; padding: 22px 6px 7px; letter-spacing: .01em; }
+    .tear-day { font-family: var(--display); font-weight: 800; font-size: 72px; line-height: .95; letter-spacing: -.05em; color: var(--ink); padding: 10px 0 2px; }
+    .tear-wd { font-size: 13px; font-weight: 600; color: var(--muted); padding-bottom: 12px; }
+    .tear-edge { height: 7px; background: radial-gradient(circle at 5px -1px, transparent 5px, var(--paper-2) 5.5px) 0 0 / 10px 7px repeat-x; }
+    .greet { font-size: 27px; font-weight: 700; line-height: 1.12; letter-spacing: -.025em; }
+    .greet-sub { color: var(--ink-2); font-size: 15px; margin-top: 6px; max-width: 44ch; }
+    .greet-sub b { font-weight: 700; }
+    .greet-sub .alert { color: var(--blush); font-weight: 700; }
+    @media (min-width: 760px) { .tear { width: 150px; } .tear-day { font-size: 96px; } .tear-month { font-size: 16px; } .greet { font-size: 36px; } .greet-sub { font-size: 16px; } }
+    @media (max-width: 370px) { .tear { width: 98px; } .tear-day { font-size: 58px; } .greet { font-size: 22px; } }
+    .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .fact { background: var(--sheet); border-radius: var(--r-item); padding: 12px 13px; box-shadow: var(--lift); min-width: 0; }
+    .fact-l { font-size: 12.5px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fact-v { font-family: var(--display); font-size: 20px; font-weight: 700; letter-spacing: -.02em; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fact-s { font-size: 12px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fact .bar { margin-top: 8px; height: 6px; }
+    @media (min-width: 760px) { .fact { padding: 16px 18px; } .fact-v { font-size: 26px; } }
+    .alert-sheet { background: var(--blush-bg); border-radius: var(--r-sheet); padding: 4px 0 8px; }
+    .alert-sheet .card-title { color: var(--blush); }
+    .alert-sheet .row-item { background: rgba(255,255,255,.75); }
+
+    /* Timeline (agenda) */
+    .agenda-day { display: grid; grid-template-columns: 54px minmax(0, 1fr); gap: 12px; padding: 10px 18px; }
+    .agenda-day + .agenda-day { border-top: 1px solid var(--line); }
+    .agenda-date { text-align: center; padding-top: 2px; }
+    .agenda-date b { display: block; font-family: var(--display); font-size: 24px; font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+    .agenda-date span { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 3px; }
+    .agenda-date.is-today b { color: #fff; background: var(--leaf); border-radius: 12px; padding: 6px 0; }
+    .agenda-date.is-today span { color: var(--leaf); }
+    .agenda-items { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .agenda-head { display: none; }
+    .agenda-syms { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; font-weight: 600; color: var(--ink-2); padding: 2px 2px 0; }
+    .row-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--r-item); background: var(--sheet-2); position: relative; }
+    .row-item::before { content: ""; width: 4px; align-self: stretch; border-radius: 4px; background: var(--line-2); flex-shrink: 0; }
+    .row-main { flex: 1; min-width: 0; cursor: pointer; }
+    .row-title { font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row-sub { font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .row-amt { font-size: 14px; font-weight: 700; white-space: nowrap; }
+    .row-item .btn-sm { height: 34px; }
+    .t-bill::before { background: var(--blush); } .t-bill.paid::before { background: var(--paid); } .t-bill.paid { opacity: .7; }
+    .t-vl::before { background: var(--vl); } .t-sl::before { background: var(--sl); } .t-event::before { background: var(--ev); }
+    .t-reminder::before { background: var(--rem); } .t-duty::before { background: var(--duty); } .t-hol { background: var(--hol-bg); } .t-hol::before { background: var(--hol); } .t-todo::before { background: var(--leaf); }
+    .leave-row { display: flex; flex-direction: column; gap: 7px; }
+    .leave-row + .leave-row { margin-top: 14px; }
+    .leave-top { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 600; }
+    .leave-top .num { color: var(--muted); font-weight: 500; font-size: 13px; }
+    .bar { height: 8px; background: var(--paper-2); border-radius: 999px; overflow: hidden; }
+    .bar i { display: block; height: 100%; border-radius: 999px; transition: width .4s ease; }
+    .section-h { display: flex; justify-content: space-between; align-items: baseline; margin: 8px 4px -4px; }
+    .section-h h2 { font-size: 20px; font-weight: 700; }
+
+    /* ---------- Calendar ---------- */
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 2px; }
+    .month-nav { display: flex; align-items: center; gap: 4px; }
+    .arrow-btn { width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--sheet); font-size: 20px; line-height: 1; color: var(--ink-2); display: flex; align-items: center; justify-content: center; }
+    .month-select { height: 44px; padding: 0 6px; border: 0; background: transparent; font-family: var(--display); font-size: 24px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); appearance: none; -webkit-appearance: none; cursor: pointer; text-align: center; }
+    .month-select:focus-visible { outline: 2.5px solid var(--leaf); }
+    .toolbar-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    @media (max-width: 600px) {
+      .month-nav { width: 100%; justify-content: space-between; }
+      .month-select { flex: 1; font-size: 22px; }
+      .toolbar-right { width: 100%; }
+      .toolbar-right .seg { flex: 1; } .toolbar-right .seg button { flex: 1; }
+    }
+    .year-badge { font-family: var(--display); font-size: 24px; font-weight: 700; }
+    .cal-card { border-radius: var(--r-sheet); }
+    .wk-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--sheet); border-bottom: 1px solid var(--line); }
+    .wk-cell { text-align: center; font-size: 12px; font-weight: 700; color: var(--muted); padding: 11px 0 9px; }
+    .wk-cell.we { color: var(--leaf); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-auto-rows: minmax(84px, auto); background: var(--line); gap: 1px; }
+    @media (min-width: 640px) { .cal-grid { grid-auto-rows: minmax(112px, auto); } }
+    .day-cell { background: var(--sheet); padding: 4px 2px 5px; display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow: hidden; cursor: pointer; transition: background-color .12s; }
+    .day-cell:hover { background: #fbf4ee; }
+    .day-cell.we { background: #fdf9f1; }
+    .day-cell.empty { background: var(--sheet-2); cursor: default; pointer-events: none; }
+    .day-num { font-family: var(--display); font-size: 12.5px; font-weight: 600; line-height: 1; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; align-self: flex-start; color: var(--ink-2); }
+    .day-cell.hol .day-num { color: var(--hol); }
+    .day-cell.today { box-shadow: inset 0 0 0 2px var(--leaf); }
+    .day-cell.today .day-num { background: var(--leaf); color: #fff; font-weight: 700; }
+    .cal-pills { display: flex; flex-direction: column; gap: 2px; width: 100%; min-width: 0; }
+    .cal-pill { display: flex; flex-direction: column; align-items: flex-start; width: 100%; min-width: 0; padding: 2px 3px; border-radius: 5px; line-height: 1.15; white-space: nowrap; overflow: hidden; }
+    .pill-t { display: block; width: 100%; font-size: clamp(7px, 1.8vw, 9px); font-weight: 700; letter-spacing: -.03em; white-space: nowrap; overflow: hidden; }
+    .pill-a { display: block; width: 100%; font-size: clamp(6.5px, 1.65vw, 8.4px); font-weight: 600; opacity: .85; white-space: nowrap; }
+    @media (min-width: 640px) {
+      .day-cell { padding: 7px 6px 8px; gap: 4px; }
+      .day-num { font-size: 14px; width: 28px; height: 28px; }
+      .cal-pill { padding: 3px 7px; border-radius: 7px; }
+      .pill-t { font-size: 11.5px; letter-spacing: 0; text-overflow: ellipsis; }
+      .pill-a { font-size: 10.5px; }
+    }
+    .pill-vl { background: var(--vl-bg); color: var(--vl); }
+    .pill-sl { background: var(--sl-bg); color: var(--sl); }
+    .pill-unpaid { background: var(--blush-bg); color: var(--blush); }
+    .pill-paid { background: var(--paid-bg); color: var(--paid); }
+    .pill-paid .pill-t { text-decoration: line-through; text-decoration-thickness: 1px; }
+    .pill-event { background: var(--ev-bg); color: var(--ev); }
+    .pill-rem { background: var(--rem-bg); color: var(--rem); }
+    .pill-duty { background: var(--duty-bg); color: var(--duty); }
+    .day-top { display: flex; align-items: center; justify-content: space-between; gap: 2px; min-width: 0; }
+    .day-sym { display: inline-flex; gap: 1px; font-size: 10px; line-height: 1; padding-right: 1px; }
+    .day-sym i { font-style: normal; }
+    @media (min-width: 640px) { .day-sym { font-size: 13px; gap: 2px; } }
+    .sym-star { color: #c8961a; } .sym-travel { color: #3f6e9e; } .sym-heart { color: #c2576a; }
+    .day-cell.shade-pyellow, .day-cell.shade-pyellow:hover { background: var(--shade-pyellow); }
+    .day-cell.shade-byellow, .day-cell.shade-byellow:hover { background: var(--shade-byellow); }
+    .day-cell.shade-pblue, .day-cell.shade-pblue:hover { background: var(--shade-pblue); }
+    .mini-sym { font-size: 7px; margin-left: 1px; color: var(--ink-2); }
+    .mark-box { background: var(--sheet-2); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .mark-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .shade-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line-2); font-size: 14px; color: var(--faint); }
+    .shade-btn.active { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--ink); }
+    .mark-sep { width: 1px; height: 26px; background: var(--line-2); margin: 0 4px; }
+    .sym-btn { width: 40px; height: 34px; border-radius: 999px; border: 1px solid var(--line-2); background: var(--sheet); font-size: 17px; line-height: 1; opacity: .55; }
+    .sym-btn.active { opacity: 1; background: var(--leaf-soft); border-color: var(--leaf); }
+    .pill-hol { background: transparent; color: var(--hol); padding-left: 2px; }
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 12px 14px 2px; font-size: 12.5px; color: var(--muted); }
+    .cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .cal-legend .lg { width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line-2); display: inline-block; }
+    .swipe-hint { text-align: center; font-size: 12px; color: var(--faint); padding: 10px 0 12px; }
+    @media (min-width: 760px) { .swipe-hint { font-size: 0; padding: 4px 0; } }
+    .month-progress { display: flex; align-items: center; gap: 12px; padding: 0 4px; }
+    .month-progress .bar { flex: 1; height: 8px; background: var(--paper-2); }
+    .month-progress .mp-l { font-size: 13.5px; font-weight: 600; white-space: nowrap; color: var(--ink-2); }
+    .month-progress .mp-r { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+    .pay-row { padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .pay-row + .pay-row { border-top: 1px solid var(--line); }
+    .pay-left { display: flex; align-items: center; gap: 12px; min-width: 150px; flex: 1; }
+    .due-box { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 48px; height: 52px; background: var(--sheet-2); border: 1px solid var(--line); border-radius: 12px; flex-shrink: 0; }
+    .due-box span { font-size: 10.5px; font-weight: 600; color: var(--muted); }
+    .due-box input { width: 40px; border: 0; background: transparent; text-align: center; font-family: var(--display); font-size: 19px; font-weight: 700; color: var(--ink); outline: none; padding: 0; }
+    .pay-name { font-size: 15.5px; font-weight: 700; }
+    .pay-name.paid { text-decoration: line-through; color: var(--muted); }
+    .pay-tag { font-size: 12.5px; color: var(--muted); }
+    .pay-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .pay-right .peso-wrap { width: 128px; height: 42px; }
+    .paid-btn { height: 42px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 700; border: 1px solid var(--blush-line); background: var(--blush-bg); color: var(--blush); min-width: 84px; transition: background-color .15s, color .15s; }
+    .paid-btn.is-paid { border-color: #bccfae; background: var(--paid-bg); color: var(--paid); }
+    .x-btn { width: 38px; height: 42px; border-radius: 999px; border: 0; background: transparent; color: var(--faint); font-size: 20px; }
+    .x-btn:hover { color: var(--blush); background: var(--blush-bg); }
+
+    .legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); padding: 0 4px; }
+    .legend-list { display: flex; flex-wrap: wrap; gap: 12px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .year-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 1250px) { .year-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 760px) { .year-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+    @media (max-width: 420px) { .year-grid { grid-template-columns: 1fr; } }
+    .mini { background: var(--sheet); border-radius: 18px; box-shadow: var(--lift); overflow: hidden; }
+    .mini-head { padding: 12px 14px 6px; display: flex; justify-content: space-between; align-items: baseline; cursor: pointer; }
+    .mini-name { font-family: var(--display); font-size: 16px; font-weight: 700; }
+    .mini-head.current .mini-name { color: var(--leaf); }
+    .mini-sum { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .mini-wk { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0 6px; }
+    .mini-wk div { text-align: center; font-size: 10.5px; font-weight: 700; color: var(--faint); padding: 3px 0; }
+    .mini-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 2px 6px 10px; gap: 2px; }
+    .mini-day { aspect-ratio: 1/1; min-height: 26px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 11.5px; font-weight: 600; cursor: pointer; color: var(--ink-2); }
+    .mini-day:hover { background: var(--paper); }
+    .mini-day.empty { pointer-events: none; }
+    .mini-day.today { background: var(--leaf) !important; color: #fff !important; }
+    .mini-day.hol { color: var(--hol); }
+    .st-unpaid { background: var(--blush-bg); color: var(--blush) !important; }
+    .st-paid { background: var(--paid-bg); color: var(--paid) !important; }
+    .st-vl { background: var(--vl-bg); color: var(--vl) !important; }
+    .st-sl { background: var(--sl-bg); color: var(--sl) !important; }
+    .st-event { background: var(--ev-bg); color: var(--ev) !important; }
+    .st-reminder { background: var(--rem-bg); color: var(--rem) !important; }
+    .st-duty { background: var(--duty-bg); color: var(--duty) !important; }
+    .mini-dots { display: none; }
+
+    /* ---------- Salary ---------- */
+    .sal-list { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 760px) { .sal-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1300px) { .sal-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .sal-card { background: var(--sheet); border-radius: 18px; padding: 14px 16px; box-shadow: var(--lift); display: flex; flex-direction: column; gap: 12px; }
+    .sal-card.current { box-shadow: 0 0 0 2px var(--leaf), var(--lift); }
+    .sal-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .sal-title { font-family: var(--display); font-size: 17px; font-weight: 700; }
+    .sal-meta { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .sal-foot { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--muted); padding-top: 10px; border-top: 1px dashed var(--line-2); }
+
+    /* ---------- Funds ---------- */
+    .funds-meta { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 4px 18px 0; }
+    @media (min-width: 540px) { .funds-meta { grid-template-columns: minmax(0, 190px) minmax(0, 1fr); } }
+    .funds-grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 14px 18px 16px; }
+    @media (min-width: 900px) { .funds-grid { grid-template-columns: 1.3fr .7fr; } }
+    .fbox { border-radius: 16px; padding: 14px; background: var(--sheet-2); display: flex; flex-direction: column; gap: 12px; }
+    .fbox.cc { background: #fcf0ec; }
+    .fbox-title { font-family: var(--display); font-size: 15.5px; font-weight: 700; display: flex; justify-content: space-between; }
+    .fbox.cc .fbox-title { color: var(--blush); }
+    .acc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .acc-grid.one { grid-template-columns: 1fr; }
+    .answer { margin: 0 18px 18px; background: var(--ink); color: #fff; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+    .ans-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 560px) { .ans-grid { grid-template-columns: 1fr 1fr; } .ans-cell.hl { grid-column: 1 / -1; } }
+    .ans-cell { border-radius: 12px; padding: 4px 2px; }
+    .ans-cell.hl { background: rgba(242,200,204,.14); padding: 10px 14px; }
+    .ans-l { font-size: 12.5px; font-weight: 600; color: rgba(255,255,255,.7); }
+    .ans-v { font-family: var(--display); font-size: 20px; font-weight: 700; margin-top: 2px; letter-spacing: -.01em; }
+    .ans-cell.hl .ans-v { font-size: 28px; }
+    .util-wrap { height: 6px; border-radius: 999px; background: rgba(255,255,255,.14); overflow: hidden; }
+    .util-fill { height: 100%; background: #f2a59b; width: 0; transition: width .3s; border-radius: 999px; }
+    .ans-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: rgba(255,255,255,.85); }
+    .debt-list { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 900px) { .debt-list { grid-template-columns: 1fr 1fr; } }
+    .debt { background: var(--sheet); border-radius: 18px; box-shadow: var(--lift); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .debt.settled { opacity: .75; }
+    .debt-top { display: flex; justify-content: space-between; gap: 12px; }
+    .debt-name { font-family: var(--display); font-size: 18px; font-weight: 700; }
+    .debt-sub { font-size: 13px; color: var(--muted); }
+    .debt-bal { text-align: right; white-space: nowrap; }
+    .debt-bal b { display: block; font-family: var(--display); font-size: 20px; color: var(--blush); }
+    .debt.settled .debt-bal b { color: var(--paid); }
+    .debt-bal span { font-size: 12px; color: var(--muted); }
+    .pay-hist { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pay-hist span { font-size: 12.5px; background: var(--paid-bg); color: var(--paid); border-radius: 999px; padding: 4px 6px 4px 10px; display: inline-flex; align-items: center; gap: 4px; }
+    .pay-hist button { border: 0; background: transparent; color: inherit; font-size: 15px; width: 20px; height: 20px; border-radius: 50%; opacity: .6; }
+    .log-item { padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+    .log-item + .log-item { border-top: 1px solid var(--line); }
+    .log-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+    .log-date { font-family: var(--display); font-size: 16px; font-weight: 700; }
+    .log-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; background: var(--sheet-2); border-radius: 12px; padding: 10px 12px; }
+    .lm-l { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .lm-v { font-weight: 700; font-size: 14px; margin-top: 1px; }
+
+    /* ---------- Notes ---------- */
+    .notes-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .notes-bar .input { flex: 1; min-width: 180px; border-radius: 999px; background: var(--sheet); padding-left: 18px; }
+    .notes-grid { columns: 2 170px; column-gap: 10px; }
+    @media (min-width: 1100px) { .notes-grid { columns: 3 220px; column-gap: 14px; } }
+    .note-card { break-inside: avoid; margin-bottom: 10px; border-radius: 18px; padding: 15px 16px; cursor: pointer; display: flex; flex-direction: column; gap: 7px; box-shadow: var(--lift); transition: transform .15s; }
+    .note-card:active { transform: scale(.98); }
+    .note-title { font-family: var(--display); font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; gap: 6px; word-break: break-word; line-height: 1.25; }
+    .note-body { font-size: 14px; color: #5a4038; white-space: pre-wrap; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 9; -webkit-box-orient: vertical; overflow: hidden; }
+    .note-date { font-size: 12px; color: rgba(74,46,37,.5); }
+    .nc-yellow { background: #fbf1c8; } .nc-green { background: #e3ecd9; } .nc-blue { background: #dde9f7; }
+    .nc-pink { background: #f9e1e6; } .nc-purple { background: #ebe3f6; } .nc-white { background: #ffffff; }
+    .swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+    .swatch { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(74,46,37,.12); }
+    .swatch.active { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--leaf); }
+    .todo-add { display: grid; grid-template-columns: 1fr 160px auto; gap: 8px; padding: 16px 18px 12px; }
+    @media (max-width: 560px) { .todo-add { grid-template-columns: 1fr auto; } .todo-add .todo-date { grid-column: 1 / 2; } }
+    .todo-row { display: flex; align-items: center; gap: 12px; padding: 12px 18px; }
+    .todo-row + .todo-row { border-top: 1px solid var(--line); }
+    .tab-chip { padding: 0 14px 0 8px; }
+    .tab-chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .tab-chip.active i { background: rgba(255,255,255,.14); }
+    .tab-chip i { background: var(--paper); font-size: 13px; }
+    .tab-chip em { font-style: normal; font-size: 12px; font-weight: 700; background: var(--leaf-soft); color: var(--leaf-2); border-radius: 999px; padding: 1px 7px; }
+    .tab-chip.active em { background: var(--leaf); color: #fff; }
+    .list-note { font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 1px; }
+    .fav-ic { width: 26px; text-align: center; color: #c2576a; font-size: 18px; flex-shrink: 0; }
+    .list-add { grid-template-columns: 1fr 200px auto; }
+    @media (max-width: 560px) { .list-add { grid-template-columns: 1fr auto; } .list-add .todo-date { grid-column: 1 / 2; } }
+    .check { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line-2); background: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff; font-size: 14px; font-weight: 900; transition: background-color .15s, border-color .15s; }
+    .check.on { background: var(--leaf); border-color: var(--leaf); }
+    .todo-text { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; word-break: break-word; }
+    .todo-text.done { text-decoration: line-through; color: var(--faint); font-weight: 500; }
+    .due-chip { font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 999px; background: var(--leaf-soft); color: var(--leaf-2); white-space: nowrap; }
+    .due-chip.late { background: var(--blush-bg); color: var(--blush); }
+    .section-label { font-size: 13px; font-weight: 700; color: var(--muted); padding: 14px 18px 4px; border-top: 1px solid var(--line); }
+
+    /* ---------- Sheets (modals) ---------- */
+    .backdrop { position: fixed; inset: 0; background: rgba(74,46,37,.42); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+    .backdrop.open { display: flex; animation: fade .18s ease; }
+    @keyframes fade { from { opacity: 0; } }
+    .dialog { background: var(--sheet); border-radius: 26px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; box-shadow: var(--lift-2); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; animation: pop .22s cubic-bezier(.2,.9,.3,1.2); }
+    @keyframes pop { from { transform: translateY(14px) scale(.98); opacity: .4; } }
+    .dialog-head { position: sticky; top: 0; z-index: 2; background: var(--sheet); padding: 20px 20px 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .dialog-title { font-size: 21px; font-weight: 700; line-height: 1.15; }
+    .dialog-close { border: 0; background: var(--paper); color: var(--ink-2); width: 36px; height: 36px; border-radius: 50%; font-size: 20px; flex-shrink: 0; }
+    .dialog-body { padding: 6px 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+    @media (max-width: 600px) {
+      .backdrop { align-items: flex-end; padding: 0; }
+      .dialog { max-width: 100%; border-radius: 26px 26px 0 0; max-height: 93vh; padding-bottom: env(safe-area-inset-bottom); animation: up .26s cubic-bezier(.2,.9,.3,1); }
+      @keyframes up { from { transform: translateY(60%); } }
+      .dialog-head { padding-top: 24px; }
+      .dialog-head::before { content: ""; position: absolute; left: 50%; top: 8px; width: 40px; height: 5px; margin-left: -20px; border-radius: 99px; background: var(--line-2); }
+    }
+    .ex-card { border-radius: var(--r-item); background: var(--sheet-2); padding: 11px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-left: 4px solid var(--line-2); }
+    .ex-card.t-bill { border-left-color: var(--blush); } .ex-card.t-vl { border-left-color: var(--vl); } .ex-card.t-sl { border-left-color: var(--sl); }
+    .ex-card.t-event { border-left-color: var(--ev); } .ex-card.t-reminder { border-left-color: var(--rem); } .ex-card.t-duty { border-left-color: var(--duty); }
+    .ex-card::before { display: none; }
+    .ex-card.editing { background: var(--leaf-soft); }
+    .ex-info { flex: 1 1 100%; min-width: 0; }
+    .ex-title { display: flex; justify-content: space-between; gap: 10px; font-size: 15.5px; font-weight: 700; }
+    .ex-title span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ex-sub { font-size: 13px; color: var(--muted); margin-top: 1px; }
+    .ex-actions { display: flex; gap: 6px; }
+    @media (min-width: 520px) { .ex-info { flex-basis: 0; } }
+    .cat-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+    @media (max-width: 520px) { .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .cat-btn { border: 1px solid var(--line-2); background: var(--sheet); border-radius: 999px; padding: 9px 2px; font-size: 13px; font-weight: 600; text-align: center; color: var(--ink-2); }
+    .cat-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .hol-banner { background: var(--hol-bg); color: var(--hol); border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 600; }
+    .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14.5px; font-weight: 600; }
+    .set-section { background: var(--sheet-2); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .set-title { font-family: var(--display); font-size: 16px; font-weight: 700; }
+    .hint { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* ---------- Toast & splash ---------- */
+    .toast { position: fixed; left: 50%; bottom: calc(108px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(16px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 999px; font-size: 14px; font-weight: 600; box-shadow: var(--lift-2); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 90; max-width: 92vw; text-align: center; }
+    @media (min-width: 760px) { .toast { bottom: 28px; } }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.has-action { pointer-events: auto; display: flex; align-items: center; gap: 14px; padding-right: 8px; }
+    .toast-undo { border: 0; background: rgba(242,200,204,.2); color: var(--mint); font-weight: 700; font-size: 14px; padding: 7px 14px; border-radius: 999px; }
+    .pin { position: fixed; inset: 0; z-index: 95; background: var(--paper); display: flex; align-items: center; justify-content: center; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); }
+    .pin-card { width: 100%; max-width: 320px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+    .pin-card .logo { width: 68px; height: 68px; border-radius: 19px; box-shadow: var(--lift-2); margin-bottom: 6px; }
+    .pin-card h1 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+    .pin-sub { font-size: 14px; color: var(--muted); min-height: 20px; }
+    .pin-dots { display: flex; gap: 16px; margin: 14px 0 4px; }
+    .pin-dots i { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--ink-2); transition: background-color .12s; }
+    .pin-dots i.on { background: var(--ink); border-color: var(--ink); }
+    .pin-dots.shake { animation: shake .35s; }
+    @keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+    .pin-msg { font-size: 14px; font-weight: 600; color: var(--blush); min-height: 20px; }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 14px 22px; margin-top: 6px; }
+    .pin-pad button { width: 72px; height: 72px; border-radius: 50%; border: 0; background: var(--sheet); box-shadow: var(--lift); font-family: var(--display); font-size: 28px; font-weight: 600; color: var(--ink); }
+    .pin-pad button:active { background: var(--leaf-soft); transform: scale(.95); }
+    .pin-pad button.ghost { background: transparent; box-shadow: none; font-size: 15px; font-family: var(--text); color: var(--muted); }
+    .pin-pad button:disabled { opacity: .4; }
+    .splash { position: fixed; inset: 0; z-index: 100; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; transition: opacity .35s ease, visibility .35s; }
+    .splash.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash svg.logo { width: 88px; height: 88px; border-radius: 24px; box-shadow: var(--lift-2); }
+    .splash-name { font-family: var(--display); font-size: 26px; font-weight: 700; letter-spacing: -.02em; }
+    .splash-name span { color: var(--leaf); font-weight: 400; }
+    .splash-sub { font-size: 14px; color: var(--muted); }
+    .spinner { width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--leaf); animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <div id="splash" class="splash"><svg class="logo" aria-hidden="true" viewBox="0 0 512 512"><rect width="512" height="512" fill="#5a3a2e"/><path d="M138 386c0-150 86-246 252-262-14 166-110 256-252 262z" fill="#e8b9bd"/><path d="M138 386c52-70 108-122 180-176" fill="none" stroke="#f6f0e1" stroke-width="20" stroke-linecap="round"/></svg><div class="splash-name">Grelle</div><div class="spinner"></div><div class="splash-sub" id="splash-sub">Loading your planner…</div></div>
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true"><svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#5a3a2e"/><path d="M138 386c0-150 86-246 252-262-14 166-110 256-252 262z" fill="#e8b9bd"/><path d="M138 386c52-70 108-122 180-176" fill="none" stroke="#f6f0e1" stroke-width="20" stroke-linecap="round"/></svg></div>
+        <div style="min-width:0">
+          <div class="brand-title">Grelle</div>
+          <div class="brand-sub" id="brand-sub">Calendar · Bills · Notes</div>
+        </div>
+      </div>
+      <button type="button" id="sync-pill" class="sync-pill local" onclick="openSettings()" title="Sync status"><i class="sync-dot"></i><span class="sync-text" id="sync-text">On this device</span></button>
+      <div class="year-seg" id="year-seg"></div>
+      <button type="button" class="icon-btn" aria-label="Settings" onclick="openSettings()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68 1.65 1.65 0 0 0 10 3.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+    <nav class="nav" aria-label="Sections">
+      <div class="nav-inner">
+        <button type="button" class="nav-tab" id="tab-today" onclick="switchTab('today')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Today</span></button>
+        <button type="button" class="nav-tab" id="tab-calendar" onclick="switchTab('calendar')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg><span>Calendar</span></button>
+        <button type="button" class="nav-tab" id="tab-salary" onclick="switchTab('salary')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/></svg><span>Salary</span></button>
+        <button type="button" class="nav-tab" id="tab-funds" onclick="switchTab('funds')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 16l4-5 4 3 6-8"/></svg><span>Funds</span></button>
+        <button type="button" class="nav-tab" id="tab-notes" onclick="switchTab('notes')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M17.5 14.5v6M14.5 17.5h6"/></svg><span>Others</span></button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="main">
+    <!-- TODAY -->
+    <section id="panel-today" class="panel"></section>
+
+    <!-- CALENDAR -->
+    <section id="panel-calendar" class="panel">
+      <div class="toolbar">
+        <div class="month-nav" id="month-nav">
+          <button type="button" class="arrow-btn" aria-label="Previous month" onclick="stepMonth(-1)">&lsaquo;</button>
+          <select id="month-select" class="month-select" aria-label="Month" onchange="pickMonth(this.value)"></select>
+          <button type="button" class="arrow-btn" aria-label="Next month" onclick="stepMonth(1)">&rsaquo;</button>
+        </div>
+        <div id="year-badge" class="year-badge hidden"></div>
+        <div class="toolbar-right">
+          <div class="seg">
+            <button type="button" id="btn-month" onclick="setCalView('month')">Month</button>
+            <button type="button" id="btn-year" onclick="setCalView('year')">Year</button>
+          </div>
+          <button type="button" class="btn-today" onclick="goToday()">Today</button>
+          <button type="button" class="btn btn-primary" onclick="calAdd()">+ Add</button>
+        </div>
+      </div>
+      <div class="stats-3">
+        <div class="stat"><div id="cal-l1" class="stat-label">Payables</div><div id="cal-v1" class="stat-value">₱0.00</div></div>
+        <div class="stat"><div id="cal-l2" class="stat-label">Paid</div><div id="cal-v2" class="stat-value green">₱0.00</div></div>
+        <div class="stat"><div id="cal-l3" class="stat-label">Unpaid</div><div id="cal-v3" class="stat-value rose">₱0.00</div></div>
+      </div>
+      <div class="month-progress" id="month-progress"></div>
+      <div id="month-view" style="display:flex;flex-direction:column;gap:12px">
+        <div class="card cal-card">
+          <div class="wk-row" aria-hidden="true"><div class="wk-cell">M</div><div class="wk-cell">T</div><div class="wk-cell">W</div><div class="wk-cell">T</div><div class="wk-cell">F</div><div class="wk-cell we">S</div><div class="wk-cell we">S</div></div>
+          <div id="cal-grid" class="cal-grid"></div>
+          <div class="cal-legend hidden"><span><i class="lg" style="background:var(--shade-pyellow)"></i>Pastel yellow</span><span><i class="lg" style="background:var(--shade-byellow)"></i>Bright yellow</span><span><i class="lg" style="background:var(--shade-pblue)"></i>Pastel blue</span><span><b class="sym-star">★</b> Top priority</span><span><b class="sym-travel">✈</b> Travel</span><span><b class="sym-heart">♥</b> Dates, family, hangouts</span></div>
+          <div class="swipe-hint hidden">Tap a day to color it or add a symbol · swipe to change month</div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-header"><div><h2 id="pay-heading" class="card-title">Payables</h2><p class="card-subtitle">Set the due day and amount, then mark each one paid</p></div>
+              <button type="button" class="btn btn-sm" onclick="calAdd('bill')">+ Bill</button></div>
+            <div id="pay-list"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title">Leaves, events &amp; reminders</h2><p class="card-subtitle" id="other-sub">This month</p></div></div>
+            <div id="other-list" class="card-body" style="padding-top:10px"></div>
+          </div>
+        </div>
+      </div>
+      <div id="year-view" class="hidden" style="flex-direction:column;gap:12px">
+        <div class="legend">
+          <div class="legend-list">
+            <span class="legend-item"><i class="dot" style="background:var(--rose-bg);border:1px solid var(--rose-border)"></i>Unpaid</span>
+            <span class="legend-item"><i class="dot" style="background:var(--emerald-bg);border:1px solid var(--emerald-border)"></i>Paid</span>
+            <span class="legend-item"><i class="dot" style="background:var(--blue-bg)"></i>VL</span>
+            <span class="legend-item"><i class="dot" style="background:var(--amber-bg)"></i>SL</span>
+            <span class="legend-item"><i class="dot" style="background:var(--violet-bg)"></i>Event</span>
+            <span class="legend-item"><i class="dot" style="background:var(--teal-bg)"></i>Reminder</span>
+            <span class="legend-item"><i class="dot" style="background:var(--duty-bg)"></i>Duty</span>
+            <span class="legend-item">★ Top priority</span><span class="legend-item">✈ Travel</span><span class="legend-item">♥ Dates &amp; family</span>
+          </div>
+          <span>Tap month name to open · tap a day to edit</span>
+        </div>
+        <div id="year-grid" class="year-grid"></div>
+      </div>
+    </section>
+
+    <!-- SALARY -->
+    <section id="panel-salary" class="panel">
+      <div><h1 class="panel-title" id="sal-title-h">Salary</h1><p class="panel-lede">Type each cutoff as it lands. Averages and what's left after bills update on their own.</p></div>
+      <div class="stats-4">
+        <div class="stat"><div class="stat-label">Avg per cutoff</div><div id="sal-avg" class="stat-value forest">₱0.00</div></div>
+        <div class="stat"><div class="stat-label">15th avg / 30th avg</div><div id="sal-split" class="stat-value" style="font-size:13.5px">₱0 / ₱0</div></div>
+        <div class="stat"><div class="stat-label">Monthly avg</div><div id="sal-month" class="stat-value green">₱0.00</div></div>
+        <div class="stat"><div class="stat-label" id="sal-ytd-l">Total 2027</div><div id="sal-ytd" class="stat-value">₱0.00</div></div>
+      </div>
+      <div id="sal-list" class="sal-list"></div>
+    </section>
+
+    <!-- FUNDS -->
+    <section id="panel-funds" class="panel">
+      <div class="panel-head"><div><h1 class="panel-title">Funds</h1><p class="panel-lede" id="funds-lede">Snapshot your balances, see what's left after credit cards, and track it over time.</p></div>
+        <div class="seg"><button type="button" id="fv-savings" onclick="setFundsView('savings')">Savings &amp; cards</button><button type="button" id="fv-debts" onclick="setFundsView('debts')">Debts</button></div></div>
+      <div id="debts-area" class="hidden" style="display:flex;flex-direction:column;gap:14px"></div>
+      <div id="funds-main" style="display:flex;flex-direction:column;gap:14px">
+      <div class="card">
+        <div class="card-header"><div><h2 class="card-title">New snapshot</h2></div></div>
+        <div class="funds-meta">
+          <div class="field"><label class="field-label" for="f-date">Log date</label><input type="date" id="f-date" class="input" onchange="updateDraft('date', this.value)" /></div>
+          <div class="field"><label class="field-label" for="f-note">Note (optional)</label><input type="text" id="f-note" class="input" placeholder="e.g., Mid-month cutoff check" oninput="updateDraft('note', this.value)" /></div>
+        </div>
+        <div class="funds-grid">
+          <div class="fbox"><div class="fbox-title"><span>Savings / Debit</span><span id="sub-sav" class="num">₱0.00</span></div><div class="acc-grid" id="acc-grid"></div></div>
+          <div class="fbox cc"><div class="fbox-title"><span>Expenses / Credit</span><span id="sub-cc" class="num">₱0.00</span></div><div class="acc-grid one" id="cc-grid"></div></div>
+        </div>
+        <div class="answer">
+          <div class="ans-grid">
+            <div class="ans-cell"><div class="ans-l">Total Savings / Debit</div><div id="ans-sav" class="ans-v">₱0.00</div></div>
+            <div class="ans-cell"><div class="ans-l">Less: Total CC</div><div id="ans-cc" class="ans-v" style="color:#fda4af">₱0.00</div></div>
+            <div class="ans-cell hl"><div class="ans-l">Remaining (Savings − CC)</div><div id="ans-rem" class="ans-v" style="color:var(--mint)">₱0.00</div></div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:10.5px;color:rgba(255,255,255,.78);margin-bottom:4px"><span>Credit card ratio vs savings</span><span id="ans-pct">0%</span></div>
+            <div class="util-wrap"><div id="ans-bar" class="util-fill"></div></div>
+          </div>
+          <div class="ans-foot"><div id="ans-delta">Ready to save your first dated record.</div><button type="button" class="btn btn-mint" onclick="saveLog()">Save snapshot</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><h2 class="card-title">Progress over time</h2></div></div>
+        <div class="card-body">
+          <div class="legend-list" style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:8px">
+            <span class="legend-item"><i class="dot" style="background:#16a34a"></i>Remaining</span>
+            <span class="legend-item"><i class="dot" style="background:#2563eb"></i>Savings</span>
+            <span class="legend-item"><i class="dot" style="background:#e11d48"></i>CC</span>
+          </div>
+          <div id="chart"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div><h2 class="card-title">Saved snapshots</h2><p class="card-subtitle">Load one to copy its numbers back into the form</p></div></div>
+        <div id="logs"></div>
+      </div>
+      </div>
+    </section>
+
+    <!-- NOTES -->
+    <section id="panel-notes" class="panel">
+      <div><h1 class="panel-title">Others</h1></div>
+      <div class="chips" id="others-tabs" role="tablist" aria-label="Lists"></div>
+      <div class="notes-bar">
+        <input type="search" id="note-q" class="input" placeholder="Search" oninput="ui.noteQuery=this.value; renderNotes()" />
+        <button type="button" class="btn btn-primary" id="note-new" onclick="openNote()">+ New note</button>
+      </div>
+      <div id="notes-area"></div>
+    </section>
+  </main>
+
+  <div id="sheet" class="backdrop" onclick="if(event.target===this) closeSheet()">
+    <div class="dialog" role="dialog" aria-modal="true">
+      <div class="dialog-head"><h3 id="sheet-title" class="dialog-title"></h3><button type="button" class="dialog-close" aria-label="Close" onclick="closeSheet()">&times;</button></div>
+      <div id="sheet-body" class="dialog-body"></div>
+    </div>
+  </div>
+  <div id="confirm" class="backdrop" style="z-index:70" onclick="if(event.target===this) closeConfirm()">
+    <div class="dialog" style="max-width:380px">
+      <div class="dialog-body" id="confirm-body"></div>
+    </div>
+  </div>
+  <input type="file" id="restore-file" accept="application/json,.json" class="hidden" onchange="restoreBackup(this)" />
+  <div id="pin" class="pin hidden" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+    <div class="pin-card">
+      <svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" fill="#5a3a2e"/><path d="M138 386c0-150 86-246 252-262-14 166-110 256-252 262z" fill="#e8b9bd"/><path d="M138 386c52-70 108-122 180-176" fill="none" stroke="#f6f0e1" stroke-width="20" stroke-linecap="round"/></svg>
+      <h1 id="pin-title">Enter your PIN</h1>
+      <p class="pin-sub" id="pin-sub">Only once on this phone.</p>
+      <div class="pin-dots" id="pin-dots" aria-live="polite"><i></i><i></i><i></i><i></i></div>
+      <p class="pin-msg" id="pin-msg" role="alert"></p>
+      <div class="pin-pad" id="pin-pad"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  /* =====================================================================
+     CONSTANTS
+     ===================================================================== */
+  // The Apps Script server behind the app (Grelle Data is saved there)
+  const SERVER_URL = 'https://script.google.com/macros/s/AKfycbx7Dv9QejAFI0kyZInAcJWhO38tRqC5Tlb0ELjRPPTrTk_PdnrGnzzfkz_zyrjxMoymUg/exec';
+  const YEARS = [2026, 2027];
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const LS_KEY = 'grel_planner_v3', UI_KEY = 'grel_planner_ui_v3', OLD_KEY = 'grel_2027_planner_v2';
+  const ACCOUNTS = [['bdo','BDO debit'],['bpi','BPI debit'],['metro','Metrobank debit'],['gcash','GCash'],['wallet','Wallet'],['dollar','Dollar (₱ value)']];
+  const CARDS = [['bdoCC','BDO CC'],['metroCC','Metrobank CC']];
+  const TYPE_NAME = { vl: 'Vacation leave', sl: 'Sick leave', bill: 'Bill', event: 'Event', reminder: 'Reminder', duty: 'Duty' };
+  const SHADES = { pyellow: 'Pastel yellow', byellow: 'Bright yellow', pblue: 'Pastel blue' };
+  const SYMBOLS = { star: { ch: '★', name: 'Top priority' }, travel: { ch: '✈', name: 'Travel' }, heart: { ch: '♥', name: 'Dates, family, hangouts' } };
+  const LIST_KINDS = {
+    buy: { label: 'To buy', ph: 'Something to buy…', done: 'Bought', icon: '🛍️', empty: 'Your shopping list is empty.' },
+    try: { label: 'To try', ph: 'A food, café, hobby to try…', done: 'Tried', icon: '✨', empty: 'Nothing to try yet.' },
+    place: { label: 'Places to visit', ph: 'A place you want to go…', done: 'Visited', icon: '📍', empty: 'No places yet.' },
+    fav: { label: 'Favorites', ph: 'A favorite thing, song, food…', done: '', icon: '♥', empty: 'No favorites yet.' }
+  };
+  const NOTE_COLORS = { yellow: '#fef9c3', green: '#dcfce7', blue: '#dbeafe', pink: '#fce7f3', purple: '#ede9fe', white: '#ffffff' };
+
+  /* =====================================================================
+     SMALL HELPERS
+     ===================================================================== */
+  const $ = id => document.getElementById(id);
+  const pad = n => (n < 10 ? '0' : '') + n;
+  const dim = (y, m) => new Date(y, m + 1, 0).getDate();
+  const isoOf = (y, m, d) => y + '-' + pad(m + 1) + '-' + pad(d);
+  const uid = p => (p || 'id') + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const hasAmt = v => v !== null && v !== '' && v !== undefined && !isNaN(Number(v));
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  function todayObj() { const t = new Date(); return { y: t.getFullYear(), m: t.getMonth(), d: t.getDate() }; }
+  function todayISO() { const t = todayObj(); return isoOf(t.y, t.m, t.d); }
+  function parseISO(s) { const p = String(s || '').split('-').map(Number); return { y: p[0], m: (p[1] || 1) - 1, d: p[2] || 1 }; }
+  const dkey = (y, m, d) => y * 10000 + (m + 1) * 100 + d;
+  function dayMark(y, m, d) { const k = isoOf(y, m, d), v = state.days && state.days[k]; return v ? { shade: v.shade || '', sym: v.sym || [] } : { shade: '', sym: [] }; }
+  function setDayMark(y, m, d, mark) {
+    const k = isoOf(y, m, d);
+    if (!mark.shade && !mark.sym.length) delete state.days[k]; else state.days[k] = { shade: mark.shade, sym: mark.sym };
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+  function php(n) { const v = Number(n) || 0; const p = Math.abs(v).toFixed(2).split('.'); return (v < 0 ? '-' : '') + '₱' + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '.' + p[1]; }
+  function shortPHP(n) {
+    const v = Number(n) || 0; if (v === 0) return '₱0';
+    if (Math.abs(v) >= 1000) { const k = v / 1000; return (v < 0 ? '-' : '') + '₱' + (v % 1000 === 0 ? Math.abs(k).toFixed(0) : Math.abs(k).toFixed(1)) + 'k'; }
+    return (v < 0 ? '-' : '') + '₱' + Math.abs(Math.round(v));
+  }
+  function fmtTime(t) { if (!t) return ''; const [h, mm] = t.split(':').map(Number); if (isNaN(h)) return t; return (h % 12 || 12) + (mm ? ':' + pad(mm) : '') + (h >= 12 ? 'pm' : 'am'); }
+  function ordinal(n) { if (n >= 11 && n <= 13) return 'th'; return ['th','st','nd','rd'][n % 10] || 'th'; }
+  function prettyDate(y, m, d) { return WD[new Date(y, m, d).getDay()] + ', ' + MON[m] + ' ' + d; }
+  function lsGet(k) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  let toastT = null, undoFn = null;
+  function toast(msg, undo) {
+    const el = $('toast');
+    undoFn = typeof undo === 'function' ? undo : null;
+    el.innerHTML = '<span>' + esc(msg) + '</span>' + (undoFn ? '<button type="button" class="toast-undo" onclick="doUndo()">Undo</button>' : '');
+    el.classList.toggle('has-action', !!undoFn);
+    el.classList.add('show'); clearTimeout(toastT);
+    toastT = setTimeout(() => { el.classList.remove('show'); undoFn = null; }, undoFn ? 5000 : 2300);
+  }
+  function doUndo() { const f = undoFn; undoFn = null; $('toast').classList.remove('show'); if (f) { f(); toast('Restored ✓'); } }
+  function buzz() { try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {} }
+
+  /* =====================================================================
+     PHILIPPINE HOLIDAYS (regular + common special non-working, computed)
+     ===================================================================== */
+  const HOL = {};
+  function easter(y) {
+    const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+      g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+      l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+    return { m: Math.floor(n / 31) - 1, d: (n % 31) + 1 };
+  }
+  function holidays(y) {
+    if (HOL[y]) return HOL[y];
+    const list = [[0,1,"New Year's Day"],[3,9,'Araw ng Kagitingan'],[4,1,'Labor Day'],[5,12,'Independence Day'],[7,21,'Ninoy Aquino Day'],
+      [10,1,"All Saints' Day"],[10,2,"All Souls' Day"],[10,30,'Bonifacio Day'],[11,8,'Immaculate Conception'],[11,24,'Christmas Eve'],
+      [11,25,'Christmas Day'],[11,30,'Rizal Day'],[11,31,'Last Day of the Year']];
+    const hd = new Date(y, 7, 31); while (hd.getDay() !== 1) hd.setDate(hd.getDate() - 1);
+    list.push([7, hd.getDate(), 'National Heroes Day']);
+    const e = easter(y);
+    [[-3,'Maundy Thursday'],[-2,'Good Friday'],[-1,'Black Saturday']].forEach(([off, n]) => { const x = new Date(y, e.m, e.d + off); list.push([x.getMonth(), x.getDate(), n]); });
+    const map = {}; list.forEach(([m, d, n]) => { (map[m + '-' + d] = map[m + '-' + d] || []).push(n); });
+    return (HOL[y] = map);
+  }
+  function holOn(y, m, d) { return state.settings.showHolidays ? (holidays(y)[m + '-' + d] || []) : []; }
+
+  /* =====================================================================
+     STATE: DEFAULTS, MIGRATION, NORMALIZATION
+     ===================================================================== */
+  function emptySalaries() { const a = []; for (let i = 0; i < 12; i++) a.push({ c15: null, c30: null }); return a; }
+  function emptyDraft() { const d = { date: '', note: '' }; ACCOUNTS.concat(CARDS).forEach(([k]) => d[k] = ''); return d; }
+  function defaultSettings() { return { showHolidays: true, vlCredits: 15, slCredits: 15, reminderEmail: '', reminderDays: 3, remindersOn: false, reminderHour: 7, name: 'Grethel' }; }
+
+  // Initial data — taken from the original GREL 2027 file (same items, amounts and IDs as the Google Sheet)
+  function seedEntries() {
+    const list = []; let seq = 1, seq26 = 1;
+    const add = (m, d, type, title, amount, group) => list.push({ id: 'ent_' + (seq++), year: 2027, month: m, day: d, type, title, amount: amount, paid: false, paidOn: '', time: '', notes: '', group: group || '' });
+    // 2026: same monthly bills; Jan–Nov already paid (matches the Google Sheet)
+    for (let m = 0; m < 12; m++) {
+      const b = (d, t, a, g) => list.push({ id: 'ent26_' + (seq26++), year: 2026, month: m, day: d, type: 'bill', title: t, amount: a, paid: m < 11, paidOn: '', time: '', notes: '', group: g });
+      b(1, 'Meralco', null, 'g_meralco_2026'); b(1, 'Water', null, 'g_water_2026'); b(5, 'Rent', 12000, 'g_rent_2026');
+      b(20, 'BDO CC', null, 'g_bdocc_2026'); b(20, 'Metro CC', null, 'g_metrocc_2026');
+      if (m === 2 || m === 5 || m === 8 || m === 11) b(20, 'SunLife', 1507.55, 'g_sunlife_2026');
+    }
+    add(0, 4, 'vl', 'VL', null); add(0, 5, 'vl', 'VL', null);
+    for (let m = 0; m < 12; m++) {
+      add(m, 1, 'bill', 'Meralco', null, 'g_meralco_2027');
+      add(m, 1, 'bill', 'Water', null, 'g_water_2027');
+      add(m, 5, 'bill', 'Rent', 12000, 'g_rent_2027');
+      add(m, 20, 'bill', 'BDO CC', null, 'g_bdocc_2027');
+      add(m, 20, 'bill', 'Metro CC', null, 'g_metrocc_2027');
+      if (m === 2 || m === 5 || m === 8 || m === 11) add(m, 20, 'bill', 'SunLife', 1507.55, 'g_sunlife_2027');
+    }
+    return list;
+  }
+
+  function defaultState() {
+    return {
+      version: 3, updatedAt: 0, entries: seedEntries(),
+      salaries: { '2026': emptySalaries(), '2027': emptySalaries() },
+      logs: [],
+      notes: [
+        { id: 'n_welcome', kind: 'note', title: 'Welcome, Grethel 💚', body: 'This is your planner for 2026 & 2027.\n\n• Tap any day on the Calendar to add a bill, leave, event or reminder.\n• Everything saves to your Google Sheet automatically.\n• Turn on daily email reminders in Settings ⚙️ so you never miss a due date.', color: 'green', pinned: true, done: false, due: '', updated: 1796963000000 }
+      ],
+      settings: defaultSettings(), draftFunds: emptyDraft(), days: {}, debts: []
+    };
+  }
+
+  function migrateOld(o) {
+    const s = defaultState();
+    s.entries = (o.entries || []).map(e => Object.assign({}, e, { year: 2027 }));
+    s.salaries['2027'] = emptySalaries();
+    (o.salaries || []).forEach(r => { if (r && r.month >= 0 && r.month < 12) s.salaries['2027'][r.month] = { c15: r.cutoff15, c30: r.cutoff30 }; });
+    s.logs = Array.isArray(o.balanceLogs) ? o.balanceLogs : [];
+    if (o.draftFunds) s.draftFunds = Object.assign(emptyDraft(), o.draftFunds);
+    s.updatedAt = Date.now();
+    return s;
+  }
+
+  function num(v) { if (v === '' || v === null || v === undefined) return null; const n = Number(v); return isNaN(n) ? null : n; }
+  function normalizeState(s) {
+    s = s || {};
+    const out = { version: 3, updatedAt: Number(s.updatedAt) || 0 };
+    out.entries = (Array.isArray(s.entries) ? s.entries : []).map(e => ({
+      id: String(e.id || uid('e')), year: Number(e.year) || 2027, month: clamp(Number(e.month) || 0, 0, 11),
+      day: clamp(Number(e.day) || 1, 1, 31), type: ['vl','sl','bill','event','reminder','duty'].indexOf(e.type) >= 0 ? e.type : 'event',
+      title: String(e.title == null ? '' : e.title), amount: num(e.amount), paid: e.paid === true || e.paid === 'true',
+      paidOn: String(e.paidOn || ''), time: String(e.time || ''), notes: String(e.notes || ''), group: String(e.group || '')
+    })).filter(e => YEARS.indexOf(e.year) >= 0);
+    out.salaries = {};
+    YEARS.forEach(y => {
+      const src = s.salaries && Array.isArray(s.salaries[y]) ? s.salaries[y] : [];
+      out.salaries[y] = emptySalaries().map((z, i) => ({ c15: num(src[i] && src[i].c15), c30: num(src[i] && src[i].c30) }));
+    });
+    out.logs = (Array.isArray(s.logs) ? s.logs : []).map(l => {
+      const a = {}; ACCOUNTS.concat(CARDS).forEach(([k]) => a[k] = Number(l.accounts && l.accounts[k]) || 0);
+      const t = totalsOf(a);
+      return { id: String(l.id || uid('log')), createdAt: Number(l.createdAt) || 0, date: String(l.date || todayISO()), note: String(l.note || ''), accounts: a, totalSavings: t.sav, totalExpenses: t.cc, remaining: t.rem };
+    });
+    out.notes = (Array.isArray(s.notes) ? s.notes : []).map(n => ({
+      id: String(n.id || uid('n')), kind: LIST_KINDS[n.kind] || n.kind === 'todo' ? n.kind : 'note', title: String(n.title || ''), body: String(n.body || ''),
+      color: NOTE_COLORS[n.color] ? n.color : (n.kind === 'note' || !n.kind ? 'yellow' : ''), pinned: n.pinned === true || n.pinned === 'true',
+      done: n.done === true || n.done === 'true', due: String(n.due || ''), updated: Number(n.updated) || 0
+    }));
+    out.days = {};
+    if (s.days && typeof s.days === 'object') Object.keys(s.days).forEach(k => {
+      const v = s.days[k] || {};
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+      const shade = SHADES[v.shade] ? v.shade : '';
+      const sym = (Array.isArray(v.sym) ? v.sym : []).filter(x => SYMBOLS[x]);
+      if (shade || sym.length) out.days[k] = { shade, sym };
+    });
+    out.debts = (Array.isArray(s.debts) ? s.debts : []).map(d => ({
+      id: String(d.id || uid('d')), name: String(d.name || ''), amount: Number(d.amount) || 0, date: String(d.date || ''), note: String(d.note || ''),
+      payments: (Array.isArray(d.payments) ? d.payments : []).map(p => ({ date: String(p.date || ''), amount: Number(p.amount) || 0 })).filter(p => p.amount),
+      updated: Number(d.updated) || 0
+    }));
+    out.settings = Object.assign(defaultSettings(), s.settings || {});
+    ['vlCredits','slCredits','reminderDays','reminderHour'].forEach(k => out.settings[k] = Number(out.settings[k]) || 0);
+    ['showHolidays','remindersOn'].forEach(k => out.settings[k] = out.settings[k] === true || out.settings[k] === 'true');
+    out.draftFunds = Object.assign(emptyDraft(), s.draftFunds || {});
+    return out;
+  }
+
+  /* =====================================================================
+     LOCAL PERSISTENCE + UI STATE
+     ===================================================================== */
+  let state, ui;
+  function loadLocal() {
+    let s = lsGet(LS_KEY);
+    if (!s) { const old = lsGet(OLD_KEY); s = old && Array.isArray(old.entries) ? migrateOld(old) : defaultState(); }
+    state = normalizeState(s);
+    const u = lsGet(UI_KEY) || {}, t = todayObj(), inRange = YEARS.indexOf(t.y) >= 0;
+    ui = {
+      tab: u.tab || 'today', calView: u.calView || 'month', notesView: u.notesView || 'notes',
+      year: YEARS.indexOf(u.year) >= 0 ? u.year : (inRange ? t.y : 2027),
+      month: typeof u.month === 'number' ? u.month : (inRange ? t.m : 0),
+       fundsView: u.fundsView || 'savings', pin: u.pin || '', dirty: !!u.dirty, lastSynced: u.lastSynced || 0,
+      meta: u.meta || null, noteQuery: ''
+    };
+  }
+  function saveUI() {
+    lsSet(UI_KEY, { pin: ui.pin, fundsView: ui.fundsView, tab: ui.tab, calView: ui.calView, notesView: ui.notesView, year: ui.year, month: ui.month, dirty: ui.dirty, lastSynced: ui.lastSynced, meta: ui.meta });
+  }
+  function commit() { state.updatedAt = Date.now(); ui.dirty = true; lsSet(LS_KEY, state); saveUI(); scheduleSync(); }
+
+  /* =====================================================================
+     GOOGLE SHEETS SYNC
+     ===================================================================== */
+  const Backend = {
+    mode() { return ui.pin ? 'url' : 'local'; },
+    call(fn, payload, pinOverride) {
+      const body = JSON.stringify({ action: fn, pin: pinOverride != null ? pinOverride : ui.pin, payload: payload == null ? '' : payload });
+      const parse = t => {
+        let x; try { x = JSON.parse(t); } catch (e) { throw new Error('The server did not answer. Check your internet and try again.'); }
+        if (x && x.ok === false) { const err = new Error(x.error || 'Server error'); err.auth = !!x.auth; err.locked = !!x.locked; throw err; }
+        return x;
+      };
+      return fetch(SERVER_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }).then(r => r.text()).then(parse);
+    }
+  };
+  const sync = { timer: null, inFlight: false, pending: false, retry: null, status: 'local', msg: '' };
+  function setSync(status, msg) {
+    sync.status = status; sync.msg = msg || '';
+    const pill = $('sync-pill'); pill.className = 'sync-pill ' + status;
+    const txt = { local: 'On this device', pending: 'Saving…', saving: 'Saving…', saved: 'Saved to Sheets', error: 'Offline · saved on device', loading: 'Loading…' }[status] || status;
+    $('sync-text').textContent = txt; pill.title = msg || txt;
+  }
+  function scheduleSync() {
+    if (Backend.mode() === 'local') { setSync('local'); return; }
+    clearTimeout(sync.timer); setSync('pending');
+    sync.timer = setTimeout(pushNow, 1200);
+  }
+  function pushNow() {
+    if (Backend.mode() === 'local') return;
+    if (sync.inFlight) { sync.pending = true; return; }
+    sync.inFlight = true; clearTimeout(sync.retry); setSync('saving');
+    Backend.call('apiSave', JSON.stringify(state)).then(res => {
+      sync.inFlight = false;
+      if (res.meta) ui.meta = res.meta;
+      if (sync.pending) { sync.pending = false; pushNow(); return; }
+      ui.dirty = false; ui.lastSynced = Date.now(); saveUI(); setSync('saved');
+    }).catch(err => {
+      sync.inFlight = false; setSync('error', String(err && err.message || err));
+      if (err && err.auth && !err.locked) { ui.pin = ''; saveUI(); showPin('Enter your PIN again.'); return; }
+      sync.retry = setTimeout(pushNow, 20000);
+    });
+  }
+  function pullNow(silent) {
+    if (Backend.mode() === 'local') { setSync('local'); return Promise.resolve(); }
+    if (sync.inFlight) return Promise.resolve();
+    if (!silent) setSync('loading');
+    return Backend.call('apiLoad', '').then(res => {
+      if (res.meta) ui.meta = res.meta;
+      if (res.empty) { pushNow(); return; }
+      const remote = normalizeState(res.state);
+      if (ui.dirty && state.updatedAt >= remote.updatedAt) { pushNow(); return; }
+      state = remote; ui.dirty = false; ui.lastSynced = Date.now();
+      lsSet(LS_KEY, state); saveUI(); setSync('saved'); renderAll();
+    }).catch(err => { setSync('error', String(err && err.message || err)); if (err && err.auth && !err.locked) { ui.pin = ''; saveUI(); showPin('Enter your PIN again.'); return; } sync.retry = setTimeout(() => pullNow(true), 20000); });
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !ui.dirty) pullNow(true); });
+
+  /* =====================================================================
+     NAVIGATION / HEADER
+     ===================================================================== */
+  function renderHeader() {
+    $('brand-sub').textContent = 'Hi, ' + (state.settings.name || 'Grethel') + ' 💚';
+    $('year-seg').innerHTML = YEARS.map(y => `<button type="button" class="${y === ui.year ? 'active' : ''}" onclick="setYear(${y})">${y}</button>`).join('');
+    ['today','calendar','salary','funds','notes'].forEach(t => {
+      $('tab-' + t).classList.toggle('active', t === ui.tab);
+      $('panel-' + t).classList.toggle('active', t === ui.tab);
+    });
+  }
+  function switchTab(t) { ui.tab = t; saveUI(); renderHeader(); renderTab(); window.scrollTo(0, 0); }
+  function setYear(y) { ui.year = y; saveUI(); renderHeader(); renderTab(); }
+  function renderTab() {
+    ({ today: renderToday, calendar: renderCalendar, salary: renderSalary, funds: renderFunds, notes: renderNotes })[ui.tab]();
+  }
+  function renderAll() { renderHeader(); renderTab(); }
+
+  /* =====================================================================
+     ENTRY QUERIES
+     ===================================================================== */
+  const ORDER = { vl: 0, sl: 1, duty: 2, reminder: 3, event: 4, bill: 5 };
+  function sortEntries(a, b) { return (ORDER[a.type] - ORDER[b.type]) || String(a.time).localeCompare(String(b.time)) || a.title.localeCompare(b.title); }
+  function entriesOn(y, m, d) { return state.entries.filter(e => e.year === y && e.month === m && e.day === d).sort(sortEntries); }
+  function monthEntries(y, m) { return state.entries.filter(e => e.year === y && e.month === m); }
+  function billTotals(list) { let tot = 0, paid = 0; list.forEach(e => { if (e.type === 'bill') { const a = Number(e.amount) || 0; tot += a; if (e.paid) paid += a; } }); return { tot, paid, unpaid: Math.max(0, tot - paid) }; }
+  function findEntry(id) { return state.entries.find(e => e.id === id); }
+  function entryKey(e) { return dkey(e.year, e.month, e.day); }
+
+  /* Daily words: King James Version verses (public domain) and short original encouragements */
+  const DAILY_WORDS = [
+    ['This is the day which the LORD hath made; we will rejoice and be glad in it.', 'Psalm 118:24 (KJV)'],
+    ['I can do all things through Christ which strengtheneth me.', 'Philippians 4:13 (KJV)'],
+    ['Trust in the LORD with all thine heart; and lean not unto thine own understanding.', 'Proverbs 3:5 (KJV)'],
+    ['God is our refuge and strength, a very present help in trouble.', 'Psalm 46:1 (KJV)'],
+    ['The LORD is my shepherd; I shall not want.', 'Psalm 23:1 (KJV)'],
+    ['Come unto me, all ye that labour and are heavy laden, and I will give you rest.', 'Matthew 11:28 (KJV)'],
+    ['Casting all your care upon him; for he careth for you.', '1 Peter 5:7 (KJV)'],
+    ['His compassions fail not. They are new every morning: great is thy faithfulness.', 'Lamentations 3:22–23 (KJV)'],
+    ['Delight thyself also in the LORD; and he shall give thee the desires of thine heart.', 'Psalm 37:4 (KJV)'],
+    ['Commit thy works unto the LORD, and thy thoughts shall be established.', 'Proverbs 16:3 (KJV)'],
+    ['They that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles.', 'Isaiah 40:31 (KJV)'],
+    ['My help cometh from the LORD, which made heaven and earth.', 'Psalm 121:2 (KJV)'],
+    ['Let us not be weary in well doing: for in due season we shall reap, if we faint not.', 'Galatians 6:9 (KJV)'],
+    ['Whatsoever ye do, do it heartily, as to the Lord, and not unto men.', 'Colossians 3:23 (KJV)'],
+    ['O taste and see that the LORD is good.', 'Psalm 34:8 (KJV)'],
+    ['Let all your things be done with charity.', '1 Corinthians 16:14 (KJV)'],
+    ['Strength and honour are her clothing; and she shall rejoice in time to come.', 'Proverbs 31:25 (KJV)'],
+    ['The joy of the LORD is your strength.', 'Nehemiah 8:10 (KJV)'],
+    ['For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.', '2 Timothy 1:7 (KJV)'],
+    ['So teach us to number our days, that we may apply our hearts unto wisdom.', 'Psalm 90:12 (KJV)'],
+    ['I will never leave thee, nor forsake thee.', 'Hebrews 13:5 (KJV)'],
+    ['Let not your heart be troubled, neither let it be afraid.', 'John 14:27 (KJV)'],
+    ['To every thing there is a season, and a time to every purpose under the heaven.', 'Ecclesiastes 3:1 (KJV)'],
+    ['Rejoicing in hope; patient in tribulation; continuing instant in prayer.', 'Romans 12:12 (KJV)'],
+    ['In every thing by prayer and supplication with thanksgiving let your requests be made known unto God.', 'Philippians 4:6 (KJV)'],
+    ['And we know that all things work together for good to them that love God.', 'Romans 8:28 (KJV)'],
+    ['Cast thy burden upon the LORD, and he shall sustain thee.', 'Psalm 55:22 (KJV)'],
+    ['Take therefore no thought for the morrow: for the morrow shall take thought for the things of itself.', 'Matthew 6:34 (KJV)'],
+    ['The LORD thy God in the midst of thee is mighty; he will rejoice over thee with joy.', 'Zephaniah 3:17 (KJV)'],
+    ['Thou wilt shew me the path of life: in thy presence is fulness of joy.', 'Psalm 16:11 (KJV)'],
+    ['Small steps still move you forward. Pay one bill, cross off one task, rest a little.', 'Today’s reminder'],
+    ['Every peso you plan is a peso that works for you.', 'Today’s reminder'],
+    ['You don’t have to do it all today. Just the next right thing.', 'Today’s reminder'],
+    ['Be proud of how far you’ve come, and kind to yourself about how far there is to go.', 'Today’s reminder'],
+    ['Saving a little often beats saving a lot someday.', 'Today’s reminder'],
+    ['A calm plan today makes for a lighter tomorrow.', 'Today’s reminder'],
+    ['Rest is part of the plan, not a break from it.', 'Today’s reminder'],
+    ['Progress, not perfection. You’re doing great.', 'Today’s reminder'],
+    ['Make room for the people and moments that fill your heart.', 'Today’s reminder'],
+    ['Write it down, then let it go. Your planner will remember.', 'Today’s reminder']
+  ];
+  function wordOfDay() {
+    const t = new Date(), start = new Date(t.getFullYear(), 0, 0);
+    const doy = Math.floor((t - start) / 864e5) + t.getFullYear() * 7;
+    return DAILY_WORDS[doy % DAILY_WORDS.length];
+  }
+
+  /* =====================================================================
+     TODAY TAB
+     ===================================================================== */
+  function nextPayday() {
+    const t = todayObj();
+    for (let i = 0; i < 3; i++) {
+      const dt = new Date(t.y, t.m + i, 1), y = dt.getFullYear(), m = dt.getMonth();
+      for (const d of [15, Math.min(30, dim(y, m))]) {
+        if (dkey(y, m, d) >= dkey(t.y, t.m, t.d)) {
+          const days = Math.round((new Date(y, m, d) - new Date(t.y, t.m, t.d)) / 864e5);
+          return { y, m, d, days };
+        }
+      }
+    }
+    return null;
+  }
+  function renderToday() {
+    const t = todayObj(), tk = dkey(t.y, t.m, t.d), hour = new Date().getHours();
+    const hi = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+    const name = state.settings.name || 'Grethel';
+    const end7 = new Date(t.y, t.m, t.d + 7), e7 = dkey(end7.getFullYear(), end7.getMonth(), end7.getDate());
+    const due7 = state.entries.filter(e => e.type === 'bill' && !e.paid && entryKey(e) >= tk && entryKey(e) <= e7);
+    const overdue = state.entries.filter(e => e.type === 'bill' && !e.paid && entryKey(e) < tk).sort((a, b) => entryKey(a) - entryKey(b));
+    const thisMonth = billTotals(monthEntries(t.y, t.m));
+    const mBills = monthEntries(t.y, t.m).filter(e => e.type === 'bill'), mDone = mBills.filter(e => e.paid).length;
+    const pct = thisMonth.tot > 0 ? Math.round(thisMonth.paid / thisMonth.tot * 100) : (mBills.length ? Math.round(mDone / mBills.length * 100) : 0);
+    const pd = nextPayday();
+    const sumDue7 = due7.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+
+    // One plain-language sentence that says what matters today
+    let line;
+    if (overdue.length) line = `<span class="alert">${overdue.length} bill${overdue.length > 1 ? 's are' : ' is'} past due.</span> `;
+    else line = '';
+    if (due7.length) line += `${due7.length} more due this week${sumDue7 ? ', <b>' + php(sumDue7) + '</b>' : ''}.`;
+    else if (!overdue.length) line += 'Nothing due this week. Enjoy it.';
+    if (pd) line += pd.days === 0 ? ' Payday is today 🎉' : ` Payday in ${pd.days} day${pd.days > 1 ? 's' : ''}.`;
+
+    let html = `<section class="today-top">
+        <div class="tear" aria-hidden="true"><div class="tear-month">${MONTHS[t.m]}</div><div class="tear-day">${t.d}</div><div class="tear-wd">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date().getDay()]}</div><div class="tear-edge"></div></div>
+        <div style="min-width:0"><h1 class="greet">${hi},<br>${esc(name)}</h1><p class="greet-sub">${line}</p></div>
+      </section>
+      <figure class="word"><blockquote>“${esc(wordOfDay()[0])}”</blockquote><figcaption>${esc(wordOfDay()[1])}</figcaption></figure>`;
+
+    html += '<div class="two-col"><div style="display:flex;flex-direction:column;gap:14px;min-width:0">';
+    let agenda = '';
+    for (let i = 0; i < 14; i++) {
+      const dt = new Date(t.y, t.m, t.d + i), y = dt.getFullYear(), m = dt.getMonth(), d = dt.getDate();
+      const items = YEARS.indexOf(y) >= 0 ? entriesOn(y, m, d) : [];
+      const hols = holOn(y, m, d), iso = isoOf(y, m, d);
+      const todos = state.notes.filter(n => n.kind === 'todo' && !n.done && n.due === iso);
+      const mk = dayMark(y, m, d);
+      if (!items.length && !hols.length && !todos.length && !mk.sym.length) continue;
+      const wd = i === 0 ? 'Today' : i === 1 ? 'Tmrw' : WD[dt.getDay()];
+      agenda += `<div class="agenda-day"><div class="agenda-date ${i === 0 ? 'is-today' : ''}"><b>${d}</b><span>${wd}</span></div><div class="agenda-items">` +
+        (mk.sym.length ? `<div class="agenda-syms">${mk.sym.map(k => `<span><b class="sym-${k}">${SYMBOLS[k].ch}</b> ${SYMBOLS[k].name}</span>`).join('')}</div>` : '') +
+        hols.map(h => `<div class="row-item t-hol"><div class="row-main"><div class="row-title">${esc(h)}</div><div class="row-sub">Philippine holiday</div></div></div>`).join('') +
+        items.map(e => itemRow(e, false)).join('') +
+        todos.map(n => `<div class="row-item t-todo"><button type="button" class="check" aria-label="Mark done" onclick="toggleTodo('${n.id}')"></button><div class="row-main" onclick="switchTab('notes');setNotesView('todos')"><div class="row-title">${esc(n.title)}</div><div class="row-sub">To-do</div></div></div>`).join('') +
+        '</div></div>';
+    }
+    html += `<div class="card"><div class="card-header"><div><h2 class="card-title">Up next</h2><p class="card-subtitle">The next two weeks</p></div></div>${agenda || '<div class="empty-note"><span class="empty-art">🌿</span>Nothing in the next two weeks.</div>'}<div style="height:8px"></div></div></div>`;
+
+    const y = ui.year;
+    const vl = state.entries.filter(e => e.year === y && e.type === 'vl').length;
+    const sl = state.entries.filter(e => e.year === y && e.type === 'sl').length;
+    const bar = (used, cred, color) => `<div class="bar"><i style="width:${cred ? clamp(used / cred * 100, 0, 100) : 0}%;background:${color}"></i></div>`;
+    const openTodos = state.notes.filter(n => n.kind === 'todo' && !n.done).sort(todoSort);
+    const toBuy = state.notes.filter(n => n.kind === 'buy' && !n.done).sort((a, b) => b.updated - a.updated);
+    html += `<div style="display:flex;flex-direction:column;gap:14px;min-width:0">
+      <div class="card"><div class="card-header"><div><h2 class="card-title">Leave in ${y}</h2></div></div><div class="card-body">
+        <div class="leave-row"><div class="leave-top"><span>Vacation</span><span class="num">${vl} used, ${Math.max(0, state.settings.vlCredits - vl)} left</span></div>${bar(vl, state.settings.vlCredits, 'var(--vl)')}</div>
+        <div class="leave-row"><div class="leave-top"><span>Sick</span><span class="num">${sl} used, ${Math.max(0, state.settings.slCredits - sl)} left</span></div>${bar(sl, state.settings.slCredits, 'var(--sl)')}</div>
+      </div></div>
+      <div class="card"><div class="card-header"><div><h2 class="card-title">To-do</h2><p class="card-subtitle">${openTodos.length ? openTodos.length + ' open' : 'Nothing open'}</p></div><button type="button" class="btn btn-sm" onclick="switchTab('notes');setNotesView('todos')">See all</button></div>
+        ${openTodos.length ? openTodos.slice(0, 6).map(todoRow).join('') : '<div class="empty-note">All clear ✨</div>'}<div style="height:6px"></div>
+      </div>
+      <div class="card"><div class="card-header"><div><h2 class="card-title">To buy</h2><p class="card-subtitle">${toBuy.length ? toBuy.length + ' item' + (toBuy.length > 1 ? 's' : '') : 'Nothing to buy'}</p></div><button type="button" class="btn btn-sm" onclick="switchTab('notes');setNotesView('buy')">See all</button></div>
+        ${toBuy.length ? toBuy.slice(0, 6).map(listRow).join('') : '<div class="empty-note">Your shopping list is empty.</div>'}<div style="height:6px"></div>
+      </div></div></div>`;
+    $('panel-today').innerHTML = html;
+  }
+  function itemRow(e, showDate) {
+    const isBill = e.type === 'bill';
+    const sub = [showDate ? prettyDate(e.year, e.month, e.day) : '', e.time ? fmtTime(e.time) : '', isBill ? (e.paid ? 'Paid' : 'Unpaid') : TYPE_NAME[e.type], e.notes].filter(Boolean).join(', ');
+    return `<div class="row-item t-${e.type} ${isBill && e.paid ? 'paid' : ''}">
+      <div class="row-main" onclick="openEntryModal(${e.year},${e.month},${e.day},null,'${e.id}')"><div class="row-title">${esc(e.title)}</div><div class="row-sub">${esc(sub)}</div></div>
+      ${isBill ? `<span class="row-amt ${e.paid ? 'green' : 'rose'}">${hasAmt(e.amount) ? php(e.amount) : 'Enter ₱'}</span><button type="button" class="btn btn-sm ${e.paid ? '' : 'btn-primary'}" onclick="togglePaid('${e.id}')">${e.paid ? 'Undo' : 'Paid'}</button>` : ''}
+    </div>`;
+  }
+  function quickAdd(cat) {
+    const t = todayObj();
+    if (YEARS.indexOf(t.y) >= 0) openEntryModal(t.y, t.m, t.d, cat);
+    else openEntryModal(ui.year, ui.month, 1, cat);
+  }
+
+  /* =====================================================================
+     CALENDAR TAB
+     ===================================================================== */
+  function renderCalendar() {
+    const isYear = ui.calView === 'year';
+    $('btn-month').classList.toggle('active', !isYear);
+    $('btn-year').classList.toggle('active', isYear);
+    $('month-nav').classList.toggle('hidden', isYear);
+    $('year-badge').classList.toggle('hidden', !isYear);
+    $('year-badge').textContent = ui.year + ' at a glance';
+    $('month-view').style.display = isYear ? 'none' : 'flex';
+    $('year-view').style.display = isYear ? 'flex' : 'none';
+    $('year-view').classList.remove('hidden');
+    $('month-select').innerHTML = MONTHS.map((m, i) => `<option value="${i}">${m} ${ui.year}</option>`).join('');
+    $('month-select').value = String(ui.month);
+    if (isYear) renderYearView(); else renderMonthView();
+  }
+  function setCalView(v) { ui.calView = v; saveUI(); renderCalendar(); }
+  function stepMonth(d) {
+    const idx = clamp((ui.year - YEARS[0]) * 12 + ui.month + d, 0, YEARS.length * 12 - 1);
+    const ny = YEARS[0] + Math.floor(idx / 12), nm = idx % 12;
+    if (ny === ui.year && nm === ui.month) { toast('Grelle covers ' + YEARS[0] + '–' + YEARS[YEARS.length - 1]); return; }
+    const yearChanged = ny !== ui.year;
+    ui.year = ny; ui.month = nm; saveUI();
+    if (yearChanged) renderHeader();
+    renderCalendar();
+  }
+  function goToday() {
+    const t = todayObj();
+    if (YEARS.indexOf(t.y) < 0) { toast('Today is outside ' + YEARS[0] + '–' + YEARS[YEARS.length - 1]); return; }
+    const yc = ui.year !== t.y; ui.year = t.y; ui.month = t.m; ui.calView = 'month'; saveUI(); if (yc) renderHeader(); renderCalendar();
+  }
+  (function setupSwipe() {
+    let sx = 0, sy = 0, st = 0;
+    document.addEventListener('touchstart', e => { if (!e.target.closest || !e.target.closest('#cal-grid')) { st = 0; return; } const p = e.touches[0]; sx = p.clientX; sy = p.clientY; st = Date.now(); }, { passive: true });
+    document.addEventListener('touchend', e => {
+      if (!st) return; const p = e.changedTouches[0], dx = p.clientX - sx, dy = p.clientY - sy; const fast = Date.now() - st < 600; st = 0;
+      if (fast && Math.abs(dx) > 60 && Math.abs(dy) < 45) stepMonth(dx < 0 ? 1 : -1);
+    }, { passive: true });
+  })();
+  // Stop the mouse wheel from silently changing number fields on desktop
+  document.addEventListener('wheel', () => { const a = document.activeElement; if (a && a.type === 'number') a.blur(); }, { passive: true });
+  function pickMonth(v) { ui.month = clamp(parseInt(v, 10) || 0, 0, 11); saveUI(); renderCalendar(); }
+  function openMonth(m) { ui.month = m; ui.calView = 'month'; saveUI(); renderCalendar(); window.scrollTo(0, 0); }
+  function calAdd(cat) {
+    const t = todayObj();
+    const d = (t.y === ui.year && t.m === ui.month) ? t.d : 1;
+    openEntryModal(ui.year, ui.month, d, cat || 'bill');
+  }
+
+  function pillHTML(e) {
+    if (e.type === 'bill') {
+      return `<span class="cal-pill ${e.paid ? 'pill-paid' : 'pill-unpaid'}"><span class="pill-t">${esc(e.title)}</span><span class="pill-a">${hasAmt(e.amount) ? shortPHP(e.amount) : 'Enter ₱'}</span></span>`;
+    }
+    const cls = { vl: 'pill-vl', sl: 'pill-sl', event: 'pill-event', reminder: 'pill-rem', duty: 'pill-duty' }[e.type];
+    return `<span class="cal-pill ${cls}"><span class="pill-t">${esc((e.time ? fmtTime(e.time) + ' ' : '') + e.title)}</span></span>`;
+  }
+  function renderMonthStats() {
+    const t = billTotals(monthEntries(ui.year, ui.month));
+    $('cal-l1').textContent = 'Payables'; $('cal-l2').textContent = 'Paid'; $('cal-l3').textContent = 'Unpaid';
+    $('cal-v1').textContent = php(t.tot); $('cal-v2').textContent = php(t.paid); $('cal-v3').textContent = php(t.unpaid);
+    renderProgress(MON[ui.month] + ' paid', monthEntries(ui.year, ui.month));
+  }
+  function renderProgress(label, list) {
+    const bills = list.filter(e => e.type === 'bill'), done = bills.filter(e => e.paid).length;
+    const t = billTotals(list), pct = t.tot > 0 ? Math.round(t.paid / t.tot * 100) : (bills.length ? Math.round(done / bills.length * 100) : 0);
+    $('month-progress').innerHTML = `<span class="mp-l">${label} ${pct}%</span><div class="bar"><i style="width:${pct}%;background:var(--leaf)"></i></div><span class="mp-r">${done}/${bills.length} bills</span>`;
+  }
+  function renderGrid() {
+    const y = ui.year, m = ui.month, days = dim(y, m), first = (new Date(y, m, 1).getDay() + 6) % 7;
+    const cells = Math.ceil((first + days) / 7) * 7, t = todayObj();
+    let html = '';
+    for (let i = 0; i < cells; i++) {
+      const d = i - first + 1;
+      if (d < 1 || d > days) { html += '<div class="day-cell empty"></div>'; continue; }
+      const hols = holOn(y, m, d);
+      const isToday = t.y === y && t.m === m && t.d === d;
+      const mark = dayMark(y, m, d);
+      const symHTML = mark.sym.length ? `<span class="day-sym">${mark.sym.map(k => `<i class="sym-${k}" title="${SYMBOLS[k].name}">${SYMBOLS[k].ch}</i>`).join('')}</span>` : '';
+      const pills = hols.map(h => `<span class="cal-pill pill-hol"><span class="pill-t">${esc(h)}</span></span>`).join('') + entriesOn(y, m, d).map(pillHTML).join('');
+      html += `<div class="day-cell ${i % 7 >= 5 ? 'we' : ''} ${isToday ? 'today' : ''} ${hols.length ? 'hol' : ''} ${mark.shade ? 'shade-' + mark.shade : ''}" onclick="openEntryModal(${y},${m},${d})"><div class="day-top"><span class="day-num">${d}</span>${symHTML}</div><div class="cal-pills">${pills}</div></div>`;
+    }
+    $('cal-grid').innerHTML = html;
+  }
+  function renderMonthView() {
+    const y = ui.year, m = ui.month, days = dim(y, m);
+    renderMonthStats(); renderGrid();
+    $('pay-heading').textContent = MONTHS[m] + ' ' + y + ' Payables';
+    const bills = monthEntries(y, m).filter(e => e.type === 'bill').sort((a, b) => a.day - b.day || a.title.localeCompare(b.title));
+    $('pay-list').innerHTML = bills.length ? bills.map(b => {
+      const tag = b.group ? 'Monthly · every ' + b.day + ordinal(b.day) : 'One-time · ' + MON[m] + ' ' + b.day;
+      return `<div class="pay-row">
+        <div class="pay-left">
+          <div class="due-box" title="Due day"><span>Day</span><input type="number" inputmode="numeric" min="1" max="${days}" value="${b.day}" onchange="updateBillDay('${b.id}', this.value)" /></div>
+          <div style="min-width:0;cursor:pointer" onclick="openEntryModal(${y},${m},${b.day},null,'${b.id}')"><div class="pay-name ${b.paid ? 'paid' : ''}">${esc(b.title)}</div><div class="pay-tag">${esc(tag)}${b.paid && b.paidOn ? ' · paid ' + esc(b.paidOn) : ''}</div></div>
+        </div>
+        <div class="pay-right">
+          <div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" placeholder="Enter ₱" value="${hasAmt(b.amount) ? b.amount : ''}" oninput="updateBillAmount('${b.id}', this.value)" /></div>
+          <button type="button" class="paid-btn ${b.paid ? 'is-paid' : ''}" onclick="togglePaid('${b.id}')">${b.paid ? 'Paid ✓' : 'Unpaid'}</button>
+          <button type="button" class="x-btn" title="Delete" onclick="deleteEntry('${b.id}')">&times;</button>
+        </div></div>`;
+    }).join('') : `<div class="empty-note">No payables for ${MONTHS[m]} ${y}. Tap “+ Bill” to add one.</div>`;
+
+    const others = monthEntries(y, m).filter(e => e.type !== 'bill').sort((a, b) => a.day - b.day || sortEntries(a, b));
+    const hols = []; for (let d = 1; d <= days; d++) holOn(y, m, d).forEach(h => hols.push({ d, h }));
+    $('other-sub').textContent = MONTHS[m] + ' ' + y;
+    let oh = others.map(e => `<div class="row-item t-${e.type}"><div class="row-main" onclick="openEntryModal(${y},${m},${e.day},null,'${e.id}')"><div class="row-title">${esc(e.title)}</div><div class="row-sub">${esc(prettyDate(y, m, e.day) + (e.time ? ' · ' + fmtTime(e.time) : '') + ' · ' + TYPE_NAME[e.type] + (e.notes ? ' · ' + e.notes : ''))}</div></div></div>`).join('');
+    oh += hols.map(o => `<div class="row-item t-hol"><div class="row-main"><div class="row-title">🇵🇭 ${esc(o.h)}</div><div class="row-sub">${prettyDate(y, m, o.d)} · Holiday</div></div></div>`).join('');
+    $('other-list').innerHTML = oh || '<div class="empty-note" style="padding:8px">Nothing else this month.</div>';
+  }
+
+  function renderYearView() {
+    const y = ui.year, t = todayObj();
+    const all = billTotals(state.entries.filter(e => e.year === y));
+    $('cal-l1').textContent = y + ' Total'; $('cal-l2').textContent = y + ' Paid'; $('cal-l3').textContent = y + ' Unpaid';
+    $('cal-v1').textContent = php(all.tot); $('cal-v2').textContent = php(all.paid); $('cal-v3').textContent = php(all.unpaid);
+    renderProgress(y + ' paid', state.entries.filter(e => e.year === y));
+    let html = '';
+    for (let m = 0; m < 12; m++) {
+      const days = dim(y, m), first = (new Date(y, m, 1).getDay() + 6) % 7, cells = Math.ceil((first + days) / 7) * 7;
+      const me = monthEntries(y, m), sum = billTotals(me).tot;
+      let dh = '';
+      for (let c = 0; c < cells; c++) {
+        const d = c - first + 1;
+        if (d < 1 || d > days) { dh += '<div class="mini-day empty"></div>'; continue; }
+        const items = me.filter(e => e.day === d), hols = holOn(y, m, d);
+        const has = k => items.some(k);
+        const un = has(e => e.type === 'bill' && !e.paid), pa = has(e => e.type === 'bill' && e.paid), vl = has(e => e.type === 'vl'), sl = has(e => e.type === 'sl'), ev = has(e => e.type === 'event'), rm = has(e => e.type === 'reminder'), du = has(e => e.type === 'duty');
+        const mark = dayMark(y, m, d);
+        const st = un ? 'st-unpaid' : vl ? 'st-vl' : sl ? 'st-sl' : du ? 'st-duty' : ev ? 'st-event' : rm ? 'st-reminder' : pa ? 'st-paid' : '';
+        const dots = [un && '#be123c', pa && '#166534', vl && '#1e40af', sl && '#92400e', ev && '#5b21b6', rm && '#115e59'].filter(Boolean).slice(0, 3);
+        const tip = hols.concat(items.map(e => e.title)).join(', ');
+        dh += `<div class="mini-day ${st} ${hols.length ? 'hol' : ''} ${t.y === y && t.m === m && t.d === d ? 'today' : ''}" style="${!st && mark.shade ? 'background:var(--shade-' + mark.shade + ')' : ''}" title="${esc(tip)}" onclick="openEntryModal(${y},${m},${d})"><span>${d}${mark.sym.length ? '<sup class="mini-sym">' + mark.sym.map(k => SYMBOLS[k].ch).join('') + '</sup>' : ''}</span>${dots.length ? '<div class="mini-dots">' + dots.map(c => `<i style="background:${c}"></i>`).join('') + '</div>' : ''}</div>`;
+      }
+      html += `<div class="mini"><div class="mini-head ${t.y === y && t.m === m ? 'current' : ''}" onclick="openMonth(${m})"><span class="mini-name">${MONTHS[m]}</span><span class="mini-sum">${shortPHP(sum)}</span></div>
+        <div class="mini-wk"><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div></div><div class="mini-days">${dh}</div></div>`;
+    }
+    $('year-grid').innerHTML = html;
+  }
+
+  function updateBillDay(id, raw) {
+    const e = findEntry(id); if (!e) return;
+    const v = parseInt(raw, 10); e.day = isNaN(v) ? 1 : clamp(v, 1, dim(e.year, e.month));
+    commit(); renderCalendar();
+  }
+  function updateBillAmount(id, raw) {
+    const e = findEntry(id); if (!e) return;
+    e.amount = raw === '' ? null : num(raw);
+    commit(); renderMonthStats(); renderGrid();
+  }
+  function togglePaid(id) {
+    const e = findEntry(id); if (!e) return;
+    e.paid = !e.paid; e.paidOn = e.paid ? todayISO() : ''; buzz();
+    commit(); renderTab();
+    if ($('sheet').classList.contains('open') && em) renderEntryModal();
+    toast(e.title + (e.paid ? ' marked Paid ✓' : ' marked Unpaid'));
+  }
+
+  /* =====================================================================
+     ENTRY MODAL (add / edit / delete)
+     ===================================================================== */
+  let em = null;
+  function openEntryModal(y, m, d, cat, editId) {
+    em = { y, m, d: clamp(Number(d) || 1, 1, dim(y, m)), cat: cat || 'bill', editId: editId || null, kind: 'entry' };
+    if (editId) { const e = findEntry(editId); if (e) em.cat = e.type; }
+    renderEntryModal(); showSheet();
+  }
+  function renderEntryModal() {
+    const { y, m, d } = em;
+    const items = entriesOn(y, m, d), hols = holOn(y, m, d);
+    const ed = em.editId ? findEntry(em.editId) : null;
+    if (em.editId && !ed) em.editId = null;
+    $('sheet-title').textContent = WD[new Date(y, m, d).getDay()] + ', ' + MONTHS[m] + ' ' + d + ', ' + y;
+    let html = hols.map(h => `<div class="hol-banner">🇵🇭 ${esc(h)}</div>`).join('');
+    const mk = dayMark(y, m, d);
+    html += `<div class="mark-box"><div class="field-label">Mark this day</div>
+      <div class="mark-row">${['', 'pyellow', 'byellow', 'pblue'].map(k => `<button type="button" class="shade-btn ${mk.shade === k ? 'active' : ''}" style="background:${k ? 'var(--shade-' + k + ')' : 'var(--sheet)'}" aria-label="${k ? SHADES[k] : 'No color'}" title="${k ? SHADES[k] : 'No color'}" onclick="markShade('${k}')">${k ? '' : '∅'}</button>`).join('')}
+        <span class="mark-sep"></span>
+        ${Object.keys(SYMBOLS).map(k => `<button type="button" class="sym-btn sym-${k} ${mk.sym.indexOf(k) >= 0 ? 'active' : ''}" title="${SYMBOLS[k].name}" aria-label="${SYMBOLS[k].name}" aria-pressed="${mk.sym.indexOf(k) >= 0}" onclick="markSym('${k}')">${SYMBOLS[k].ch}</button>`).join('')}</div></div>`;
+    if (items.length) {
+      html += '<div><div class="field-label" style="margin-bottom:8px">On this day</div><div style="display:flex;flex-direction:column;gap:8px">' + items.map(e => {
+        const isBill = e.type === 'bill';
+        return `<div class="ex-card t-${e.type} ${ed && ed.id === e.id ? 'editing' : ''}">
+          <div class="ex-info"><div class="ex-title"><span>${esc(e.title)}</span>${isBill ? `<span class="${e.paid ? 'green' : 'rose'}">${hasAmt(e.amount) ? php(e.amount) : 'No amount yet'}</span>` : ''}</div>
+          <div class="ex-sub">${esc([TYPE_NAME[e.type], e.time ? fmtTime(e.time) : '', e.group ? 'repeats monthly' : '', isBill ? (e.paid ? 'paid' : 'unpaid') : ''].filter(Boolean).join(', '))}</div>
+          ${e.notes ? `<div class="ex-sub" style="white-space:pre-wrap">${esc(e.notes)}</div>` : ''}</div>
+          <div class="ex-actions">
+            ${isBill ? `<button type="button" class="btn btn-sm ${e.paid ? '' : 'btn-primary'}" onclick="togglePaid('${e.id}')">${e.paid ? 'Paid ✓' : 'Mark paid'}</button>` : ''}
+            <button type="button" class="btn btn-sm" onclick="startEdit('${e.id}')">Edit</button>
+            <button type="button" class="btn btn-sm btn-danger" onclick="deleteEntry('${e.id}')">Delete</button>
+          </div></div>`;
+      }).join('') + '</div></div>';
+    }
+    const v = ed || { title: '', amount: null, time: '', notes: '', day: d };
+    const cats = [['bill','Bill'],['event','Event'],['reminder','Remind'],['duty','Duty'],['vl','VL'],['sl','SL']];
+    html += `<div style="display:flex;flex-direction:column;gap:10px;${items.length || hols.length ? 'border-top:1px solid var(--border);padding-top:12px' : ''}">
+      <div class="field-label">${ed ? 'Edit entry' : 'Add new'}</div>
+      <div class="cat-grid">${cats.map(([k, l]) => `<button type="button" class="cat-btn ${em.cat === k ? 'active' : ''}" id="cat-${k}" onclick="selectCat('${k}')">${l}</button>`).join('')}</div>
+      <div style="display:grid;grid-template-columns:76px 1fr;gap:8px">
+        <div class="field"><label class="field-label" for="f-day">Day</label><input type="number" inputmode="numeric" id="f-day" class="input" min="1" max="${dim(y, m)}" value="${v.day}" /></div>
+        <div class="field"><label class="field-label" for="f-title">Label</label><input type="text" id="f-title" class="input" value="${esc(v.title)}" placeholder="" /></div>
+      </div>
+      <div class="field" id="g-amount"><label class="field-label" for="f-amount">Amount (₱ — leave blank if it varies)</label><div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" id="f-amount" placeholder="0.00" value="${hasAmt(v.amount) ? v.amount : ''}" /></div></div>
+      <div class="field" id="g-time"><label class="field-label" for="f-time">Time (optional)</label><input type="time" id="f-time" class="input" value="${esc(v.time)}" /></div>
+      <div class="field"><label class="field-label" for="f-notes">Notes (optional)</label><textarea id="f-notes" class="textarea" style="min-height:60px" placeholder="Account no., location, reminders…">${esc(v.notes)}</textarea></div>
+      ${ed ? (ed.group ? `<label class="set-row" style="font-weight:700;font-size:12.5px"><span>Apply label, amount, day, time &amp; notes to every month in this series</span><span class="switch"><input type="checkbox" id="f-series" /><i></i></span></label>` : '')
+           : `<div class="field"><label class="field-label" for="f-repeat">Repeat</label><select id="f-repeat" class="select">
+                <option value="none">Just this day</option><option value="rest">Every month · ${MON[m]}–Dec ${y}</option><option value="all">Every month of ${y}</option>
+                ${y === YEARS[0] ? `<option value="both">Every month · ${MON[m]} ${y} – Dec ${YEARS[1]}</option>` : ''}</select></div>`}
+      <div class="btn-row"><button type="button" class="btn btn-primary btn-block" style="flex:1" onclick="saveEntry()">${ed ? 'Save changes' : 'Save entry'}</button>
+        ${ed ? `<button type="button" class="btn btn-block" style="flex:0 0 100px" onclick="cancelEdit()">Cancel</button>` : ''}</div>
+    </div>`;
+    $('sheet-body').innerHTML = html;
+    selectCat(em.cat, true);
+  }
+  function markShade(k) { const mk = dayMark(em.y, em.m, em.d); mk.shade = mk.shade === k ? '' : k; setDayMark(em.y, em.m, em.d, mk); commit(); renderTab(); refreshMarkBox(); }
+  function markSym(k) { const mk = dayMark(em.y, em.m, em.d); const i = mk.sym.indexOf(k); if (i >= 0) mk.sym.splice(i, 1); else mk.sym.push(k); setDayMark(em.y, em.m, em.d, mk); buzz(); commit(); renderTab(); refreshMarkBox(); }
+  function refreshMarkBox() {
+    const mk = dayMark(em.y, em.m, em.d);
+    document.querySelectorAll('.shade-btn').forEach((b, i) => b.classList.toggle('active', ['', 'pyellow', 'byellow', 'pblue'][i] === mk.shade));
+    Object.keys(SYMBOLS).forEach(k => { const b = document.querySelector('.sym-btn.sym-' + k); if (b) { b.classList.toggle('active', mk.sym.indexOf(k) >= 0); b.setAttribute('aria-pressed', mk.sym.indexOf(k) >= 0); } });
+  }
+  function selectCat(c, keep) {
+    em.cat = c;
+    ['bill','event','reminder','duty','vl','sl'].forEach(k => { const b = $('cat-' + k); if (b) b.classList.toggle('active', k === c); });
+    $('g-amount').classList.toggle('hidden', c !== 'bill');
+    $('g-time').classList.toggle('hidden', c === 'bill' || c === 'vl' || c === 'sl');
+    const ti = $('f-title');
+    ti.placeholder = { bill: 'e.g., Internet, Insurance, Loan', event: 'e.g., Dentist, Birthday, Trip', reminder: 'e.g., Renew license, Call Mama', duty: 'e.g., Night shift, On-call, Weekend duty', vl: 'VL', sl: 'SL' }[c];
+    if (!keep) { if ((c === 'vl' || c === 'sl') && (!ti.value || ti.value === 'VL' || ti.value === 'SL')) ti.value = c.toUpperCase(); else if (ti.value === 'VL' || ti.value === 'SL') ti.value = ''; }
+    else if ((c === 'vl' || c === 'sl') && !ti.value) ti.value = c.toUpperCase();
+  }
+  function startEdit(id) { em.editId = id; const e = findEntry(id); if (e) em.cat = e.type; renderEntryModal(); $('sheet').querySelector('.dialog').scrollTop = 99999; }
+  function cancelEdit() { em.editId = null; renderEntryModal(); }
+  function saveEntry() {
+    const { y, m } = em;
+    const dv = parseInt($('f-day').value, 10), day = isNaN(dv) ? em.d : clamp(dv, 1, dim(y, m));
+    let title = $('f-title').value.trim();
+    if (!title) { if (em.cat === 'vl' || em.cat === 'sl') title = em.cat.toUpperCase(); else { toast('Please add a label'); $('f-title').focus(); return; } }
+    const amount = em.cat === 'bill' ? num($('f-amount').value) : null;
+    const time = (em.cat === 'event' || em.cat === 'reminder' || em.cat === 'duty') ? $('f-time').value : '';
+    const notes = $('f-notes').value.trim();
+    if (em.editId) {
+      const e = findEntry(em.editId); if (!e) return;
+      const series = $('f-series') && $('f-series').checked && e.group;
+      const targets = series ? state.entries.filter(x => x.group === e.group) : [e];
+      targets.forEach(x => { x.type = em.cat; x.title = title; x.amount = amount; x.time = time; x.notes = notes; x.day = clamp(day, 1, dim(x.year, x.month)); });
+      em.editId = null; em.d = day; commit(); renderEntryModal(); renderTab();
+      toast(series ? 'Updated ' + targets.length + ' months' : 'Changes saved');
+      return;
+    }
+    const rep = $('f-repeat').value;
+    const months = [];
+    if (rep === 'none') months.push([y, m]);
+    else if (rep === 'all') for (let i = 0; i < 12; i++) months.push([y, i]);
+    else if (rep === 'rest') for (let i = m; i < 12; i++) months.push([y, i]);
+    else if (rep === 'both') { for (let i = m; i < 12; i++) months.push([y, i]); for (let i = 0; i < 12; i++) months.push([YEARS[1], i]); }
+    const group = rep === 'none' ? '' : uid('g');
+    months.forEach(([yy, mm]) => state.entries.push({ id: uid('e'), year: yy, month: mm, day: clamp(day, 1, dim(yy, mm)), type: em.cat, title, amount, paid: false, paidOn: '', time, notes, group }));
+    em.d = day; commit(); renderEntryModal(); renderTab();
+    toast(months.length > 1 ? 'Added to ' + months.length + ' months' : 'Saved ✓');
+  }
+  function deleteEntry(id) {
+    const e = findEntry(id); if (!e) return;
+    const sibs = e.group ? state.entries.filter(x => x.group === e.group) : [];
+    const doDelete = scope => {
+      const before = state.entries.slice();
+      const k = e.year * 12 + e.month;
+      state.entries = state.entries.filter(x => {
+        if (x.id === e.id) return false;
+        if (scope === 'all' && e.group && x.group === e.group) return false;
+        if (scope === 'next' && e.group && x.group === e.group && x.year * 12 + x.month >= k) return false;
+        return true;
+      });
+      if (em && em.editId === id) em.editId = null;
+      const removed = before.length - state.entries.length;
+      const refresh = () => { renderTab(); if ($('sheet').classList.contains('open') && em && em.kind === 'entry') renderEntryModal(); };
+      commit(); refresh();
+      toast(removed > 1 ? 'Deleted ' + removed + ' entries' : 'Deleted “' + e.title + '”', () => { state.entries = before; commit(); refresh(); });
+    };
+    if (sibs.length > 1) {
+      ask('Delete “' + e.title + '”?', 'This repeats in ' + sibs.length + ' months.', [
+        { label: 'Only this one', cls: 'btn-danger', fn: () => doDelete('one') },
+        { label: 'This & following months', cls: 'btn-danger', fn: () => doDelete('next') },
+        { label: 'All ' + sibs.length + ' months', cls: 'btn-danger', fn: () => doDelete('all') },
+        { label: 'Cancel', cls: '' }]);
+    } else {
+      doDelete('one');
+    }
+  }
+
+  /* =====================================================================
+     SHEET + CONFIRM
+     ===================================================================== */
+  function showSheet() { $('sheet').classList.add('open'); document.body.style.overflow = 'hidden'; $('sheet').querySelector('.dialog').scrollTop = 0; }
+  function closeSheet() { $('sheet').classList.remove('open'); document.body.style.overflow = ''; em = null; }
+  let confirmBtns = [];
+  function ask(title, msg, buttons) {
+    confirmBtns = buttons;
+    $('confirm-body').innerHTML = `<div style="font-size:15px;font-weight:800">${esc(title)}</div>${msg ? `<div class="hint" style="font-size:12.5px">${esc(msg)}</div>` : ''}
+      <div style="display:flex;flex-direction:column;gap:7px;margin-top:4px">${buttons.map((b, i) => `<button type="button" class="btn btn-block ${b.cls || ''}" onclick="confirmPick(${i})">${esc(b.label)}</button>`).join('')}</div>`;
+    $('confirm').classList.add('open');
+  }
+  function confirmPick(i) { const b = confirmBtns[i]; closeConfirm(); if (b && b.fn) b.fn(); }
+  function closeConfirm() { $('confirm').classList.remove('open'); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('confirm').classList.contains('open')) closeConfirm(); else if ($('sheet').classList.contains('open')) closeSheet(); } });
+
+  /* =====================================================================
+     SALARY TAB
+     ===================================================================== */
+  function renderSalary() {
+    const y = ui.year, rows = state.salaries[y], t = todayObj();
+    $('sal-list').innerHTML = rows.map((r, m) => `<div class="sal-card ${t.y === y && t.m === m ? 'current' : ''}">
+      <div class="sal-head"><span class="sal-title">${MONTHS[m]} ${y}</span><span id="sal-meta-${m}" class="sal-meta"></span></div>
+      <div class="grid-2">
+        <div class="field"><label class="field-label" for="s15-${m}">15th</label><div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" id="s15-${m}" placeholder="0.00" value="${hasAmt(r.c15) ? r.c15 : ''}" oninput="updateSalary(${m},'c15',this.value)" /></div></div>
+        <div class="field"><label class="field-label" for="s30-${m}">${m === 1 ? '30th (Feb ' + dim(y, 1) + ')' : '30th'}</label><div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" id="s30-${m}" placeholder="0.00" value="${hasAmt(r.c30) ? r.c30 : ''}" oninput="updateSalary(${m},'c30',this.value)" /></div></div>
+      </div>
+      <div class="sal-foot" id="sal-foot-${m}"></div></div>`).join('');
+    recalcSalary();
+  }
+  function updateSalary(m, k, v) { state.salaries[ui.year][m][k] = v === '' ? null : num(v); commit(); recalcSalary(); }
+  function recalcSalary() {
+    const y = ui.year, rows = state.salaries[y];
+    let s15 = 0, c15 = 0, s30 = 0, c30 = 0, active = 0;
+    rows.forEach((r, m) => {
+      const h15 = hasAmt(r.c15), h30 = hasAmt(r.c30), v15 = h15 ? Number(r.c15) : 0, v30 = h30 ? Number(r.c30) : 0;
+      if (h15) { s15 += v15; c15++; } if (h30) { s30 += v30; c30++; }
+      const n = (h15 ? 1 : 0) + (h30 ? 1 : 0); if (n) active++;
+      const tot = v15 + v30, bills = billTotals(monthEntries(y, m)).tot, net = tot - bills;
+      const meta = $('sal-meta-' + m); if (meta) meta.textContent = 'Total ' + php(tot);
+      const foot = $('sal-foot-' + m);
+      if (foot) foot.innerHTML = `<span>Bills ${php(bills)}</span><span style="color:${net >= 0 ? 'var(--emerald-text)' : 'var(--rose-text)'}">Left ${php(net)}</span>`;
+    });
+    const total = s15 + s30, cuts = c15 + c30;
+    $('sal-avg').textContent = php(cuts ? total / cuts : 0);
+    $('sal-split').textContent = shortPHP(c15 ? s15 / c15 : 0) + ' / ' + shortPHP(c30 ? s30 / c30 : 0);
+    $('sal-month').textContent = php(active ? total / active : 0);
+    $('sal-ytd-l').textContent = 'Total ' + y; const th = $('sal-title-h'); if (th) th.textContent = 'Salary ' + y;
+    $('sal-ytd').textContent = php(total);
+  }
+
+  /* =====================================================================
+     FUNDS TAB
+     ===================================================================== */
+  function totalsOf(a) {
+    const sav = ACCOUNTS.reduce((s, [k]) => s + (parseFloat(a[k]) || 0), 0);
+    const cc = CARDS.reduce((s, [k]) => s + (parseFloat(a[k]) || 0), 0);
+    return { sav, cc, rem: sav - cc };
+  }
+  function setFundsView(v) { ui.fundsView = v; saveUI(); renderFunds(); }
+  function debtPaid(d) { return d.payments.reduce((s, p) => s + p.amount, 0); }
+  function debtBal(d) { return Math.max(0, d.amount - debtPaid(d)); }
+  function renderDebts() {
+    const list = state.debts.slice().sort((a, b) => (debtBal(b) > 0) - (debtBal(a) > 0) || String(b.date).localeCompare(String(a.date)));
+    const tot = state.debts.reduce((s, d) => s + d.amount, 0), got = state.debts.reduce((s, d) => s + Math.min(d.amount, debtPaid(d)), 0);
+    const open = list.filter(d => debtBal(d) > 0), settled = list.filter(d => debtBal(d) <= 0);
+    const card = d => {
+      const paid = debtPaid(d), bal = debtBal(d), pct = d.amount ? Math.min(100, Math.round(paid / d.amount * 100)) : 0, p = d.date ? parseISO(d.date) : null;
+      return `<div class="debt ${bal <= 0 ? 'settled' : ''}">
+        <div class="debt-top"><div style="min-width:0"><div class="debt-name">${esc(d.name)}</div><div class="debt-sub">${p ? 'Since ' + MON[p.m] + ' ' + p.d + ', ' + p.y : ''}${d.note ? (p ? ' — ' : '') + esc(d.note) : ''}</div></div>
+          <div class="debt-bal"><b>${bal <= 0 ? 'Settled' : php(bal)}</b><span>${bal <= 0 ? php(d.amount) + ' paid back' : 'left of ' + php(d.amount)}</span></div></div>
+        <div class="bar"><i style="width:${pct}%;background:${bal <= 0 ? 'var(--paid)' : 'var(--leaf)'}"></i></div>
+        ${d.payments.length ? `<div class="pay-hist">${d.payments.map((x, i) => { const q = parseISO(x.date); return `<span>${x.date ? MON[q.m] + ' ' + q.d : 'Payment'}: <b>${php(x.amount)}</b> <button type="button" aria-label="Remove payment" onclick="removePayment('${d.id}',${i})">×</button></span>`; }).join('')}</div>` : ''}
+        <div class="btn-row">${bal > 0 ? `<button type="button" class="btn btn-sm btn-primary" onclick="openPayment('${d.id}')">+ Payment</button><button type="button" class="btn btn-sm" onclick="settleDebt('${d.id}')">Mark settled</button>` : ''}
+          <button type="button" class="btn btn-sm" onclick="openDebt('${d.id}')">Edit</button><button type="button" class="btn btn-sm btn-danger" onclick="deleteDebt('${d.id}')">Delete</button></div></div>`;
+    };
+    $('debts-area').innerHTML = `<div class="stats-3">
+        <div class="stat"><div class="stat-label">Lent out</div><div class="stat-value">${php(tot)}</div></div>
+        <div class="stat"><div class="stat-label">Paid back</div><div class="stat-value green">${php(got)}</div></div>
+        <div class="stat"><div class="stat-label">Still owed</div><div class="stat-value rose">${php(tot - got)}</div></div></div>
+      <div><button type="button" class="btn btn-primary" onclick="openDebt()">+ Add someone who owes you</button></div>
+      ${open.length ? `<div class="debt-list">${open.map(card).join('')}</div>` : `<div class="card"><div class="empty-note"><span class="empty-art">🤝</span>No one owes you right now.</div></div>`}
+      ${settled.length ? `<div class="section-h"><h2>Settled</h2></div><div class="debt-list">${settled.map(card).join('')}</div>` : ''}`;
+  }
+  let debtDraft = null;
+  function openDebt(id) {
+    const d = id ? state.debts.find(x => x.id === id) : null;
+    debtDraft = d ? d.id : null; em = null;
+    $('sheet-title').textContent = d ? 'Edit debt' : 'Someone owes you';
+    $('sheet-body').innerHTML = `
+      <div class="field"><label class="field-label" for="db-name">Name</label><input type="text" id="db-name" class="input" value="${esc(d ? d.name : '')}" placeholder="e.g., Ate Joy" /></div>
+      <div class="grid-2"><div class="field"><label class="field-label" for="db-amt">Amount</label><div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" id="db-amt" placeholder="0.00" value="${d ? d.amount : ''}" /></div></div>
+        <div class="field"><label class="field-label" for="db-date">Date lent</label><input type="date" id="db-date" class="input" value="${esc(d ? d.date : todayISO())}" /></div></div>
+      <div class="field"><label class="field-label" for="db-note">Note (optional)</label><input type="text" id="db-note" class="input" value="${esc(d ? d.note : '')}" placeholder="What it was for" /></div>
+      <button type="button" class="btn btn-primary btn-block" onclick="saveDebt()">${d ? 'Save changes' : 'Add debt'}</button>`;
+    showSheet(); if (!d) setTimeout(() => $('db-name') && $('db-name').focus(), 60);
+  }
+  function saveDebt() {
+    const name = $('db-name').value.trim(), amount = num($('db-amt').value);
+    if (!name) { toast('Add a name'); $('db-name').focus(); return; }
+    if (!amount || amount <= 0) { toast('Add the amount'); $('db-amt').focus(); return; }
+    const data = { name, amount, date: $('db-date').value || todayISO(), note: $('db-note').value.trim(), updated: Date.now() };
+    if (debtDraft) Object.assign(state.debts.find(x => x.id === debtDraft), data);
+    else state.debts.push(Object.assign({ id: uid('d'), payments: [] }, data));
+    commit(); closeSheet(); renderFunds(); toast(debtDraft ? 'Debt updated' : 'Debt added');
+  }
+  function openPayment(id) {
+    const d = state.debts.find(x => x.id === id); if (!d) return;
+    debtDraft = id; em = null;
+    $('sheet-title').textContent = 'Payment from ' + d.name;
+    $('sheet-body').innerHTML = `<div class="hint">Still owed: <b>${php(debtBal(d))}</b></div>
+      <div class="grid-2"><div class="field"><label class="field-label" for="pm-amt">Amount paid</label><div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" id="pm-amt" placeholder="0.00" /></div></div>
+        <div class="field"><label class="field-label" for="pm-date">Date</label><input type="date" id="pm-date" class="input" value="${todayISO()}" /></div></div>
+      <button type="button" class="btn btn-sm" style="align-self:flex-start" onclick="$('pm-amt').value='${debtBal(d)}'">Paid in full (${php(debtBal(d))})</button>
+      <button type="button" class="btn btn-primary btn-block" onclick="savePayment()">Save payment</button>`;
+    showSheet(); setTimeout(() => $('pm-amt') && $('pm-amt').focus(), 60);
+  }
+  function savePayment() {
+    const d = state.debts.find(x => x.id === debtDraft), a = num($('pm-amt').value);
+    if (!d) return; if (!a || a <= 0) { toast('Add the amount paid'); return; }
+    d.payments.push({ date: $('pm-date').value || todayISO(), amount: a }); d.updated = Date.now(); buzz();
+    commit(); closeSheet(); renderFunds(); toast(debtBal(d) <= 0 ? d.name + ' is fully paid 🎉' : 'Payment saved, ' + php(debtBal(d)) + ' left');
+  }
+  function removePayment(id, i) {
+    const d = state.debts.find(x => x.id === id); if (!d) return; const before = d.payments.slice();
+    d.payments.splice(i, 1); commit(); renderFunds(); toast('Payment removed', () => { d.payments = before; commit(); renderFunds(); });
+  }
+  function settleDebt(id) {
+    const d = state.debts.find(x => x.id === id); if (!d) return; const bal = debtBal(d); if (bal <= 0) return;
+    d.payments.push({ date: todayISO(), amount: bal }); commit(); renderFunds();
+    toast(d.name + ' marked settled', () => { d.payments.pop(); commit(); renderFunds(); });
+  }
+  function deleteDebt(id) {
+    const before = state.debts.slice(), d = state.debts.find(x => x.id === id);
+    state.debts = state.debts.filter(x => x.id !== id); commit(); renderFunds();
+    toast('Deleted ' + (d ? d.name : 'debt'), () => { state.debts = before; commit(); renderFunds(); });
+  }
+
+  function renderFunds() {
+    const dv = ui.fundsView === 'debts';
+    $('fv-savings').classList.toggle('active', !dv); $('fv-debts').classList.toggle('active', dv);
+    $('funds-main').classList.toggle('hidden', dv); $('debts-area').classList.toggle('hidden', !dv);
+    $('funds-lede').textContent = dv ? 'People who owe you money. Log partial payments as they come in.' : "Snapshot your balances, see what's left after credit cards, and track it over time.";
+    if (dv) { renderDebts(); return; }
+    const d = state.draftFunds;
+    const inp = ([k, l]) => `<div class="field"><label class="field-label" for="acc-${k}">${l}</label><div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" id="acc-${k}" placeholder="0.00" value="${esc(d[k] || '')}" oninput="updateDraft('${k}', this.value)" /></div></div>`;
+    $('acc-grid').innerHTML = ACCOUNTS.map(inp).join('');
+    $('cc-grid').innerHTML = CARDS.map(inp).join('');
+    $('f-date').value = d.date || todayISO();
+    $('f-note').value = d.note || '';
+    recalcFunds(); renderChart(); renderLogs();
+  }
+  function updateDraft(k, v) { state.draftFunds[k] = v; commit(); if (k !== 'date' && k !== 'note') recalcFunds(); }
+  function sortedLogs() { return state.logs.slice().sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt); }
+  function recalcFunds() {
+    const t = totalsOf(state.draftFunds);
+    $('sub-sav').textContent = php(t.sav); $('sub-cc').textContent = php(t.cc);
+    $('ans-sav').textContent = php(t.sav); $('ans-cc').textContent = php(t.cc); $('ans-rem').textContent = php(t.rem);
+    const pct = t.sav > 0 ? Math.min(100, Math.round(t.cc / t.sav * 100)) : (t.cc > 0 ? 100 : 0);
+    $('ans-pct').textContent = pct + '%'; $('ans-bar').style.width = pct + '%';
+    if (!state.logs.length) { $('ans-delta').textContent = 'Ready to save your first dated record.'; return; }
+    const last = sortedLogs().pop(), diff = t.rem - last.remaining;
+    $('ans-delta').textContent = 'Vs last log (' + last.date + '): ' + (diff >= 0 ? '+' : '-') + php(Math.abs(diff));
+  }
+  function saveLog() {
+    const d = state.draftFunds, a = {};
+    ACCOUNTS.concat(CARDS).forEach(([k]) => a[k] = parseFloat(d[k]) || 0);
+    const t = totalsOf(a), date = $('f-date').value || todayISO();
+    state.logs.push({ id: uid('log'), createdAt: Date.now(), date, note: ($('f-note').value || '').trim(), accounts: a, totalSavings: t.sav, totalExpenses: t.cc, remaining: t.rem });
+    commit(); recalcFunds(); renderChart(); renderLogs(); toast('Snapshot saved for ' + date);
+  }
+  function loadLog(id) {
+    const l = state.logs.find(x => x.id === id); if (!l) return;
+    const d = { date: l.date, note: l.note };
+    ACCOUNTS.concat(CARDS).forEach(([k]) => d[k] = l.accounts[k] ? String(l.accounts[k]) : '');
+    state.draftFunds = Object.assign(emptyDraft(), d); commit(); renderFunds(); window.scrollTo(0, 0); toast('Loaded ' + l.date);
+  }
+  function deleteLog(id) {
+    const before = state.logs.slice(), redraw = () => { recalcFunds(); renderChart(); renderLogs(); };
+    state.logs = state.logs.filter(l => l.id !== id); commit(); redraw();
+    toast('Balance log removed', () => { state.logs = before; commit(); redraw(); });
+  }
+  function renderChart() {
+    const box = $('chart');
+    if (!state.logs.length) { box.innerHTML = '<div class="empty-note" style="background:var(--bg-subtle);border-radius:9px">Save at least 1 balance log to see your progress chart.</div>'; return; }
+    const s = sortedLogs(), W = 640, H = 210, pL = 56, pR = 18, pT = 16, pB = 30, w = W - pL - pR, h = H - pT - pB;
+    let mn = 0, mx = 1000;
+    s.forEach(r => { mn = Math.min(mn, r.remaining, r.totalExpenses, r.totalSavings); mx = Math.max(mx, r.remaining, r.totalExpenses, r.totalSavings); });
+    if (mx === mn) mx = mn + 1000; const range = mx - mn;
+    const X = i => s.length === 1 ? pL + w / 2 : pL + i / (s.length - 1) * w, Y = v => pT + h - (v - mn) / range * h;
+    let svg = '';
+    [mn, mn + range / 2, mx].forEach(v => { const y = Y(v).toFixed(1); svg += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="#dfe5e2" stroke-dasharray="3,3"/><text x="${pL - 6}" y="${+y + 4}" text-anchor="end" font-size="10" fill="#53665c" font-weight="700">${shortPHP(v)}</text>`; });
+    const line = (p, c) => s.length < 2 ? '' : `<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${s.map((r, i) => X(i).toFixed(1) + ',' + Y(r[p]).toFixed(1)).join(' ')}"/>`;
+    svg += line('totalSavings', '#2563eb') + line('totalExpenses', '#e11d48') + line('remaining', '#16a34a');
+    const step = Math.ceil(s.length / 8);
+    s.forEach((r, i) => {
+      const x = X(i).toFixed(1);
+      svg += `<circle cx="${x}" cy="${Y(r.totalSavings).toFixed(1)}" r="3.5" fill="#2563eb"/><circle cx="${x}" cy="${Y(r.totalExpenses).toFixed(1)}" r="3.5" fill="#e11d48"/><circle cx="${x}" cy="${Y(r.remaining).toFixed(1)}" r="4.2" fill="#16a34a" stroke="#fff" stroke-width="1.2"><title>${esc(r.date)}: ${php(r.remaining)}</title></circle>`;
+      if (i % step === 0 || i === s.length - 1) { const p = parseISO(r.date); svg += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#53665c" font-weight="700">${MON[p.m] || ''} ${p.d}</text>`; }
+    });
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible" role="img" aria-label="Funds progress chart">${svg}</svg>`;
+  }
+  function renderLogs() {
+    const el = $('logs');
+    if (!state.logs.length) { el.innerHTML = '<div class="empty-note">No saved logs yet. Enter balances above and tap “Save balance log”.</div>'; return; }
+    el.innerHTML = sortedLogs().reverse().map(l => `<div class="log-item"><div class="log-top"><div><span class="log-date">${esc(l.date)}</span>${l.note ? `<span class="muted" style="font-size:11.5px;font-weight:600;margin-left:6px">· ${esc(l.note)}</span>` : ''}</div>
+      <div style="display:flex;gap:6px"><button type="button" class="btn btn-sm" onclick="loadLog('${l.id}')">Load</button><button type="button" class="btn btn-sm btn-danger" onclick="deleteLog('${l.id}')">Delete</button></div></div>
+      <div class="log-metrics"><div><div class="lm-l">Savings / Debit</div><div class="lm-v">${php(l.totalSavings)}</div></div><div><div class="lm-l">Less: CC</div><div class="lm-v rose">${php(l.totalExpenses)}</div></div><div><div class="lm-l">Remaining</div><div class="lm-v green">${php(l.remaining)}</div></div></div></div>`).join('');
+  }
+
+  /* =====================================================================
+     NOTES & TO-DO
+     ===================================================================== */
+  function setNotesView(v) { ui.notesView = v; saveUI(); renderNotes(); }
+  function todoSort(a, b) { return (a.due ? 0 : 1) - (b.due ? 0 : 1) || String(a.due).localeCompare(String(b.due)) || b.updated - a.updated; }
+  function todoRow(n) {
+    const late = n.due && !n.done && n.due < todayISO();
+    let chip = '';
+    if (n.due) { const p = parseISO(n.due); chip = `<span class="due-chip ${late ? 'late' : ''}">${n.due === todayISO() ? 'Today' : MON[p.m] + ' ' + p.d}</span>`; }
+    return `<div class="todo-row"><button type="button" class="check ${n.done ? 'on' : ''}" aria-label="Done" onclick="toggleTodo('${n.id}')">${n.done ? '✓' : ''}</button>
+      <div class="todo-text ${n.done ? 'done' : ''}">${esc(n.title)}</div>${chip}
+      <button type="button" class="x-btn" style="height:30px;width:30px" aria-label="Delete" onclick="deleteNote('${n.id}')">&times;</button></div>`;
+  }
+  const OTHER_TABS = [['notes', 'Notes', '✎'], ['todos', 'To-do', '✓'], ['buy', 'To buy', '🛍️'], ['try', 'To try', '✨'], ['place', 'Places to visit', '📍'], ['fav', 'Favorites', '♥']];
+  function listRow(n) {
+    const k = LIST_KINDS[n.kind];
+    return `<div class="todo-row">${k.done ? `<button type="button" class="check ${n.done ? 'on' : ''}" aria-label="${k.done}" title="${k.done}" onclick="toggleTodo('${n.id}')">${n.done ? '✓' : ''}</button>` : '<span class="fav-ic">♥</span>'}
+      <div class="todo-text ${n.done ? 'done' : ''}">${esc(n.title)}${n.body ? `<div class="list-note">${esc(n.body)}</div>` : ''}</div>
+      <button type="button" class="x-btn" style="height:30px;width:30px" aria-label="Delete" onclick="deleteNote('${n.id}')">&times;</button></div>`;
+  }
+  function addListItem(kind) {
+    const t = $('li-text').value.trim(); if (!t) { $('li-text').focus(); return; }
+    state.notes.push({ id: uid('n'), kind, title: t, body: ($('li-note').value || '').trim(), color: '', pinned: false, done: false, due: '', updated: Date.now() });
+    commit(); renderNotes(); setTimeout(() => $('li-text') && $('li-text').focus(), 0);
+  }
+  function renderNotes() {
+    if (!OTHER_TABS.some(t => t[0] === ui.notesView)) ui.notesView = 'notes';
+    $('others-tabs').innerHTML = OTHER_TABS.map(([k, l, ic]) => {
+      const c = k === 'notes' ? state.notes.filter(n => n.kind === 'note').length : state.notes.filter(n => n.kind === (k === 'todos' ? 'todo' : k) && !n.done).length;
+      return `<button type="button" role="tab" aria-selected="${ui.notesView === k}" class="chip tab-chip ${ui.notesView === k ? 'active' : ''}" onclick="setNotesView('${k}')"><i>${ic}</i>${l}${c ? `<em>${c}</em>` : ''}</button>`;
+    }).join('');
+    $('note-new').classList.toggle('hidden', ui.notesView !== 'notes');
+    const q = (ui.noteQuery || '').toLowerCase().trim();
+    const match = n => !q || (n.title + ' ' + n.body).toLowerCase().indexOf(q) >= 0;
+    if (LIST_KINDS[ui.notesView]) {
+      const kind = ui.notesView, K = LIST_KINDS[kind];
+      const list = state.notes.filter(n => n.kind === kind && match(n));
+      const open = list.filter(n => !n.done).sort((a, b) => b.updated - a.updated), done = list.filter(n => n.done).sort((a, b) => b.updated - a.updated);
+      $('notes-area').innerHTML = `<div class="card"><div class="todo-add list-add">
+          <input type="text" id="li-text" class="input" placeholder="${K.ph}" onkeydown="if(event.key==='Enter') addListItem('${kind}')" />
+          <input type="text" id="li-note" class="input todo-date" placeholder="${kind === 'buy' ? 'Price or store (optional)' : kind === 'place' ? 'Where / when (optional)' : 'Note (optional)'}" onkeydown="if(event.key==='Enter') addListItem('${kind}')" />
+          <button type="button" class="btn btn-primary" style="height:44px" onclick="addListItem('${kind}')">Add</button></div>
+        ${open.length ? open.map(listRow).join('') : `<div class="empty-note"><span class="empty-art">${K.icon}</span>${q ? 'Nothing matches.' : K.empty}</div>`}
+        ${done.length ? `<div class="section-label">${K.done} (${done.length})</div>` + done.slice(0, 40).map(listRow).join('') : ''}<div style="height:6px"></div></div>`;
+      return;
+    }
+    if (ui.notesView === 'todos') {
+      const list = state.notes.filter(n => n.kind === 'todo' && match(n));
+      const open = list.filter(n => !n.done).sort(todoSort), done = list.filter(n => n.done).sort((a, b) => b.updated - a.updated);
+      $('notes-area').innerHTML = `<div class="card"><div class="todo-add">
+          <input type="text" id="todo-text" class="input" placeholder="Add a to-do…" onkeydown="if(event.key==='Enter') addTodo()" />
+          <input type="date" id="todo-due" class="input todo-date" title="Due date (optional)" />
+          <button type="button" class="btn btn-primary" style="height:38px" onclick="addTodo()">Add</button></div>
+        ${open.length ? open.map(todoRow).join('') : '<div class="empty-note">No open to-dos ✨</div>'}
+        ${done.length ? `<div class="section-label">Done (${done.length})</div>` + done.slice(0, 30).map(todoRow).join('') + `<div style="padding:8px 14px 12px"><button type="button" class="btn btn-sm" onclick="clearDone()">Clear done</button></div>` : ''}</div>`;
+      return;
+    }
+    const notes = state.notes.filter(n => n.kind === 'note' && match(n)).sort((a, b) => (b.pinned - a.pinned) || b.updated - a.updated);
+    $('notes-area').innerHTML = notes.length ? `<div class="notes-grid">${notes.map(n => `<div class="note-card nc-${n.color || 'yellow'}" onclick="openNote('${n.id}')">
+        <div class="note-title"><span>${esc(n.title || 'Untitled')}</span>${n.pinned ? '<span title="Pinned">📌</span>' : ''}</div>
+        ${n.body ? `<div class="note-body">${esc(n.body)}</div>` : ''}
+        <div class="note-date">${n.updated ? new Date(n.updated).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) : ''}</div></div>`).join('')}</div>`
+      : `<div class="card"><div class="empty-note">${q ? 'No notes match “' + esc(q) + '”.' : 'No notes yet. Tap “+ New note”.'}</div></div>`;
+  }
+  function addTodo() {
+    const t = $('todo-text').value.trim(); if (!t) { $('todo-text').focus(); return; }
+    state.notes.push({ id: uid('n'), kind: 'todo', title: t, body: '', color: '', pinned: false, done: false, due: $('todo-due').value || '', updated: Date.now() });
+    commit(); renderNotes(); setTimeout(() => $('todo-text') && $('todo-text').focus(), 0);
+  }
+  function toggleTodo(id) { const n = state.notes.find(x => x.id === id); if (!n) return; n.done = !n.done; buzz(); n.updated = Date.now(); commit(); renderTab(); }
+  function clearDone() { const before = state.notes.slice(); state.notes = state.notes.filter(n => !(n.kind === 'todo' && n.done)); commit(); renderNotes(); toast('Cleared done to-dos', () => { state.notes = before; commit(); renderNotes(); }); }
+  function deleteNote(id, fromSheet) {
+    const n = state.notes.find(x => x.id === id); if (!n) return;
+    const before = state.notes.slice();
+    state.notes = state.notes.filter(x => x.id !== id); commit(); if (fromSheet) closeSheet(); renderTab();
+    toast((n.kind === 'note' ? 'Note' : n.kind === 'todo' ? 'To-do' : 'Item') + ' deleted', () => { state.notes = before; commit(); renderTab(); });
+  }
+  let noteDraft = null;
+  function openNote(id) {
+    const n = id ? state.notes.find(x => x.id === id) : null;
+    noteDraft = n ? Object.assign({}, n) : { id: null, kind: 'note', title: '', body: '', color: 'yellow', pinned: false, done: false, due: '', updated: 0 };
+    em = null;
+    $('sheet-title').textContent = n ? 'Edit note' : 'New note';
+    renderNoteSheet(); showSheet();
+    if (!n) setTimeout(() => $('n-title') && $('n-title').focus(), 50);
+  }
+  function renderNoteSheet() {
+    const d = noteDraft;
+    $('sheet-body').innerHTML = `
+      <input type="text" id="n-title" class="input" placeholder="Title" value="${esc(d.title)}" style="font-weight:800;font-size:15px" />
+      <textarea id="n-body" class="textarea" style="min-height:200px;background:${NOTE_COLORS[d.color]}" placeholder="Write anything… lists, plans, passwords hint, grocery…">${esc(d.body)}</textarea>
+      <div class="set-row"><div class="swatches">${Object.keys(NOTE_COLORS).map(c => `<button type="button" class="swatch ${d.color === c ? 'active' : ''}" style="background:${NOTE_COLORS[c]}" aria-label="${c}" onclick="noteColor('${c}')"></button>`).join('')}</div>
+        <label class="set-row" style="gap:8px;font-size:12.5px">📌 Pin<span class="switch"><input type="checkbox" id="n-pin" ${d.pinned ? 'checked' : ''} /><i></i></span></label></div>
+      <div class="btn-row"><button type="button" class="btn btn-primary btn-block" style="flex:1" onclick="saveNote()">Save note</button>
+        ${d.id ? `<button type="button" class="btn btn-danger btn-block" style="flex:0 0 100px" onclick="deleteNote('${d.id}', true)">Delete</button>` : ''}</div>`;
+  }
+  function noteColor(c) { noteDraft.title = $('n-title').value; noteDraft.body = $('n-body').value; noteDraft.pinned = $('n-pin').checked; noteDraft.color = c; renderNoteSheet(); }
+  function saveNote() {
+    const title = $('n-title').value.trim(), body = $('n-body').value.replace(/\s+$/, '');
+    if (!title && !body) { toast('Note is empty'); return; }
+    const data = { title, body, color: noteDraft.color, pinned: $('n-pin').checked, updated: Date.now() };
+    if (noteDraft.id) Object.assign(state.notes.find(x => x.id === noteDraft.id) || {}, data);
+    else state.notes.push(Object.assign({ id: uid('n'), kind: 'note', done: false, due: '' }, data));
+    commit(); closeSheet(); renderTab(); toast('Note saved ✓');
+  }
+
+  /* =====================================================================
+     SETTINGS
+     ===================================================================== */
+  function openSettings() {
+    em = null;
+    const s = state.settings, mode = Backend.mode(), connected = mode !== 'local';
+    const last = ui.lastSynced ? new Date(ui.lastSynced).toLocaleString('en-PH', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'never';
+    const statusLine = { local: 'Not connected yet.', url: 'Connected to Google Sheets ✓' }[mode];
+    $('sheet-title').textContent = 'Settings';
+    $('sheet-body').innerHTML = `
+      <div class="set-section"><div class="set-title">Google Sheets sync</div>
+        <div class="set-row"><span>${statusLine}</span></div>
+        ${connected ? `<div class="hint">Last synced: ${last}${sync.status === 'error' ? ' · <span class="rose">' + esc(sync.msg) + '</span>' : ''}</div>` : ''}
+        <div class="btn-row">${connected ? '<button type="button" class="btn btn-primary" onclick="manualSync()">Sync now</button>' : ''}
+          ${ui.meta && ui.meta.sheetUrl ? `<a class="btn" href="${esc(ui.meta.sheetUrl)}" target="_blank" rel="noopener" style="text-decoration:none">Open Google Sheet ↗</a>` : ''}
+          ${connected ? '<button type="button" class="btn" onclick="changePinStart()">Change PIN</button>' : ''}</div>
+      </div>
+      <div class="set-section"><div class="set-title">Email reminders</div>
+        <div class="hint">Every morning, Google emails you bills due soon, overdue bills, events, reminders &amp; to-dos. Works even when the app is closed.</div>
+        <div class="grid-2">
+          <div class="field"><label class="field-label" for="s-days">Days ahead</label><select id="s-days" class="select">${[0,1,2,3,5,7,14].map(n => `<option value="${n}" ${s.reminderDays === n ? 'selected' : ''}>${n === 0 ? 'Today only' : n + ' day' + (n > 1 ? 's' : '')}</option>`).join('')}</select></div>
+          <div class="field"><label class="field-label" for="s-hour">Send at</label><select id="s-hour" class="select">${[5,6,7,8,9,10,12,18,20].map(hh => `<option value="${hh}" ${s.reminderHour === hh ? 'selected' : ''}>${fmtTime(hh + ':00')}</option>`).join('')}</select></div>
+        </div>
+        <div class="field"><label class="field-label" for="s-email">Send to (blank = your Google account)</label><input type="email" id="s-email" class="input" placeholder="${esc(ui.meta && ui.meta.email || 'you@gmail.com')}" value="${esc(s.reminderEmail)}" /></div>
+        <label class="set-row"><span>Daily reminder email</span><span class="switch"><input type="checkbox" id="s-rem" ${s.remindersOn ? 'checked' : ''} /><i></i></span></label>
+        <div class="btn-row"><button type="button" class="btn btn-primary" onclick="saveReminders()" ${connected ? '' : 'disabled style="opacity:.5"'}>Save reminders</button>
+          <button type="button" class="btn" onclick="testReminder()" ${connected ? '' : 'disabled style="opacity:.5"'}>Send test email</button></div>
+        ${connected ? '' : '<div class="hint">Connect Google Sheets first to use email reminders.</div>'}
+      </div>
+      <div class="set-section"><div class="set-title">Preferences</div>
+        <div class="field"><label class="field-label" for="s-name">Your name</label><input type="text" id="s-name" class="input" value="${esc(s.name)}" onchange="setSetting('name', this.value.trim() || 'Grethel')" /></div>
+        <div class="grid-2">
+          <div class="field"><label class="field-label" for="s-vl">VL credits / year</label><input type="number" inputmode="numeric" id="s-vl" class="input" value="${s.vlCredits}" onchange="setSetting('vlCredits', Number(this.value) || 0)" /></div>
+          <div class="field"><label class="field-label" for="s-sl">SL credits / year</label><input type="number" inputmode="numeric" id="s-sl" class="input" value="${s.slCredits}" onchange="setSetting('slCredits', Number(this.value) || 0)" /></div>
+        </div>
+        <label class="set-row"><span>Show PH holidays on calendar</span><span class="switch"><input type="checkbox" ${s.showHolidays ? 'checked' : ''} onchange="setSetting('showHolidays', this.checked)" /><i></i></span></label>
+        <div class="hint">Holidays use fixed dates + Holy Week. Movable ones (Eid, Chinese New Year, special days) depend on yearly proclamations — add them as Events if needed.</div>
+      </div>
+      <div class="set-section"><div class="set-title">Backup &amp; data</div>
+        <div class="btn-row"><button type="button" class="btn" onclick="exportCSV()">Export CSV</button><button type="button" class="btn" onclick="exportJSON()">Backup (.json)</button><button type="button" class="btn" onclick="$('restore-file').click()">Restore backup</button></div>
+        <button type="button" class="btn btn-danger" onclick="resetAll()">Reset everything to defaults</button>
+      </div>
+      <div class="hint" style="text-align:center">Grelle · made with 💚 for Grethel</div>`;
+    showSheet();
+  }
+  function setSetting(k, v) { state.settings[k] = v; commit(); renderTab(); }
+  function manualSync() { if (ui.dirty) pushNow(); else pullNow(); toast('Syncing…'); setTimeout(() => { if ($('sheet').classList.contains('open') && !em && !noteDraftOpen()) openSettings(); }, 2500); }
+  function noteDraftOpen() { return $('sheet-title').textContent !== 'Settings'; }
+  function readReminderForm() {
+    state.settings.reminderDays = Number($('s-days').value) || 0;
+    state.settings.reminderHour = Number($('s-hour').value) || 7;
+    state.settings.reminderEmail = $('s-email').value.trim();
+    state.settings.remindersOn = $('s-rem').checked;
+  }
+  function saveReminders() {
+    readReminderForm(); commit();
+    clearTimeout(sync.timer);
+    // Save settings first so the server reads the latest, then manage the daily trigger
+    Backend.call('apiSave', JSON.stringify(state)).then(() => {
+      ui.dirty = false; ui.lastSynced = Date.now(); saveUI(); setSync('saved');
+      return Backend.call('apiSetReminders', JSON.stringify({ on: state.settings.remindersOn, hour: state.settings.reminderHour }));
+    }).then(r => toast(r.on ? 'Daily reminder on · ' + fmtTime(state.settings.reminderHour + ':00') : 'Daily reminder off'))
+      .catch(e => toast('Could not save: ' + (e.message || e)));
+  }
+  function testReminder() {
+    readReminderForm(); commit(); clearTimeout(sync.timer); toast('Sending…');
+    Backend.call('apiSave', JSON.stringify(state)).then(() => { ui.dirty = false; saveUI(); setSync('saved'); return Backend.call('apiTestReminder', ''); })
+      .then(r => toast('Test email sent to ' + r.to)).catch(e => toast('Could not send: ' + (e.message || e)));
+  }
+  function download(name, content, type) {
+    try {
+      const blob = new Blob([content], { type }), url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Downloaded ' + name);
+    } catch (e) { toast('Download blocked here — open your Google Sheet instead'); }
+  }
+  const csvq = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  function exportCSV() {
+    const L = ['Grelle — CALENDAR', 'Date,Year,Month,Day,Type,Title,Amount_PHP,Status,Paid_On,Time,Notes'];
+    state.entries.slice().sort((a, b) => entryKey(a) - entryKey(b)).forEach(e => L.push([isoOf(e.year, e.month, e.day), e.year, MONTHS[e.month], e.day, e.type, csvq(e.title), hasAmt(e.amount) ? e.amount : '', e.type === 'bill' ? (e.paid ? 'Paid' : 'Unpaid') : 'Scheduled', e.paidOn, e.time, csvq(e.notes)].join(',')));
+    L.push('', 'SALARY', 'Year,Month,15th_PHP,30th_PHP,Total_PHP');
+    YEARS.forEach(y => state.salaries[y].forEach((r, m) => L.push([y, MONTHS[m], hasAmt(r.c15) ? r.c15 : '', hasAmt(r.c30) ? r.c30 : '', (Number(r.c15) || 0) + (Number(r.c30) || 0)].join(','))));
+    L.push('', 'FUNDS LOGS', 'Date,Note,' + ACCOUNTS.map(a => a[1]).join(',') + ',Total_Savings,' + CARDS.map(a => a[1]).join(',') + ',Total_CC,Remaining');
+    sortedLogs().forEach(l => L.push([l.date, csvq(l.note)].concat(ACCOUNTS.map(([k]) => l.accounts[k]), [l.totalSavings], CARDS.map(([k]) => l.accounts[k]), [l.totalExpenses, l.remaining]).join(',')));
+    L.push('', 'NOTES & TO-DOS', 'Kind,Title,Body,Done,Due');
+    state.notes.forEach(n => L.push([n.kind, csvq(n.title), csvq(n.body), n.done ? 'Yes' : '', n.due].join(',')));
+    L.push('', 'DEBTS', 'Name,Date,Amount_PHP,Paid_PHP,Balance_PHP,Note');
+    state.debts.forEach(d => L.push([csvq(d.name), d.date, d.amount, debtPaid(d), debtBal(d), csvq(d.note)].join(',')));
+    L.push('', 'MARKED DAYS', 'Date,Color,Symbols');
+    Object.keys(state.days).sort().forEach(k => L.push([k, state.days[k].shade ? SHADES[state.days[k].shade] : '', state.days[k].sym.map(x => SYMBOLS[x].name).join(' / ')].join(',')));
+    download('Grelle_' + todayISO() + '.csv', '﻿' + L.join('\n'), 'text/csv;charset=utf-8');
+  }
+  function exportJSON() { download('Grelle_Backup_' + todayISO() + '.json', JSON.stringify(state, null, 1), 'application/json'); }
+  function restoreBackup(input) {
+    const f = input.files && input.files[0]; input.value = ''; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        let data = JSON.parse(r.result);
+        if (data && Array.isArray(data.entries) && !data.version && Array.isArray(data.salaries)) data = migrateOld(data);
+        if (!data || !Array.isArray(data.entries)) throw new Error('Not a Grelle backup');
+        ask('Restore this backup?', 'This replaces everything currently in the app (and in your Sheet).', [{ label: 'Restore', cls: 'btn-danger', fn: () => { state = normalizeState(data); commit(); closeSheet(); renderAll(); toast('Backup restored ✓'); } }, { label: 'Cancel' }]);
+      } catch (e) { toast('Could not read file: ' + e.message); }
+    };
+    r.readAsText(f);
+  }
+  function resetAll() {
+    ask('Reset everything?', 'All bills, leaves, notes, salary and funds logs go back to the starting template. Make a backup first if unsure.', [{ label: 'Yes, reset', cls: 'btn-danger', fn: () => { const keep = state.settings; state = defaultState(); state.settings = Object.assign(state.settings, { reminderEmail: keep.reminderEmail, remindersOn: keep.remindersOn, reminderHour: keep.reminderHour, reminderDays: keep.reminderDays }); commit(); closeSheet(); renderAll(); toast('Reset done'); } }, { label: 'Cancel' }]);
+  }
+
+  /* =====================================================================
+     BOOT
+     ===================================================================== */
+  /* ---------- PIN ---------- */
+  const pinUI = { entry: '', mode: 'enter', first: '', busy: false };
+  function showPin(msg) {
+    hideSplash();
+    pinUI.entry = ''; pinUI.first = ''; pinUI.busy = false;
+    $('pin').classList.remove('hidden');
+    $('pin-pad').innerHTML = ['1','2','3','4','5','6','7','8','9','',  '0', '⌫'].map(k => k === '' ? '<span></span>' : `<button type="button" class="${k === '⌫' ? 'ghost' : ''}" aria-label="${k === '⌫' ? 'Delete' : k}" onclick="pinKey('${k}')">${k}</button>`).join('');
+    $('pin-msg').textContent = msg || '';
+    setPinMode(null);
+    Backend.call('status', '').then(r => setPinMode(r.pinSet ? 'enter' : 'create')).catch(() => setPinMode('enter'));
+  }
+  function setPinMode(m) {
+    if (m) pinUI.mode = m;
+    const t = { enter: ['Enter your PIN', 'Only once on this phone.'], create: ['Create a 4-digit PIN', 'You\'ll use it to open Grelle on each phone.'], confirm: ['Type it again', 'To make sure it\'s right.'] }[pinUI.mode];
+    $('pin-title').textContent = m === null ? 'Grelle' : t[0]; $('pin-sub').textContent = m === null ? 'Connecting…' : t[1];
+    drawDots();
+  }
+  function drawDots() { [...$('pin-dots').children].forEach((d, i) => d.classList.toggle('on', i < pinUI.entry.length)); }
+  function pinFail(msg) {
+    pinUI.entry = ''; drawDots(); $('pin-msg').textContent = msg; pinUI.busy = false;
+    const d = $('pin-dots'); d.classList.remove('shake'); void d.offsetWidth; d.classList.add('shake'); buzz();
+  }
+  function pinKey(k) {
+    if (pinUI.busy) return;
+    if (k === '⌫') { pinUI.entry = pinUI.entry.slice(0, -1); drawDots(); return; }
+    if (pinUI.entry.length >= 4) return;
+    pinUI.entry += k; drawDots(); $('pin-msg').textContent = '';
+    if (pinUI.entry.length < 4) return;
+    const pin = pinUI.entry;
+    if (pinUI.mode === 'create') { pinUI.first = pin; pinUI.entry = ''; setTimeout(() => setPinMode('confirm'), 150); return; }
+    pinUI.busy = true;
+    if (pinUI.mode === 'confirm') {
+      if (pin !== pinUI.first) { pinUI.first = ''; setPinMode('create'); pinFail('Those didn\'t match. Start again.'); return; }
+      Backend.call('setPin', '', pin).then(() => pinDone(pin)).catch(e => { if (e.auth) { setPinMode('enter'); pinFail('A PIN was already set. Enter it here.'); } else pinFail(e.message); });
+      return;
+    }
+    Backend.call('apiLoad', '', pin).then(() => pinDone(pin)).catch(e => pinFail(e.locked ? e.message : e.auth ? 'Wrong PIN. Try again.' : e.message));
+  }
+  function pinDone(pin) {
+    ui.pin = pin; saveUI();
+    $('pin').classList.add('hidden'); pinUI.busy = false;
+    $('splash').classList.remove('gone'); $('splash-sub').textContent = 'Loading your planner…';
+    pullNow().then(hideSplash, hideSplash);
+  }
+  function changePinStart() {
+    em = null;
+    $('sheet-title').textContent = 'Change PIN';
+    $('sheet-body').innerHTML = `<div class="field"><label class="field-label" for="cp-old">Current PIN</label><input type="password" inputmode="numeric" maxlength="4" id="cp-old" class="input" autocomplete="off" /></div>
+      <div class="field"><label class="field-label" for="cp-new">New 4-digit PIN</label><input type="password" inputmode="numeric" maxlength="4" id="cp-new" class="input" autocomplete="off" /></div>
+      <button type="button" class="btn btn-primary btn-block" onclick="changePinSave()">Save new PIN</button>`;
+    showSheet(); setTimeout(() => $('cp-old') && $('cp-old').focus(), 60);
+  }
+  function changePinSave() {
+    const o = $('cp-old').value.trim(), n = $('cp-new').value.trim();
+    if (!/^\d{4}$/.test(n)) { toast('The new PIN must be 4 numbers'); return; }
+    Backend.call('changePin', n, o).then(() => { ui.pin = n; saveUI(); closeSheet(); toast('PIN changed. Other phones will ask for the new one.'); })
+      .catch(e => toast(e.auth ? 'Current PIN is wrong' : e.message));
+  }
+  function hideSplash() { const s = $('splash'); if (s) s.classList.add('gone'); }
+  function boot() {
+    loadLocal();
+    renderAll();
+    if (!ui.pin) { setSync('local'); showPin(); return; }
+    if (Backend.mode() === 'local') { setSync('local'); setTimeout(hideSplash, 250); }
+    else {
+      // First time on this device: keep the splash until the Sheet data arrives, so the starter template never flashes
+      const firstRun = !ui.lastSynced;
+      if (!firstRun) setTimeout(hideSplash, 250); else $('splash-sub').textContent = 'Loading from Google Sheets…';
+      pullNow().then(hideSplash, hideSplash);
+      setTimeout(hideSplash, 9000);
+    }
+    // keep "Today" fresh if left open overnight
+    let lastDay = todayISO();
+    setInterval(() => { if (todayISO() !== lastDay) { lastDay = todayISO(); renderTab(); } }, 60000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  }
+
+  </script>
+</body>
+</html>
