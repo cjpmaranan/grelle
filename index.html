@@ -739,6 +739,8 @@
      CONSTANTS
      ===================================================================== */
   // The Apps Script server behind the app (Grelle Data is saved there)
+  // PIN lock is OFF for now (Christian, Dec 16). Set to true to turn it back on — the server's PIN_ON must match.
+  const PIN_ON = false;
   const SERVER_URL = 'https://script.google.com/macros/s/AKfycbx7Dv9QejAFI0kyZInAcJWhO38tRqC5Tlb0ELjRPPTrTk_PdnrGnzzfkz_zyrjxMoymUg/exec';
   const YEARS = [2026, 2027];
   const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -949,7 +951,7 @@
      GOOGLE SHEETS SYNC
      ===================================================================== */
   const Backend = {
-    mode() { return ui.pin ? 'url' : 'local'; },
+    mode() { return (ui.pin || !PIN_ON) ? 'url' : 'local'; },
     call(fn, payload, pinOverride) {
       const body = JSON.stringify({ action: fn, pin: pinOverride != null ? pinOverride : ui.pin, payload: payload == null ? '' : payload });
       const parse = t => {
@@ -1819,7 +1821,7 @@
         ${connected ? `<div class="hint">Last synced: ${last}${sync.status === 'error' ? ' · <span class="rose">' + esc(sync.msg) + '</span>' : ''}</div>` : ''}
         <div class="btn-row">${connected ? '<button type="button" class="btn btn-primary" onclick="manualSync()">Sync now</button>' : ''}
           ${ui.meta && ui.meta.sheetUrl ? `<a class="btn" href="${esc(ui.meta.sheetUrl)}" target="_blank" rel="noopener" style="text-decoration:none">Open Google Sheet ↗</a>` : ''}
-          ${connected ? '<button type="button" class="btn" onclick="changePinStart()">Change PIN</button>' : ''}</div>
+          ${connected && PIN_ON ? '<button type="button" class="btn" onclick="changePinStart()">Change PIN</button>' : ''}</div>
       </div>
       <div class="set-section"><div class="set-title">Email reminders</div>
         <div class="hint">Every morning, Google emails you bills due soon, overdue bills, events, reminders &amp; to-dos. Works even when the app is closed.</div>
@@ -1920,6 +1922,7 @@
   /* ---------- PIN ---------- */
   const pinUI = { entry: '', mode: 'enter', first: '', busy: false };
   function showPin(msg) {
+    if (!PIN_ON) return;
     hideSplash();
     pinUI.entry = ''; pinUI.first = ''; pinUI.busy = false;
     $('pin').classList.remove('hidden');
@@ -1979,7 +1982,7 @@
   function boot() {
     loadLocal();
     renderAll();
-    if (!ui.pin) { setSync('local'); showPin(); return; }
+    if (PIN_ON && !ui.pin) { setSync('local'); showPin(); return; }
     if (Backend.mode() === 'local') { setSync('local'); setTimeout(hideSplash, 250); }
     else {
       // First time on this device: keep the splash until the Sheet data arrives, so the starter template never flashes
