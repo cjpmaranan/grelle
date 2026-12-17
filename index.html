@@ -1234,6 +1234,7 @@
   // Money totals shrink to fit their box on small phones instead of being cut off ("₱13,50…")
   function fitText() {
     fitText.q = 0;
+    if (!ui) return;
     const panel = document.getElementById('panel-' + ui.tab) || document.querySelector('main');
     // read first, then change only the boxes that need it (keeps it fast with long lists)
     const els = [...panel.querySelectorAll('.stat-value, .fact-v')].filter(el => el.offsetParent && (el.classList.contains('fit') || el.scrollWidth > el.clientWidth + 1));
