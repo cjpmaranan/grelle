@@ -929,7 +929,7 @@
     .bal-hero > * { position: relative; z-index: 1; }
     .bal-hero .hero-ribbon { position: absolute; z-index: 2; }
     .bal-top .ans-l { font-size: 13px; color: var(--mint); font-weight: 650; }
-    .bal-big { font-family: var(--display); font-size: 44px; font-weight: 800; letter-spacing: -.045em; color: #fff; line-height: 1.05; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .bal-big { font-family: var(--display); font-size: 44px; font-weight: 800; letter-spacing: -.045em; color: #fff; line-height: 1.05; margin-top: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
     .bal-delta { font-size: 13px; color: rgba(246,239,227,.78); margin-top: 6px; }
     .bal-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-radius: 16px; background: rgba(255,255,255,.07); overflow: hidden; }
     .bal-split .ans-cell { background: transparent; padding: 12px 14px; border-radius: 0; }
@@ -1169,6 +1169,36 @@
     .cal-legend .lg-hol { color: var(--hol); font-family: var(--display); font-weight: 800; font-size: 13px; width: 16px; text-align: center; }
     .cal-legend b[class^="sym-"] { font-size: 14px; width: 16px; text-align: center; }
 
+
+    /* ---------- Grelle 5: bespoke details ---------- */
+    .hero::after, .bal-hero::after { inset: auto -36px -40px auto; width: 250px; height: 250px; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300' fill='none' stroke='%23f2c8cc' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M40 270C40 140 120 52 270 34 256 176 170 258 40 270Z' stroke-opacity='.28'/%3E%3Cpath d='M40 270C90 200 150 140 230 80' stroke-opacity='.24'/%3E%3Cpath d='M95 205c-8-30-6-58 6-84M128 172c-4-26 0-50 12-72M160 140c18-6 40-6 62 2M120 182c22-4 44 0 66 12M84 216c20-2 40 4 58 16' stroke-opacity='.18'/%3E%3C/svg%3E") no-repeat center / contain, radial-gradient(closest-side, rgba(181,115,122,.28), transparent 75%); opacity: 1; }
+    @media (min-width: 760px) { .hero::after, .bal-hero::after { width: 340px; height: 340px; inset: auto -30px -60px auto; } }
+
+    /* Sliding capsule in the phone dock */
+    .nav-inner { position: relative; }
+    .nav-ind { position: absolute; top: 0; left: 0; width: 46px; height: 30px; border-radius: 999px; background: var(--cocoa); pointer-events: none; z-index: 0; transition: transform .42s cubic-bezier(.3,1.35,.5,1), opacity .2s; opacity: 0; }
+    .nav-tab { position: relative; z-index: 1; }
+    @media (max-width: 759px) {
+      .nav-ind { opacity: 1; }
+      .nav.has-ind .nav-tab.active svg { background: transparent; }
+    }
+    @media (min-width: 760px) { .nav-ind { display: none; } }
+
+    /* Petals when a bill is paid */
+    .petal { position: fixed; z-index: 120; width: 10px; height: 14px; border-radius: 10px 0 10px 0; pointer-events: none; }
+
+    /* Check / paid feedback */
+    .check.on { animation: pop .32s cubic-bezier(.3,1.6,.5,1); }
+    .paid-btn.is-paid svg { animation: draw .35s var(--ease) both; stroke-dasharray: 24; }
+    @keyframes draw { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+    @keyframes pop { 40% { transform: scale(1.18); } }
+
+
+    .sal-split3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sal-split3 .ans-cell + .ans-cell { border-left: 1px solid rgba(255,255,255,.08); }
+    .sal-split3 .ans-v { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (max-width: 520px) { .sal-split3 { grid-template-columns: 1fr 1fr; } .sal-split3 .ans-cell:last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px solid rgba(255,255,255,.08); } }
+
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -1279,12 +1309,15 @@
     <!-- SALARY -->
     <section id="panel-salary" class="panel">
       <div><h1 class="panel-title" id="sal-title-h">Salary</h1><p class="panel-lede">Type each cutoff as it lands. Averages and what's left after bills update on their own.</p></div>
-      <div class="stats-4">
-        <div class="stat"><div class="stat-label">Avg per cutoff</div><div id="sal-avg" class="stat-value">₱0.00</div></div>
-        <div class="stat"><div class="stat-label">15th avg / 30th avg</div><div id="sal-split" class="stat-value">₱0 / ₱0</div></div>
-        <div class="stat"><div class="stat-label">Monthly avg</div><div id="sal-month" class="stat-value">₱0.00</div></div>
-        <div class="stat"><div class="stat-label" id="sal-ytd-l">Total 2027</div><div id="sal-ytd" class="stat-value green">₱0.00</div></div>
-      </div>
+      <section class="answer bal-hero sal-hero" aria-label="Salary summary">
+        <i class="hero-ribbon" aria-hidden="true"></i>
+        <div class="bal-top"><span class="ans-l" id="sal-ytd-l">Total 2027</span><div id="sal-ytd" class="bal-big">₱0.00</div></div>
+        <div class="bal-split sal-split3">
+          <div class="ans-cell"><div class="ans-l">Monthly avg</div><div id="sal-month" class="ans-v">₱0.00</div></div>
+          <div class="ans-cell"><div class="ans-l">Per cutoff</div><div id="sal-avg" class="ans-v">₱0.00</div></div>
+          <div class="ans-cell"><div class="ans-l">15th avg / 30th avg</div><div id="sal-split" class="ans-v">₱0 / ₱0</div></div>
+        </div>
+      </section>
       <div id="sal-list" class="sal-list"></div>
     </section>
 
@@ -1654,8 +1687,40 @@
       $('tab-' + t).classList.toggle('active', t === ui.tab);
       $('panel-' + t).classList.toggle('active', t === ui.tab);
     });
+    moveInd();
   }
-  function switchTab(t) { ui.tab = t; saveUI(); renderHeader(); renderTab(); window.scrollTo(0, 0); }
+  function moveInd() {
+    const inner = document.querySelector('.nav-inner'); if (!inner) return;
+    let ind = inner.querySelector('.nav-ind');
+    if (!ind) { ind = document.createElement('span'); ind.className = 'nav-ind'; ind.setAttribute('aria-hidden', 'true'); inner.insertBefore(ind, inner.firstChild); inner.closest('.nav').classList.add('has-ind'); }
+    const tab = $('tab-' + ui.tab); if (!tab) return;
+    const svg = tab.querySelector('svg'); if (!svg) return;
+    const ir = inner.getBoundingClientRect(), r = svg.getBoundingClientRect();
+    if (!r.width) return;
+    const first = !ind.dataset.init; if (first) { ind.style.transition = 'none'; ind.dataset.init = '1'; }
+    ind.style.width = r.width + 'px'; ind.style.height = r.height + 'px';
+    ind.style.transform = `translate(${(r.left - ir.left).toFixed(1)}px, ${(r.top - ir.top).toFixed(1)}px)`;
+    if (first) { void ind.offsetWidth; requestAnimationFrame(() => { ind.style.transition = ''; }); }
+  }
+  window.addEventListener('resize', () => moveInd());
+  try { document.fonts.ready.then(() => moveInd()); } catch (e) {}
+  function switchTab(t) { ui.tab = t; saveUI(); renderHeader(); renderTab(); window.scrollTo(0, 0); countUp(); }
+  function countUp() {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const panel = $('panel-' + ui.tab); if (!panel) return;
+    panel.querySelectorAll('.stat-value, .bal-big, .acc-sub, .ans-v').forEach(el => {
+      const txt = el.textContent; if (txt.indexOf('₱') < 0 || txt.indexOf('/') >= 0) return;
+      const neg = txt.indexOf('-') >= 0, to = parseFloat(txt.replace(/[^0-9.]/g, '')); if (!to || !isFinite(to)) return;
+      const t0 = performance.now(), dur = 650; let last = txt;
+      const step = now => {
+        if (el.textContent !== last) return; // the app changed this number meanwhile: stop animating it
+        const k = Math.min(1, (now - t0) / dur), v = to * (1 - Math.pow(1 - k, 3));
+        last = k < 1 ? (neg ? '-' : '') + php(v) : txt; el.textContent = last;
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
+  }
   function setYear(y) { ui.year = y; saveUI(); renderHeader(); renderTab(); }
   function renderTab() {
     ({ today: renderToday, calendar: renderCalendar, salary: renderSalary, funds: renderFunds, notes: renderNotes })[ui.tab]();
@@ -1720,7 +1785,7 @@
     if (!ui) return;
     const panel = document.getElementById('panel-' + ui.tab) || document.querySelector('main');
     // read first, then change only the boxes that need it (keeps it fast with long lists)
-    const els = [...panel.querySelectorAll('.stat-value, .fact-v')].filter(el => el.offsetParent && (el.classList.contains('fit') || el.scrollWidth > el.clientWidth + 1));
+    const els = [...panel.querySelectorAll('.stat-value, .fact-v, .ans-v, .bal-big')].filter(el => el.offsetParent && (el.classList.contains('fit') || el.scrollWidth > el.clientWidth + 1));
     els.forEach(el => {
       el.style.fontSize = ''; el.classList.remove('fit');
       let fs = parseFloat(getComputedStyle(el).fontSize), n = 0;
@@ -2108,9 +2173,25 @@
     e.amount = raw === '' ? null : num(raw);
     commit(); renderMonthStats(); renderGrid();
   }
+  function petals(el) {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const cols = ['#b5737a', '#f2c8cc', '#5f7f55', '#e3b86c', '#f5ece1'];
+    for (let i = 0; i < 12; i++) {
+      const p = document.createElement('i'); p.className = 'petal'; p.style.left = cx + 'px'; p.style.top = cy + 'px'; p.style.background = cols[i % cols.length];
+      document.body.appendChild(p);
+      const a = (Math.PI * 2) * (i / 12) + Math.random() * .5, d = 40 + Math.random() * 50;
+      const anim = p.animate([{ transform: 'translate(-50%,-50%) rotate(0deg) scale(.6)', opacity: 1 },
+        { transform: `translate(calc(-50% + ${Math.cos(a) * d}px), calc(-50% + ${Math.sin(a) * d + 30}px)) rotate(${200 + Math.random() * 200}deg) scale(1)`, opacity: 0 }],
+        { duration: 750 + Math.random() * 300, easing: 'cubic-bezier(.2,.7,.3,1)' });
+      anim.onfinish = () => p.remove();
+    }
+  }
   function togglePaid(id) {
     const e = findEntry(id); if (!e) return;
+    const src = window.event && window.event.target && window.event.target.closest ? window.event.target.closest('button') : null;
     e.paid = !e.paid; e.paidOn = e.paid ? todayISO() : ''; buzz();
+    if (e.paid && src) petals(src);
     commit(); renderTab();
     if ($('sheet').classList.contains('open') && em) renderEntryModal();
     toast(e.title + (e.paid ? ' marked Paid ✓' : ' marked Unpaid'));
