@@ -1208,6 +1208,27 @@
     .cal-grid .pill-t, .cal-grid .pill-hol .pill-t { font-size: var(--pfs, 10px) !important; line-height: 1.15; white-space: normal; overflow: visible; display: block !important; -webkit-line-clamp: unset !important; overflow-wrap: break-word; word-break: break-word; -webkit-hyphens: auto; hyphens: auto; text-overflow: clip; }
     .cal-grid .pill-a { font-size: calc(var(--pfs, 10px) - .5px) !important; line-height: 1.15; white-space: normal; overflow: visible; text-overflow: clip; }
 
+
+    /* Desktop/tablet calendar: name and amount on one line, calmer selection */
+    @media (min-width: 640px) {
+      .cal-grid .cal-pill.pill-unpaid, .cal-grid .cal-pill.pill-paid { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 6px; }
+      .cal-grid .pill-unpaid .pill-a, .cal-grid .pill-paid .pill-a { width: auto; flex-shrink: 0; white-space: nowrap; }
+      .cal-grid .pill-unpaid .pill-t, .cal-grid .pill-paid .pill-t { width: auto; flex: 1; min-width: 0; }
+    }
+    .day-cell.sel { box-shadow: inset 0 0 0 2px var(--leaf); }
+    .day-cell.today { background: color-mix(in srgb, var(--leaf) 7%, var(--sheet)); }
+
+
+    /* Desktop finishing: Funds in two columns, tidier salary table */
+    @media (min-width: 1100px) {
+      #funds-main:not(.hidden) { display: grid !important; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+      #funds-main > .bal-hero { grid-column: 1 / -1; }
+      #funds-main > .acc-card { grid-column: 1; grid-row: 2 / span 2; }
+      #funds-main > .card:nth-child(3) { grid-column: 2; grid-row: 2; }
+      #funds-main > .card:nth-child(4) { grid-column: 2; grid-row: 3; }
+      .sal-row { grid-template-columns: 170px 220px 220px minmax(0, 1fr); }
+    }
+
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -2060,7 +2081,7 @@
 
   function pillHTML(e) {
     if (e.type === 'bill') {
-      return `<span class="cal-pill ${e.paid ? 'pill-paid' : 'pill-unpaid'}"><span class="pill-t">${esc(e.title)}</span><span class="pill-a">${hasAmt(e.amount) ? shortPHP(e.amount) : 'Enter ₱'}</span></span>`;
+      return `<span class="cal-pill ${e.paid ? 'pill-paid' : 'pill-unpaid'}"><span class="pill-t">${esc(e.title)}</span><span class="pill-a">${hasAmt(e.amount) ? shortPHP(e.amount) : '₱ —'}</span></span>`;
     }
     const cls = { vl: 'pill-vl', sl: 'pill-sl', event: 'pill-event', reminder: 'pill-rem', duty: 'pill-duty' }[e.type];
     return `<span class="cal-pill ${cls}"><span class="pill-t">${esc((e.time ? fmtTime(e.time) + ' ' : '') + e.title)}</span></span>`;
@@ -2105,7 +2126,7 @@
     const g = $('cal-grid'); if (!g || !g.offsetParent) return;
     const phone = innerWidth < 640, cells = [...g.querySelectorAll('.day-cell:not(.empty)')];
     let rowH = phone ? 98 : 120, fs = phone ? 10 : 12;
-    const min = phone ? 8.5 : 10, over = () => cells.some(c => c.scrollHeight > c.clientHeight + 1);
+    const min = phone ? 8.5 : 11, over = () => cells.some(c => c.scrollHeight > c.clientHeight + 1);
     g.style.setProperty('--rowh', rowH + 'px'); g.style.setProperty('--pfs', fs + 'px');
     while (over() && fs > min) { fs = Math.round((fs - .5) * 2) / 2; g.style.setProperty('--pfs', fs + 'px'); }
     while (over() && rowH < 240) { rowH += 8; g.style.setProperty('--rowh', rowH + 'px'); }
