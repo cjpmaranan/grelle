@@ -560,7 +560,7 @@
     @keyframes pageIn { from { opacity: 0; transform: translateY(6px); } }
 
     /* Top bar */
-    .app-header { background: rgba(250,246,239,.96); box-shadow: 0 1px 0 var(--line); }
+    .app-header { background: var(--paper); box-shadow: 0 1px 0 var(--line); }
     .header-top { padding: 9px 16px; gap: 8px; }
     .brand-badge { width: 34px; height: 34px; border-radius: 10px; box-shadow: none; }
     .brand-title { font-size: 21px; font-weight: 800; letter-spacing: -.035em; }
@@ -827,6 +827,51 @@
     .set-section a, .dialog a { color: var(--ink); }
     .toast { background: var(--cocoa); }
 
+
+    /* ---------- Calendar 3: clean grid with dots on phones + a day agenda ---------- */
+    .cal-dots { display: none; }
+    @media (max-width: 639px) {
+      .cal-grid { grid-auto-rows: minmax(56px, auto); }
+      .day-cell { align-items: center; padding: 6px 1px 6px; gap: 5px; }
+      .day-top { justify-content: center; position: relative; width: 100%; }
+      .day-num { width: 30px; height: 30px; font-size: 14px; align-self: center; }
+      .day-sym { position: absolute; top: -3px; right: 1px; font-size: 9px; }
+      .cal-pills { display: none; }
+      .cal-dots { display: flex; justify-content: center; align-items: center; gap: 3px; min-height: 6px; flex-wrap: wrap; padding: 0 2px; }
+      .cal-dots b { font-size: 9px; line-height: 6px; color: var(--muted); font-weight: 800; }
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; display: block; background: var(--faint); }
+    .dot-unpaid { background: var(--blush); } .dot-paid { background: var(--paid); }
+    .dot-event { background: var(--ev); } .dot-reminder { background: var(--rem); } .dot-duty { background: var(--duty); }
+    .dot-vl { background: var(--vl); } .dot-sl { background: var(--sl); }
+    .day-cell.sel .day-num { box-shadow: inset 0 0 0 2px var(--cocoa); color: var(--cocoa); font-weight: 800; }
+    .day-cell.today .day-num, .day-cell.today.sel .day-num { color: #fff; }
+    .day-cell.today.sel .day-num { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--cocoa); }
+    .day-cell:active { background: var(--fill); }
+    .day-cell:focus-visible { outline: 2px solid var(--leaf); outline-offset: -2px; }
+
+    .day-agenda { padding: 16px 16px 10px; }
+    .ag-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .ag-date { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .ag-date > b { font-family: var(--display); font-size: 40px; font-weight: 800; letter-spacing: -.05em; line-height: .9; color: var(--cocoa); }
+    .ag-date span { display: block; font-size: 15.5px; font-weight: 750; letter-spacing: -.01em; }
+    .ag-date em { display: block; font-style: normal; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .ag-actions { display: flex; gap: 6px; margin-left: auto; }
+    .ag-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .tag { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--fill); font-size: 12.5px; font-weight: 650; }
+    .tag .sw { width: 12px; height: 12px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(74,46,37,.12); }
+    .ag-list { margin-top: 8px; display: flex; flex-direction: column; }
+    .ag-list .row-item:first-child { box-shadow: none; }
+    .ag-empty { width: 100%; text-align: left; padding: 14px 14px; margin: 4px 0 6px; border-radius: 14px; border: 1.5px dashed var(--line-2); background: transparent; color: var(--muted); font-size: 14px; font-weight: 600; }
+    .ag-empty:hover { background: var(--sheet-2); }
+
+    /* Tactile press feedback */
+    .btn:active, .chip:active, .arrow-btn:active, .paid-btn:active, .icon-btn:active, .nav-tab:active svg { transform: scale(.96); }
+    .btn, .chip, .arrow-btn, .paid-btn, .icon-btn, .nav-tab svg { transition: transform .12s var(--ease), background-color .2s, color .2s, box-shadow .2s; }
+    .row-main:active, .pay-main:active { opacity: .6; }
+    button.agenda-date { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: center; }
+    button.agenda-date:active { transform: scale(.94); }
+
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -897,6 +942,7 @@
           <div class="cal-legend hidden"><span><i class="lg" style="background:var(--shade-pyellow)"></i>Pastel yellow</span><span><i class="lg" style="background:var(--shade-byellow)"></i>Bright yellow</span><span><i class="lg" style="background:var(--shade-pblue)"></i>Pastel blue</span><span><b class="sym-star">★</b> Top priority</span><span><b class="sym-travel">✈</b> Travel</span><span><b class="sym-heart">♥</b> Dates, family, hangouts</span></div>
           <div class="swipe-hint hidden">Tap a day to color it or add a symbol · swipe to change month</div>
         </div>
+        <section class="card day-agenda" id="day-agenda" aria-live="polite"></section>
         <div class="two-col">
           <div class="card">
             <div class="card-header"><div><h2 id="pay-heading" class="card-title">Payables</h2><p class="card-subtitle">Set the due day and amount, then mark each one paid</p></div>
@@ -1446,7 +1492,7 @@
       const mk = dayMark(y, m, d);
       if (!items.length && !hols.length && !todos.length && !mk.sym.length) continue;
       const wd = i === 0 ? 'Today' : i === 1 ? 'Tmrw' : WD[dt.getDay()];
-      agenda += `<div class="agenda-day"><div class="agenda-date ${i === 0 ? 'is-today' : ''}"><b>${d}</b><span>${wd}</span></div><div class="agenda-items">` +
+      agenda += `<div class="agenda-day"><button type="button" class="agenda-date ${i === 0 ? 'is-today' : ''}" aria-label="Open ${MONTHS[m]} ${d} in the calendar" onclick="goDay(${y},${m},${d})"><b>${d}</b><span>${wd}</span></button><div class="agenda-items">` +
         (mk.sym.length ? `<div class="agenda-syms">${mk.sym.map(k => `<span><b class="sym-${k}">${SYMBOLS[k].ch}</b> ${SYMBOLS[k].name}</span>`).join('')}</div>` : '') +
         hols.map(h => `<div class="row-item t-hol"><div class="row-main"><div class="row-title">${esc(h)}</div><div class="row-sub">Philippine holiday</div></div></div>`).join('') +
         items.map(e => itemRow(e, false)).join('') +
@@ -1533,6 +1579,12 @@
   // Stop the mouse wheel from silently changing number fields on desktop
   document.addEventListener('wheel', () => { const a = document.activeElement; if (a && a.type === 'number') a.blur(); }, { passive: true });
   function pickMonth(v) { ui.month = clamp(parseInt(v, 10) || 0, 0, 11); saveUI(); renderCalendar(); }
+  function goDay(y, m, d) {
+    if (YEARS.indexOf(y) < 0) return;
+    const yc = ui.year !== y; ui.year = y; ui.month = m; ui.calView = 'month'; ui.sel = { y, m, d }; saveUI();
+    if (yc) renderHeader(); switchTab('calendar');
+    setTimeout(() => { const el = $('day-agenda'); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 60);
+  }
   function openMonth(m) { ui.month = m; ui.calView = 'month'; saveUI(); renderCalendar(); window.scrollTo(0, 0); }
   function calAdd(cat) {
     const t = todayObj();
@@ -1560,7 +1612,7 @@
   }
   function renderGrid() {
     const y = ui.year, m = ui.month, days = dim(y, m), first = (new Date(y, m, 1).getDay() + 6) % 7;
-    const cells = Math.ceil((first + days) / 7) * 7, t = todayObj();
+    const cells = Math.ceil((first + days) / 7) * 7, t = todayObj(), sel = selDay();
     let html = '';
     for (let i = 0; i < cells; i++) {
       const d = i - first + 1;
@@ -1569,14 +1621,41 @@
       const isToday = t.y === y && t.m === m && t.d === d;
       const mark = dayMark(y, m, d);
       const symHTML = mark.sym.length ? `<span class="day-sym">${mark.sym.map(k => `<i class="sym-${k}" title="${SYMBOLS[k].name}">${SYMBOLS[k].ch}</i>`).join('')}</span>` : '';
-      const pills = hols.map(h => `<span class="cal-pill pill-hol"><span class="pill-t">${esc(h)}</span></span>`).join('') + entriesOn(y, m, d).map(pillHTML).join('');
-      html += `<div class="day-cell ${i % 7 >= 5 ? 'we' : ''} ${isToday ? 'today' : ''} ${hols.length ? 'hol' : ''} ${mark.shade ? 'shade-' + mark.shade : ''}" onclick="openEntryModal(${y},${m},${d})"><div class="day-top"><span class="day-num">${d}</span>${symHTML}</div><div class="cal-pills">${pills}</div></div>`;
+      const ents = entriesOn(y, m, d);
+      const pills = hols.map(h => `<span class="cal-pill pill-hol"><span class="pill-t">${esc(h)}</span></span>`).join('') + ents.map(pillHTML).join('');
+      const dotList = ents.map(e => e.type === 'bill' ? (e.paid ? 'paid' : 'unpaid') : e.type);
+      const dots = dotList.slice(0, 4).map(k => `<i class="dot dot-${k}"></i>`).join('') + (dotList.length > 4 ? '<b>+</b>' : '');
+      const label = d + ' ' + MONTHS[m] + (hols.length ? ', ' + hols.join(', ') : '') + (ents.length ? ', ' + ents.length + ' item' + (ents.length > 1 ? 's' : '') : '');
+      html += `<div class="day-cell ${i % 7 >= 5 ? 'we' : ''} ${isToday ? 'today' : ''} ${d === sel ? 'sel' : ''} ${hols.length ? 'hol' : ''} ${mark.shade ? 'shade-' + mark.shade : ''}" role="button" tabindex="0" aria-label="${esc(label)}" onclick="tapDay(${d})" onkeydown="if(event.key==='Enter')tapDay(${d})"><div class="day-top"><span class="day-num">${d}</span>${symHTML}</div><div class="cal-pills">${pills}</div><div class="cal-dots">${dots}</div></div>`;
     }
     $('cal-grid').innerHTML = html;
   }
+  // The selected day in the month grid (today when viewing this month, otherwise the 1st)
+  function selDay() {
+    const t = todayObj(), days = dim(ui.year, ui.month);
+    if (ui.sel && ui.sel.y === ui.year && ui.sel.m === ui.month) return clamp(ui.sel.d, 1, days);
+    return (t.y === ui.year && t.m === ui.month) ? t.d : 1;
+  }
+  function tapDay(d) {
+    if (d === selDay()) { openEntryModal(ui.year, ui.month, d); return; }
+    ui.sel = { y: ui.year, m: ui.month, d }; saveUI(); buzz(); renderGrid(); renderDayAgenda();
+  }
+  function renderDayAgenda() {
+    const y = ui.year, m = ui.month, d = selDay(), el = $('day-agenda'); if (!el) return;
+    const t = todayObj(), isToday = t.y === y && t.m === m && t.d === d;
+    const wd = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date(y, m, d).getDay()];
+    const ents = entriesOn(y, m, d).slice().sort(sortEntries), hols = holOn(y, m, d), mk = dayMark(y, m, d);
+    const tags = (mk.shade ? `<span class="tag"><i class="sw" style="background:var(--shade-${mk.shade})"></i>${SHADES[mk.shade]}</span>` : '') + mk.sym.map(k => `<span class="tag"><b class="sym-${k}">${SYMBOLS[k].ch}</b>${SYMBOLS[k].name}</span>`).join('');
+    el.innerHTML = `<div class="ag-head">
+        <div class="ag-date"><b>${d}</b><div><span>${isToday ? 'Today · ' : ''}${wd}</span><em>${MONTHS[m]} ${y}</em></div></div>
+        <div class="ag-actions"><button type="button" class="btn btn-sm" onclick="openEntryModal(${y},${m},${d})" aria-label="Color, symbols and everything on this day">Edit day</button><button type="button" class="btn btn-sm btn-primary" onclick="openEntryModal(${y},${m},${d},'event')">+ Add</button></div></div>
+      ${tags ? `<div class="ag-tags">${tags}</div>` : ''}
+      <div class="ag-list">${hols.map(h => `<div class="row-item t-hol"><div class="row-main"><div class="row-title">🇵🇭 ${esc(h)}</div><div class="row-sub">Philippine holiday</div></div></div>`).join('')}${ents.map(e => itemRow(e, false)).join('')}
+      ${!ents.length && !hols.length ? `<button type="button" class="ag-empty" onclick="openEntryModal(${y},${m},${d})">Nothing planned. Tap to add a bill, event, duty or leave.</button>` : ''}</div>`;
+  }
   function renderMonthView() {
     const y = ui.year, m = ui.month, days = dim(y, m);
-    renderMonthStats(); renderGrid();
+    renderMonthStats(); renderGrid(); renderDayAgenda();
     $('pay-heading').textContent = MONTHS[m] + ' ' + y + ' Payables';
     const bills = monthEntries(y, m).filter(e => e.type === 'bill').sort((a, b) => a.day - b.day || a.title.localeCompare(b.title));
     $('pay-list').innerHTML = bills.length ? bills.map(b => {
