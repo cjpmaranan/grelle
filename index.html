@@ -538,6 +538,212 @@
     .splash-sub { font-size: 14px; color: var(--muted); }
     .spinner { width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--leaf); animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* =====================================================================
+       REVAMP (Dec 17) — "planner page" layer: calmer surfaces, hairline
+       ledgers, one bold moment (the Today page with its rose ribbon)
+       ===================================================================== */
+    :root {
+      --paper: #fbf8f2; --paper-2: #f2ebdf; --sheet: #ffffff; --sheet-2: #fcf9f3;
+      --line: #efe6d8; --line-2: #e0d2bd;
+      --r-sheet: 20px; --r-item: 12px;
+      --lift: 0 1px 2px rgba(74,46,37,.05), 0 0 0 1px rgba(74,46,37,.045);
+      --lift-2: 0 22px 50px -18px rgba(74,46,37,.42);
+      --cocoa: #3b241d;
+    }
+    body { background: var(--paper); }
+    ::selection { background: var(--leaf-soft); }
+
+    /* Top bar: lighter, the sync status is a dot beside the name */
+    .app-header { background: rgba(251,248,242,.97); box-shadow: 0 1px 0 var(--line); }
+    .header-top { padding: 10px 16px; gap: 8px; }
+    .brand-badge { width: 34px; height: 34px; border-radius: 10px; box-shadow: none; }
+    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
+    .sync-pill { height: 34px; border: 0; background: transparent; padding: 0 8px; gap: 6px; font-size: 12px; }
+    .icon-btn { width: 36px; height: 36px; border: 0; background: var(--paper-2); }
+    .year-seg { padding: 3px; background: var(--paper-2); }
+    .year-seg button { padding: 6px 12px; font-size: 13px; }
+    .year-seg button.active { background: var(--cocoa); }
+
+    /* Phone dock: white, quiet, the active tab is a chocolate pill */
+    .nav { background: rgba(255,255,255,.97); border-radius: 22px; box-shadow: 0 0 0 1px rgba(74,46,37,.07), 0 18px 40px -16px rgba(74,46,37,.38); padding: 6px; }
+    .nav-tab { color: var(--muted); border-radius: 16px; font-size: 10.5px; padding: 7px 2px 6px; gap: 2px; }
+    .nav-tab svg { width: 21px; height: 21px; }
+    .nav-tab.active { background: var(--cocoa); color: #fff; }
+    @media (min-width: 760px) {
+      .nav { background: transparent; box-shadow: none; border-radius: 0; padding: 0 16px 10px; }
+      .nav-tab { font-size: 14px; color: var(--muted); }
+      .nav-tab.active { background: var(--cocoa); color: #fff; }
+    }
+    @media (min-width: 1100px) {
+      .app-header { background: var(--cocoa); box-shadow: none; }
+      .nav { padding: 18px 0 0; }
+      .nav-tab { color: rgba(255,255,255,.66); font-size: 14.5px; }
+      .nav-tab.active { background: rgba(242,200,204,.16); color: var(--mint); }
+      .sync-pill { border: 1px solid rgba(255,255,255,.1); padding: 0 12px; height: 36px; }
+      .year-seg { background: rgba(255,255,255,.08); }
+      .year-seg button.active { background: var(--mint); color: var(--cocoa); }
+      .icon-btn { width: auto; height: 40px; padding: 0 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
+    }
+
+    /* Page rhythm */
+    .main { padding: 8px 14px 14px; }
+    .panel { gap: 16px; }
+    .panel-title { font-size: 32px; font-weight: 800; letter-spacing: -.035em; margin: 6px 2px 0; }
+    .panel-lede { font-size: 14px; margin: 4px 2px 2px; max-width: 60ch; }
+    .card { border-radius: var(--r-sheet); box-shadow: var(--lift); }
+    .card-header { padding: 16px 18px 8px; }
+    .card-title { font-size: 17px; font-weight: 700; letter-spacing: -.015em; }
+    .card-subtitle { font-size: 13px; }
+
+    /* Money totals read as one ledger strip instead of three boxes */
+    .stats-3, .stats-4 { background: var(--sheet); border-radius: var(--r-sheet); box-shadow: var(--lift); gap: 0; overflow: hidden; }
+    .stats-3 .stat, .stats-4 .stat { background: transparent; box-shadow: none; border-radius: 0; padding: 13px 14px; }
+    .stats-3 .stat + .stat { border-left: 1px solid var(--line); }
+    .stats-4 .stat { border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
+    .stats-4 .stat:nth-child(-n+2) { border-top: 0; } .stats-4 .stat:nth-child(odd) { border-left: 0; }
+    @media (min-width: 720px) { .stats-4 .stat { border-top: 0; } .stats-4 .stat:nth-child(odd) { border-left: 1px solid var(--line); } .stats-4 .stat:first-child { border-left: 0; } }
+    .stat-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+    .stat-value { font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
+    @media (max-width: 420px) { .stats-3 .stat, .stats-4 .stat { padding: 11px 10px; } .stat-value { font-size: 15.5px; } }
+    @media (min-width: 640px) { .stat-value { font-size: 23px; } }
+
+    /* Controls */
+    .btn { height: 40px; border-color: var(--line-2); font-weight: 650; }
+    .btn-primary { background: var(--cocoa); border-color: var(--cocoa); }
+    .btn-primary:hover { background: var(--ink); }
+    .btn-sm { height: 32px; padding: 0 13px; font-size: 13px; }
+    .input, .select, .textarea, .peso-wrap { background: var(--sheet); border-color: var(--line-2); border-radius: 12px; }
+    .seg { background: var(--paper-2); }
+    .seg button.active { box-shadow: 0 1px 2px rgba(74,46,37,.12), 0 0 0 1px rgba(74,46,37,.04); }
+    .chip { border-color: var(--line); box-shadow: none; height: 40px; }
+    .tab-chip.active { background: var(--cocoa); border-color: var(--cocoa); }
+
+    /* ---------- Today: the planner page (the one bold moment) ---------- */
+    .hero { position: relative; background: var(--cocoa); color: #f6efe3; border-radius: 26px; padding: 22px 20px 20px; overflow: hidden; display: flex; flex-direction: column; gap: 18px; }
+    .hero::after { content: ""; position: absolute; inset: auto -40px -70px auto; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(closest-side, rgba(181,115,122,.32), transparent); pointer-events: none; }
+    .hero-ribbon { position: absolute; top: 0; right: 26px; width: 22px; height: 54px; background: var(--leaf); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); box-shadow: inset 0 6px 0 rgba(0,0,0,.12); }
+    .hero-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; position: relative; z-index: 1; }
+    .hero-day { font-family: var(--display); font-weight: 800; font-size: 92px; line-height: .82; letter-spacing: -.06em; color: #fff; font-variation-settings: "opsz" 96; padding-right: 2px; }
+    .hero-meta { min-width: 0; padding-right: 30px; }
+    .hero-date { font-family: var(--display); font-size: 22px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; color: #fff; }
+    .hero-date span { display: block; font-size: 14px; font-weight: 500; color: var(--mint); letter-spacing: 0; margin-top: 3px; font-family: var(--text); }
+    .hero-line { margin-top: 10px; font-size: 14px; line-height: 1.45; color: rgba(246,239,227,.86); }
+    .hero-line b { color: #fff; font-weight: 700; }
+    .hero-line .alert { color: #f6b3ae; font-weight: 700; }
+    .hero-word { position: relative; z-index: 1; margin: 0; padding-top: 16px; border-top: 1px solid rgba(246,239,227,.16); }
+    .hero-word blockquote { font-family: var(--display); font-size: 17px; font-weight: 500; line-height: 1.42; letter-spacing: -.005em; color: #fff; }
+    .hero-word blockquote::before { content: "“"; color: var(--leaf); font-weight: 800; margin-right: 2px; }
+    .hero-word blockquote::after { content: "”"; color: var(--leaf); font-weight: 800; margin-left: 1px; }
+    .hero-word figcaption { margin-top: 8px; font-size: 12.5px; font-weight: 600; color: var(--mint); letter-spacing: .01em; }
+    @media (max-width: 370px) { .hero { padding: 18px 16px 16px; } .hero-day { font-size: 72px; } .hero-date { font-size: 19px; } .hero-meta { padding-right: 24px; } }
+    @media (min-width: 760px) {
+      .hero { padding: 30px 32px 26px; gap: 22px; }
+      .hero-ribbon { right: 40px; width: 26px; height: 66px; }
+      .hero-day { font-size: 132px; }
+      .hero-date { font-size: 30px; } .hero-date span { font-size: 16px; }
+      .hero-line { font-size: 15.5px; max-width: 52ch; }
+      .hero-word blockquote { font-size: 21px; max-width: 46ch; }
+    }
+
+    /* Up next: a ledger, rows separated by hairlines, type shown as a colored mark */
+    .agenda-day { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; padding: 12px 16px; }
+    .agenda-date b { font-size: 22px; }
+    .agenda-date span { font-size: 11.5px; text-transform: none; }
+    .agenda-date.is-today b { background: var(--leaf); border-radius: 12px; padding: 7px 0; }
+    .agenda-items { gap: 4px; }
+    .row-item { background: transparent; border-radius: 10px; padding: 8px 6px 8px 22px; }
+    .row-item::before { left: 6px; top: 12px; bottom: auto; width: 8px; height: 8px; border-radius: 50%; }
+    .row-item + .row-item { box-shadow: 0 -1px 0 var(--line); border-radius: 0; }
+    .t-hol { background: transparent; } .t-hol .row-title { color: var(--hol); }
+    .t-bill.paid { opacity: .6; }
+    .row-title { font-size: 15px; font-weight: 650; }
+    .row-act .btn-sm { height: 32px; min-width: 64px; }
+    .alert-sheet .row-item { background: transparent; }
+    .leave-row + .leave-row { margin-top: 12px; }
+    .bar { height: 7px; background: var(--paper-2); }
+    .todo-row { padding: 11px 18px; }
+    .check { border-color: var(--line-2); }
+    .check.on { background: var(--cocoa); border-color: var(--cocoa); }
+
+    /* ---------- Calendar ---------- */
+    .toolbar { padding: 4px 0 0; }
+    .month-select { font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
+    .arrow-btn { border: 0; background: var(--sheet); box-shadow: var(--lift); }
+    .btn-today { border-color: var(--line-2); }
+    .year-badge { font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
+    .cal-card { box-shadow: var(--lift); }
+    .wk-row { background: var(--sheet); border-bottom: 1px solid var(--line); }
+    .wk-cell { font-size: 11.5px; letter-spacing: .02em; }
+    .cal-grid { background: var(--line); }
+    .day-cell { background: var(--sheet); }
+    .day-cell.we { background: #fdfaf5; }
+    .day-cell.empty { background: var(--sheet-2); }
+    .day-cell.today { box-shadow: inset 0 0 0 2px var(--leaf); }
+    .day-num { font-weight: 600; }
+    .pill-t { font-size: clamp(8px, 2.2vw, 9.5px); letter-spacing: -.02em; }
+    .pill-a { font-size: clamp(7.5px, 2vw, 8.6px); }
+    .cal-pill { border-radius: 4px; padding: 2px 3px; }
+    @media (min-width: 640px) { .pill-t { font-size: 11.5px; } .pill-a { font-size: 10.5px; } .cal-pill { border-radius: 6px; } }
+    .month-progress { padding: 0 2px; }
+    .month-progress .bar i { background: var(--cocoa) !important; }
+
+    /* Payables: ledger rows */
+    .pay-row { padding: 12px 16px; gap: 10px 12px; }
+    .due-box { width: 44px; height: 48px; border-radius: 12px; background: var(--paper); border: 0; }
+    .due-box span { font-size: 10px; letter-spacing: .02em; }
+    .due-box input { font-size: 18px; }
+    .pay-name { font-size: 15.5px; font-weight: 650; }
+    .pay-right { gap: 6px; margin-left: auto; }
+    .pay-right .peso-wrap { width: 124px; height: 40px; background: var(--sheet-2); }
+    .paid-btn { height: 40px; min-width: 80px; font-size: 13px; }
+    .x-btn { width: 34px; height: 40px; }
+    .ex-card { background: var(--sheet-2); border-left-width: 3px; }
+
+    /* Year view */
+    .mini { border-radius: 18px; box-shadow: var(--lift); }
+    .mini-name { font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+    .mini-head.current .mini-name { color: var(--leaf-2); }
+
+    /* ---------- Salary ---------- */
+    .sal-card { border-radius: 18px; box-shadow: var(--lift); padding: 14px 16px; gap: 10px; }
+    .sal-card.current { box-shadow: 0 0 0 2px var(--leaf), var(--lift); }
+    .sal-title { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+    .sal-foot { border-top: 1px solid var(--line); }
+
+    /* ---------- Funds ---------- */
+    .fbox { background: var(--sheet-2); border: 1px solid var(--line); }
+    .fbox.cc { background: #fdf4f1; border-color: #f2dcd5; }
+    .answer { background: var(--cocoa); border-radius: 20px; }
+    .debt { border-radius: 18px; box-shadow: var(--lift); }
+    .debt-name { font-weight: 800; letter-spacing: -.02em; }
+
+    /* ---------- Others ---------- */
+    .note-card { box-shadow: 0 0 0 1px rgba(74,46,37,.05); border-radius: 16px; }
+    .notes-bar .input { background: var(--sheet); }
+
+    /* ---------- Dialogs ---------- */
+    .backdrop { background: rgba(59,36,29,.45); }
+    .dialog { border-radius: 24px; }
+    .dialog-title { font-size: 20px; font-weight: 800; letter-spacing: -.025em; }
+    .dialog-close { background: var(--paper-2); }
+    .set-section, .mark-box { background: var(--sheet-2); border: 1px solid var(--line); }
+    .cat-btn.active { background: var(--cocoa); border-color: var(--cocoa); }
+    @media (max-width: 600px) { .dialog { border-radius: 24px 24px 0 0; } }
+    .toast { background: var(--cocoa); }
+    .splash svg.logo { box-shadow: 0 18px 40px -18px rgba(74,46,37,.5); }
+
+    .row-main { flex: 1 1 0; }
+    .row-sub .row-amt { font-size: 12.5px; }
+    .set-section a, .dialog a { color: var(--ink); }
+    /* Phones: the sync status sits as a small dot on the corner of the logo */
+    @media (max-width: 440px) {
+      .header-top { position: relative; }
+      .sync-pill { position: absolute; left: 40px; top: calc(6px); width: 16px; height: 16px; padding: 0; border-radius: 50%; background: var(--paper); z-index: 2; }
+      .sync-pill .sync-dot { width: 8px; height: 8px; }
+    }
+    @media (max-width: 520px) { .pay-right { width: 100%; } .pay-right .peso-wrap { flex: 1; width: auto; } }
+
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -549,7 +755,7 @@
         <div class="brand-badge" aria-hidden="true"><svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#5a3a2e"/><path d="M138 386c0-150 86-246 252-262-14 166-110 256-252 262z" fill="#e8b9bd"/><path d="M138 386c52-70 108-122 180-176" fill="none" stroke="#f6f0e1" stroke-width="20" stroke-linecap="round"/></svg></div>
         <div style="min-width:0">
           <div class="brand-title">Grelle</div>
-          <div class="brand-sub" id="brand-sub">Calendar · Bills · Notes</div>
+          <div class="brand-sub" id="brand-sub">Planner</div>
         </div>
       </div>
       <button type="button" id="sync-pill" class="sync-pill local" onclick="openSettings()" title="Sync status"><i class="sync-dot"></i><span class="sync-text" id="sync-text">On this device</span></button>
@@ -1013,7 +1219,6 @@
      NAVIGATION / HEADER
      ===================================================================== */
   function renderHeader() {
-    $('brand-sub').textContent = 'Hi, ' + (state.settings.name || 'Grethel') + ' 💚';
     $('year-seg').innerHTML = YEARS.map(y => `<button type="button" class="${y === ui.year ? 'active' : ''}" onclick="setYear(${y})">${y}</button>`).join('');
     ['today','calendar','salary','funds','notes'].forEach(t => {
       $('tab-' + t).classList.toggle('active', t === ui.tab);
@@ -1119,9 +1324,7 @@
     return null;
   }
   function renderToday() {
-    const t = todayObj(), tk = dkey(t.y, t.m, t.d), hour = new Date().getHours();
-    const hi = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-    const name = state.settings.name || 'Grethel';
+    const t = todayObj(), tk = dkey(t.y, t.m, t.d);
     const end7 = new Date(t.y, t.m, t.d + 7), e7 = dkey(end7.getFullYear(), end7.getMonth(), end7.getDate());
     const due7 = state.entries.filter(e => e.type === 'bill' && !e.paid && entryKey(e) >= tk && entryKey(e) <= e7);
     const overdue = state.entries.filter(e => e.type === 'bill' && !e.paid && entryKey(e) < tk).sort((a, b) => entryKey(a) - entryKey(b));
@@ -1139,11 +1342,15 @@
     else if (!overdue.length) line += 'Nothing due this week. Enjoy it.';
     if (pd) line += pd.days === 0 ? ' Payday is today 🎉' : ` Payday in ${pd.days} day${pd.days > 1 ? 's' : ''}.`;
 
-    let html = `<section class="today-top">
-        <div class="tear" aria-hidden="true"><div class="tear-month">${MONTHS[t.m]}</div><div class="tear-day">${t.d}</div><div class="tear-wd">${['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date().getDay()]}</div><div class="tear-edge"></div></div>
-        <div style="min-width:0"><h1 class="greet">${hi},<br>${esc(name)}</h1><p class="greet-sub">${line}</p></div>
-      </section>
-      <figure class="word"><blockquote>“${esc(wordOfDay()[0])}”</blockquote><figcaption>${esc(wordOfDay()[1])}</figcaption></figure>`;
+    const wdName = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date().getDay()];
+    let html = `<section class="hero">
+        <i class="hero-ribbon" aria-hidden="true"></i>
+        <div class="hero-top">
+          <div class="hero-day" aria-hidden="true">${t.d}</div>
+          <div class="hero-meta"><h1 class="hero-date">${wdName}<span>${MONTHS[t.m]} ${t.y}</span></h1><p class="hero-line">${line}</p></div>
+        </div>
+        <figure class="hero-word"><blockquote>${esc(wordOfDay()[0])}</blockquote><figcaption>${esc(wordOfDay()[1])}</figcaption></figure>
+      </section>`;
 
     html += '<div class="two-col"><div style="display:flex;flex-direction:column;gap:14px;min-width:0">';
     let agenda = '';
@@ -1186,9 +1393,10 @@
   function itemRow(e, showDate) {
     const isBill = e.type === 'bill';
     const sub = [showDate ? prettyDate(e.year, e.month, e.day) : '', e.time ? fmtTime(e.time) : '', isBill ? (e.paid ? 'Paid' : 'Unpaid') : TYPE_NAME[e.type], e.notes].filter(Boolean).join(', ');
+    const amt = isBill ? `<span class="row-amt ${e.paid ? 'green' : 'rose'}">${hasAmt(e.amount) ? php(e.amount) : 'Enter ₱'}</span> · ` : '';
     return `<div class="row-item t-${e.type} ${isBill && e.paid ? 'paid' : ''}">
-      <div class="row-main" onclick="openEntryModal(${e.year},${e.month},${e.day},null,'${e.id}')"><div class="row-title">${esc(e.title)}</div><div class="row-sub">${esc(sub)}</div></div>
-      ${isBill ? `<div class="row-act"><span class="row-amt ${e.paid ? 'green' : 'rose'}">${hasAmt(e.amount) ? php(e.amount) : 'Enter ₱'}</span><button type="button" class="btn btn-sm ${e.paid ? '' : 'btn-primary'}" onclick="togglePaid('${e.id}')">${e.paid ? 'Undo' : 'Paid'}</button></div>` : ''}
+      <div class="row-main" onclick="openEntryModal(${e.year},${e.month},${e.day},null,'${e.id}')"><div class="row-title">${esc(e.title)}</div><div class="row-sub">${amt}${esc(sub)}</div></div>
+      ${isBill ? `<div class="row-act"><button type="button" class="btn btn-sm ${e.paid ? '' : 'btn-primary'}" onclick="togglePaid('${e.id}')">${e.paid ? 'Undo' : 'Paid'}</button></div>` : ''}
     </div>`;
   }
   function quickAdd(cat) {
