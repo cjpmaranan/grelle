@@ -1200,21 +1200,13 @@
     @media (max-width: 520px) { .sal-split3 { grid-template-columns: 1fr 1fr; } .sal-split3 .ans-cell:last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px solid rgba(255,255,255,.08); } }
 
 
-    /* Calendar days are all the same size; extra items fold into "+N more" */
-    .cal-grid { grid-auto-rows: 120px !important; }
+    /* Calendar days: same size everywhere; every label wraps fully inside its box at one shared size */
+    .cal-grid { grid-auto-rows: var(--rowh, 98px) !important; }
     .day-cell { overflow: hidden; }
-    .cal-pills > .cal-pill:nth-child(n+4) { display: none; }
-    .more { display: none; font-size: 10.5px; font-weight: 750; color: var(--muted); padding: 0 3px; line-height: 1.2; }
-    .more.m3 { display: block; }
-    @media (max-width: 639px) {
-      .cal-grid { grid-auto-rows: 98px !important; }
-      .pill-unpaid .pill-t, .pill-paid .pill-t { -webkit-line-clamp: 1 !important; }
-      .cal-pills > .cal-pill:nth-child(n+3) { display: none; }
-      .more.m3 { display: none; } .more.m2 { display: block; font-size: 9.5px; }
-      .pill-t { -webkit-line-clamp: 2 !important; }
-    }
-    @media (max-width: 360px) { .cal-grid { grid-auto-rows: 96px !important; } }
-    @media (max-width: 340px) { .cal-grid { grid-auto-rows: 106px !important; } }
+    .cal-pills > .cal-pill { display: flex !important; }
+    .cal-pill { white-space: normal; }
+    .cal-grid .pill-t, .cal-grid .pill-hol .pill-t { font-size: var(--pfs, 10px) !important; line-height: 1.15; white-space: normal; overflow: visible; display: block !important; -webkit-line-clamp: unset !important; overflow-wrap: break-word; word-break: break-word; -webkit-hyphens: auto; hyphens: auto; text-overflow: clip; }
+    .cal-grid .pill-a { font-size: calc(var(--pfs, 10px) - .5px) !important; line-height: 1.15; white-space: normal; overflow: visible; text-overflow: clip; }
 
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
@@ -1720,7 +1712,7 @@
     if (first) { void ind.offsetWidth; requestAnimationFrame(() => { ind.style.transition = ''; }); }
   }
   window.addEventListener('resize', () => moveInd());
-  try { document.fonts.ready.then(() => moveInd()); } catch (e) {}
+  try { document.fonts.ready.then(() => { moveInd(); fitGrid(); }); } catch (e) {}
   function switchTab(t) { ui.tab = t; saveUI(); renderHeader(); renderTab(); window.scrollTo(0, 0); countUp(); }
   function countUp() {
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -2098,7 +2090,7 @@
       const ents = entriesOn(y, m, d);
       const np = hols.length + ents.length;
       const pills = hols.map(h => `<span class="cal-pill pill-hol"><span class="pill-t">${esc(h)}</span></span>`).join('') + ents.map(pillHTML).join('')
-        + (np > 2 ? `<span class="more m2">+${np - 2} more</span>` : '') + (np > 3 ? `<span class="more m3">+${np - 3} more</span>` : '');
+;
       const dotList = ents.map(e => e.type === 'bill' ? (e.paid ? 'paid' : 'unpaid') : e.type);
       const dots = dotList.slice(0, 4).map(k => `<i class="dot dot-${k}"></i>`).join('') + (dotList.length > 4 ? '<b>+</b>' : '');
       const label = d + ' ' + MONTHS[m] + (hols.length ? ', ' + hols.join(', ') : '') + (ents.length ? ', ' + ents.length + ' item' + (ents.length > 1 ? 's' : '') : '');
@@ -2106,7 +2098,19 @@
     }
     const g = $('cal-grid'); g.innerHTML = html;
     if (ui.slide) { g.classList.remove('slide-next', 'slide-prev'); void g.offsetWidth; g.classList.add('slide-' + ui.slide); ui.slide = ''; }
+    fitGrid();
   }
+  // Every day box keeps the same size; all text wraps inside it at ONE shared size, as large as fits
+  function fitGrid() {
+    const g = $('cal-grid'); if (!g || !g.offsetParent) return;
+    const phone = innerWidth < 640, cells = [...g.querySelectorAll('.day-cell:not(.empty)')];
+    let rowH = phone ? 98 : 120, fs = phone ? 10 : 12;
+    const min = phone ? 8.5 : 10, over = () => cells.some(c => c.scrollHeight > c.clientHeight + 1);
+    g.style.setProperty('--rowh', rowH + 'px'); g.style.setProperty('--pfs', fs + 'px');
+    while (over() && fs > min) { fs = Math.round((fs - .5) * 2) / 2; g.style.setProperty('--pfs', fs + 'px'); }
+    while (over() && rowH < 240) { rowH += 8; g.style.setProperty('--rowh', rowH + 'px'); }
+  }
+  window.addEventListener('resize', () => { clearTimeout(fitGrid.t); fitGrid.t = setTimeout(fitGrid, 150); });
   // The selected day in the month grid (today when viewing this month, otherwise the 1st)
   function selDay() {
     const t = todayObj(), days = dim(ui.year, ui.month);
