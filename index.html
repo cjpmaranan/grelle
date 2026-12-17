@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#fbf8f1" />
+  <meta name="theme-color" content="#faf6ef" />
+  <script>try{var u=JSON.parse(localStorage.getItem('grel_planner_ui_v3')||'{}'),t=u.theme||'auto';if(t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'}catch(e){}</script>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Grelle" />
@@ -921,6 +922,119 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     @media (min-width: 1100px) { #ptr { display: none; } }
 
+
+    /* ---------- Funds: balance card + bank-style account list ---------- */
+    .bal-hero { margin: 0; position: relative; overflow: hidden; border-radius: 28px; padding: 22px 20px 18px; display: flex; flex-direction: column; gap: 16px; background: var(--cocoa); }
+    .bal-hero::after { content: ""; position: absolute; inset: auto -60px -90px auto; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(closest-side, rgba(181,115,122,.35), transparent); pointer-events: none; }
+    .bal-hero > * { position: relative; z-index: 1; }
+    .bal-hero .hero-ribbon { position: absolute; z-index: 2; }
+    .bal-top .ans-l { font-size: 13px; color: var(--mint); font-weight: 650; }
+    .bal-big { font-family: var(--display); font-size: 44px; font-weight: 800; letter-spacing: -.045em; color: #fff; line-height: 1.05; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .bal-delta { font-size: 13px; color: rgba(246,239,227,.78); margin-top: 6px; }
+    .bal-split { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-radius: 16px; background: rgba(255,255,255,.07); overflow: hidden; }
+    .bal-split .ans-cell { background: transparent; padding: 12px 14px; border-radius: 0; }
+    .bal-split .ans-cell + .ans-cell { border-left: 1px solid rgba(255,255,255,.08); }
+    .bal-split .ans-l { font-size: 12px; color: rgba(246,239,227,.75); display: flex; align-items: center; gap: 6px; }
+    .bal-split .ans-v { font-size: 19px; font-weight: 750; color: #fff; margin-top: 4px; }
+    .kdot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .util-meta { display: flex; justify-content: space-between; font-size: 12px; color: rgba(246,239,227,.75); margin-bottom: 6px; font-weight: 600; }
+    .bal-hero .util-wrap { background: rgba(255,255,255,.1); height: 7px; }
+    .bal-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .bal-date { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: rgba(246,239,227,.7); font-weight: 600; }
+    .bal-date input { background: rgba(255,255,255,.08); border: 0; border-radius: 10px; color: #fff; height: 38px; padding: 0 10px; font: inherit; font-size: 14px; font-weight: 650; color-scheme: dark; min-width: 0; }
+    .bal-foot .btn-mint { height: 44px; padding: 0 20px; }
+    @media (min-width: 760px) { .bal-hero { padding: 30px 32px 24px; } .bal-big { font-size: 60px; } }
+    .acc-card { padding: 6px 0 10px; }
+    .acc-head { display: flex; align-items: baseline; justify-content: space-between; padding: 14px 18px 6px; }
+    .acc-head.cc { margin-top: 6px; border-top: 1px solid var(--line); padding-top: 16px; }
+    .acc-sub { font-size: 15px; font-weight: 750; }
+    .acc-list { display: flex; flex-direction: column; }
+    .acc-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) minmax(110px, 44%); align-items: center; gap: 12px; padding: 8px 18px; cursor: text; }
+    .acc-row + .acc-row { border-top: 1px solid var(--line); }
+    .acc-badge { width: 38px; height: 38px; border-radius: 12px; color: #fff; font-size: 11.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; letter-spacing: -.02em; }
+    .acc-name { font-size: 15px; font-weight: 650; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .acc-amt { display: flex; align-items: center; height: 42px; padding: 0 12px; border-radius: 12px; background: var(--fill); border: 1px solid transparent; }
+    .acc-amt:focus-within { background: var(--sheet); border-color: var(--leaf); box-shadow: 0 0 0 4px rgba(181,115,122,.16); }
+    .acc-amt span { color: var(--faint); font-weight: 600; margin-right: 4px; }
+    .acc-amt input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 16px; font-weight: 700; text-align: right; color: var(--ink); outline: none; font-variant-numeric: tabular-nums; }
+    .acc-note { padding: 12px 18px 6px; }
+
+    /* ---------- Others: tile hub ---------- */
+    .hub-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 760px) { .hub-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    .hub { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 12px 11px; border: 0; border-radius: 18px; background: var(--sheet); box-shadow: var(--lift); color: var(--ink); text-align: left; cursor: pointer; min-width: 0; transition: transform .12s var(--ease), background-color .2s; }
+    .hub i { width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--hc) 14%, transparent); color: var(--hc); }
+    .hub i svg { width: 19px; height: 19px; }
+    .hub b { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .hub em { position: absolute; top: 12px; right: 12px; font-style: normal; font-family: var(--display); font-size: 18px; font-weight: 800; color: var(--ink); line-height: 1; }
+    .hub.active { background: var(--cocoa); color: #fff; box-shadow: none; }
+    .hub.active i { background: rgba(255,255,255,.14); color: #fff; }
+    .hub.active em { color: #fff; }
+    .hub:active { transform: scale(.96); }
+
+    /* Day editor: type colors on the category buttons */
+    .cat-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+    .cat-btn .dot { width: 8px; height: 8px; }
+    .cat-btn.active .dot { box-shadow: 0 0 0 2px rgba(255,255,255,.85); }
+    .seg-full { display: grid; grid-template-columns: repeat(3, 1fr); }
+
+    /* =====================================================================
+       DARK MODE — deep chocolate, buttermilk text, dusty-rose accents
+       ===================================================================== */
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #1a110e; --paper-2: #2a1c17; --sheet: #241713; --sheet-2: #2a1b17; --fill: #33231d;
+      --line: #3a2922; --line-2: #4c372e;
+      --ink: #f5ece1; --ink-2: #e5d6c6; --muted: #bba797; --faint: #8f7a6c; --cocoa: #a2626a;
+      --leaf: #cf8f96; --leaf-2: #e3a7ad; --leaf-soft: #3d2629; --mint: #f2c8cc;
+      --blush: #f2958b; --blush-bg: #3d201c; --blush-line: #7a3b33;
+      --paid: #a4c897; --paid-bg: #22301e;
+      --vl: #93b9e2; --vl-bg: #1c2a3a; --sl: #e3b86c; --sl-bg: #34280f;
+      --ev: #c9a6e2; --ev-bg: #2c2136; --rem: #7fcac2; --rem-bg: #13302d; --hol: #f2a27c; --hol-bg: #3a2217;
+      --duty: #f4a55d; --duty-bg: #3a250f;
+      --shade-pyellow: rgba(253,243,196,.16); --shade-byellow: rgba(255,228,92,.30); --shade-pblue: rgba(132,178,236,.24);
+      --lift: 0 0 0 1px rgba(255,236,220,.06), 0 1px 2px rgba(0,0,0,.3);
+      --lift-2: 0 24px 56px -20px rgba(0,0,0,.7);
+    }
+    [data-theme="dark"] body { background: var(--paper); color: var(--ink); }
+    [data-theme="dark"] .app-header { background: var(--paper); }
+    [data-theme="dark"] .hero, [data-theme="dark"] .bal-hero { background: #2c1c17; box-shadow: 0 0 0 1px rgba(255,236,220,.06); }
+    [data-theme="dark"] .nav { background: #261813; box-shadow: 0 0 0 1px rgba(255,236,220,.07), 0 18px 44px -14px rgba(0,0,0,.8); }
+    [data-theme="dark"] .day-cell, [data-theme="dark"] .wk-row { background: var(--sheet); }
+    [data-theme="dark"] .day-cell.we { background: #211511; }
+    [data-theme="dark"] .day-cell.empty { background: #1e130f; }
+    [data-theme="dark"] .day-cell.today { background: #3a2226; }
+    [data-theme="dark"] .day-cell.today .day-num { color: #fff; }
+    [data-theme="dark"] .day-cell.sel .day-num { box-shadow: inset 0 0 0 2px var(--leaf); color: var(--ink); }
+    [data-theme="dark"] .day-cell.today.sel .day-num { box-shadow: 0 0 0 2px var(--sheet), 0 0 0 4px var(--leaf); }
+    [data-theme="dark"] .paid-btn { background: transparent; color: #6a3a33; }
+    [data-theme="dark"] .paid-btn.is-paid { color: #1a110e; }
+    [data-theme="dark"] .sal-row.current { background: #2e1c1d; }
+    [data-theme="dark"] .fbox.cc { background: #2e1b18; border-color: #47271f; }
+    [data-theme="dark"] .seg button.active { background: var(--paper-2); color: var(--ink); }
+    [data-theme="dark"] .input:focus, [data-theme="dark"] .select:focus, [data-theme="dark"] .textarea:focus, [data-theme="dark"] .peso-wrap:focus-within, [data-theme="dark"] .acc-amt:focus-within { background: var(--sheet); }
+    [data-theme="dark"] .ring-n b, [data-theme="dark"] .hub em { color: var(--ink); }
+    [data-theme="dark"] .hub.active em, [data-theme="dark"] .hub.active { color: #fff; }
+    [data-theme="dark"] .x-btn { color: #7d685d; }
+    [data-theme="dark"] .toast { background: #3a2722; color: var(--ink); box-shadow: 0 0 0 1px rgba(255,236,220,.08); }
+    [data-theme="dark"] .backdrop { background: rgba(0,0,0,.6); }
+    [data-theme="dark"] #ptr { background: var(--sheet); color: var(--ink); }
+    [data-theme="dark"] .splash { background: var(--paper); }
+    [data-theme="dark"] .note-card { box-shadow: 0 0 0 1px rgba(255,236,220,.06); }
+    [data-theme="dark"] .sync-pill { background: var(--paper); }
+    [data-theme="dark"] .note-card, [data-theme="dark"] .note-card .note-title, [data-theme="dark"] .note-card .note-body { color: #3b241d; }
+    [data-theme="dark"] .note-card .note-date { color: rgba(59,36,29,.62); }
+    [data-theme="dark"] .check { background: transparent; border-color: var(--line-2); }
+    [data-theme="dark"] .check.on { background: var(--cocoa); border-color: var(--cocoa); }
+    [data-theme="dark"] .hub i { color: color-mix(in srgb, var(--hc) 40%, #fff); background: color-mix(in srgb, var(--hc) 26%, transparent); }
+    [data-theme="dark"] .hub.active i { color: #fff; background: rgba(255,255,255,.16); }
+    [data-theme="dark"] .b-pay { fill: var(--ink); background: var(--ink); }
+    [data-theme="dark"] .acc-badge { box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+    @media (min-width: 1100px) {
+      [data-theme="dark"] .app-header { background: #140c0a; box-shadow: 1px 0 0 var(--line); }
+      [data-theme="dark"] .sync-pill { background: rgba(255,255,255,.04); }
+    }
+
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -1040,28 +1154,25 @@
         <div class="seg"><button type="button" id="fv-savings" onclick="setFundsView('savings')">Savings &amp; cards</button><button type="button" id="fv-debts" onclick="setFundsView('debts')">Debts</button></div></div>
       <div id="debts-area" class="hidden" style="display:flex;flex-direction:column;gap:14px"></div>
       <div id="funds-main" style="display:flex;flex-direction:column;gap:14px">
-      <div class="card">
-        <div class="card-header"><div><h2 class="card-title">New snapshot</h2></div></div>
-        <div class="funds-meta">
-          <div class="field"><label class="field-label" for="f-date">Log date</label><input type="date" id="f-date" class="input" onchange="updateDraft('date', this.value)" /></div>
-          <div class="field"><label class="field-label" for="f-note">Note (optional)</label><input type="text" id="f-note" class="input" placeholder="e.g., Mid-month cutoff check" oninput="updateDraft('note', this.value)" /></div>
+      <section class="answer bal-hero" aria-label="What's left after credit cards">
+        <i class="hero-ribbon" aria-hidden="true"></i>
+        <div class="bal-top"><span class="ans-l">What's left after cards</span><div id="ans-rem" class="bal-big">₱0.00</div><div id="ans-delta" class="bal-delta">Ready to save your first dated record.</div></div>
+        <div class="bal-split">
+          <div class="ans-cell"><div class="ans-l"><i class="kdot" style="background:var(--mint)"></i>Savings / Debit</div><div id="ans-sav" class="ans-v">₱0.00</div></div>
+          <div class="ans-cell"><div class="ans-l"><i class="kdot" style="background:#f08f86"></i>Credit cards</div><div id="ans-cc" class="ans-v">₱0.00</div></div>
         </div>
-        <div class="funds-grid">
-          <div class="fbox"><div class="fbox-title"><span>Savings / Debit</span><span id="sub-sav" class="num">₱0.00</span></div><div class="acc-grid" id="acc-grid"></div></div>
-          <div class="fbox cc"><div class="fbox-title"><span>Expenses / Credit</span><span id="sub-cc" class="num">₱0.00</span></div><div class="acc-grid one" id="cc-grid"></div></div>
+        <div><div class="util-meta"><span>Cards vs savings</span><span id="ans-pct">0%</span></div><div class="util-wrap"><div id="ans-bar" class="util-fill"></div></div></div>
+        <div class="bal-foot">
+          <label class="bal-date"><span>Snapshot date</span><input type="date" id="f-date" onchange="updateDraft('date', this.value)" /></label>
+          <button type="button" class="btn btn-mint" onclick="saveLog()">Save snapshot</button>
         </div>
-        <div class="answer">
-          <div class="ans-grid">
-            <div class="ans-cell"><div class="ans-l">Total Savings / Debit</div><div id="ans-sav" class="ans-v">₱0.00</div></div>
-            <div class="ans-cell"><div class="ans-l">Less: Total CC</div><div id="ans-cc" class="ans-v" style="color:#fda4af">₱0.00</div></div>
-            <div class="ans-cell hl"><div class="ans-l">Remaining (Savings − CC)</div><div id="ans-rem" class="ans-v" style="color:var(--mint)">₱0.00</div></div>
-          </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;font-size:10.5px;color:rgba(255,255,255,.78);margin-bottom:4px"><span>Credit card ratio vs savings</span><span id="ans-pct">0%</span></div>
-            <div class="util-wrap"><div id="ans-bar" class="util-fill"></div></div>
-          </div>
-          <div class="ans-foot"><div id="ans-delta">Ready to save your first dated record.</div><button type="button" class="btn btn-mint" onclick="saveLog()">Save snapshot</button></div>
-        </div>
+      </section>
+      <div class="card acc-card">
+        <div class="acc-head"><h2 class="card-title">Savings &amp; debit</h2><span id="sub-sav" class="num acc-sub">₱0.00</span></div>
+        <div id="acc-grid" class="acc-list"></div>
+        <div class="acc-head cc"><h2 class="card-title">Credit cards</h2><span id="sub-cc" class="num acc-sub rose">₱0.00</span></div>
+        <div id="cc-grid" class="acc-list"></div>
+        <div class="acc-note"><input type="text" id="f-note" class="input" placeholder="Note for this snapshot (optional)" aria-label="Note for this snapshot" oninput="updateDraft('note', this.value)" /></div>
       </div>
       <div class="card">
         <div class="card-header"><div><h2 class="card-title">Progress over time</h2></div></div>
@@ -1084,7 +1195,7 @@
     <!-- NOTES -->
     <section id="panel-notes" class="panel">
       <div><h1 class="panel-title">Others</h1></div>
-      <div class="chips" id="others-tabs" role="tablist" aria-label="Lists"></div>
+      <div class="hub-grid" id="others-tabs" role="tablist" aria-label="Lists"></div>
       <div class="notes-bar">
         <input type="search" id="note-q" class="input" placeholder="Search" oninput="ui.noteQuery=this.value; renderNotes()" />
         <button type="button" class="btn btn-primary" id="note-new" onclick="openNote()">+ New note</button>
@@ -1323,11 +1434,11 @@
       year: YEARS.indexOf(u.year) >= 0 ? u.year : (inRange ? t.y : 2027),
       month: typeof u.month === 'number' ? u.month : (inRange ? t.m : 0),
        fundsView: u.fundsView || 'savings', pin: u.pin || '', dirty: !!u.dirty, lastSynced: u.lastSynced || 0,
-      meta: u.meta || null, noteQuery: ''
+      meta: u.meta || null, noteQuery: '', theme: u.theme || 'auto'
     };
   }
   function saveUI() {
-    lsSet(UI_KEY, { pin: ui.pin, fundsView: ui.fundsView, tab: ui.tab, calView: ui.calView, notesView: ui.notesView, year: ui.year, month: ui.month, dirty: ui.dirty, lastSynced: ui.lastSynced, meta: ui.meta });
+    lsSet(UI_KEY, { pin: ui.pin, fundsView: ui.fundsView, tab: ui.tab, calView: ui.calView, notesView: ui.notesView, year: ui.year, month: ui.month, dirty: ui.dirty, lastSynced: ui.lastSynced, meta: ui.meta, theme: ui.theme });
   }
   function commit() { state.updatedAt = Date.now(); ui.dirty = true; lsSet(LS_KEY, state); saveUI(); scheduleSync(); }
 
@@ -1864,7 +1975,7 @@
     const cats = [['bill','Bill'],['event','Event'],['reminder','Remind'],['duty','Duty'],['vl','VL'],['sl','SL']];
     html += `<div style="display:flex;flex-direction:column;gap:10px;${items.length || hols.length ? 'border-top:1px solid var(--border);padding-top:12px' : ''}">
       <div class="field-label">${ed ? 'Edit entry' : 'Add new'}</div>
-      <div class="cat-grid">${cats.map(([k, l]) => `<button type="button" class="cat-btn ${em.cat === k ? 'active' : ''}" id="cat-${k}" onclick="selectCat('${k}')">${l}</button>`).join('')}</div>
+      <div class="cat-grid">${cats.map(([k, l]) => `<button type="button" class="cat-btn ${em.cat === k ? 'active' : ''}" id="cat-${k}" onclick="selectCat('${k}')"><i class="dot dot-${k === 'bill' ? 'unpaid' : k}"></i>${l}</button>`).join('')}</div>
       <div style="display:grid;grid-template-columns:76px 1fr;gap:8px">
         <div class="field"><label class="field-label" for="f-day">Day</label><input type="number" inputmode="numeric" id="f-day" class="input" min="1" max="${dim(y, m)}" value="${v.day}" /></div>
         <div class="field"><label class="field-label" for="f-title">Label</label><input type="text" id="f-title" class="input" value="${esc(v.title)}" placeholder="" /></div>
@@ -2113,7 +2224,9 @@
     $('funds-lede').textContent = dv ? 'People who owe you money. Log partial payments as they come in.' : "Snapshot your balances, see what's left after credit cards, and track it over time.";
     if (dv) { renderDebts(); return; }
     const d = state.draftFunds;
-    const inp = ([k, l]) => `<div class="field"><label class="field-label" for="acc-${k}">${l}</label><div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" id="acc-${k}" placeholder="0.00" value="${esc(d[k] || '')}" oninput="updateDraft('${k}', this.value)" /></div></div>`;
+    const BADGE = { bdo: ['BDO', '#1f4e9c'], bpi: ['BPI', '#a1252b'], metro: ['MB', '#2b4a8b'], gcash: ['G', '#1c6fe8'], wallet: ['₱', '#5f7f55'], dollar: ['$', '#3f6b4f'], bdoCC: ['BDO', '#1f4e9c'], metroCC: ['MB', '#2b4a8b'] };
+    const inp = ([k, l]) => { const b = BADGE[k] || [l[0], '#765e55'];
+      return `<label class="acc-row" for="acc-${k}"><span class="acc-badge" style="background:${b[1]}">${b[0]}</span><span class="acc-name">${l}</span><span class="acc-amt"><span>₱</span><input type="number" inputmode="decimal" step="0.01" id="acc-${k}" placeholder="0.00" value="${esc(d[k] || '')}" oninput="updateDraft('${k}', this.value)" /></span></label>`; };
     $('acc-grid').innerHTML = ACCOUNTS.map(inp).join('');
     $('cc-grid').innerHTML = CARDS.map(inp).join('');
     $('f-date').value = d.date || todayISO();
@@ -2194,6 +2307,15 @@
       <button type="button" class="x-btn" style="height:30px;width:30px" aria-label="Delete" onclick="deleteNote('${n.id}')">&times;</button></div>`;
   }
   const OTHER_TABS = [['notes', 'Notes', '✎'], ['todos', 'To-do', '✓'], ['buy', 'To buy', '🛍️'], ['try', 'To try', '✨'], ['place', 'Places to visit', '📍'], ['fav', 'Favorites', '♥']];
+  const IC = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const HUB = {
+    notes: ['Notes', IC('M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4'), '#b5737a'],
+    todos: ['To-do', IC('M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9'), '#4a2e25'],
+    buy: ['To buy', IC('M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0'), '#c2650f'],
+    try: ['To try', IC('M12 3l2.2 5.4L20 9l-4.4 3.8L17 19l-5-3-5 3 1.4-6.2L4 9l5.8-.6z'), '#8a6d1d'],
+    place: ['Places', IC('M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'), '#3f6b4f'],
+    fav: ['Favorites', IC('M12 20s-7.5-4.6-9.3-9.2C1.5 7.6 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.5 3.1 4.3 6.3C19.5 15.4 12 20 12 20z'), '#a1252b']
+  };
   function listRow(n) {
     const k = LIST_KINDS[n.kind];
     return `<div class="todo-row">${k.done ? `<button type="button" class="check ${n.done ? 'on' : ''}" aria-label="${k.done}" title="${k.done}" onclick="toggleTodo('${n.id}')">${n.done ? '✓' : ''}</button>` : '<span class="fav-ic">♥</span>'}
@@ -2212,9 +2334,10 @@
   }
   function renderNotes() {
     if (!OTHER_TABS.some(t => t[0] === ui.notesView)) ui.notesView = 'notes';
-    $('others-tabs').innerHTML = OTHER_TABS.map(([k, l, ic]) => {
+    $('others-tabs').innerHTML = OTHER_TABS.map(([k, l]) => {
       const c = k === 'notes' ? state.notes.filter(n => n.kind === 'note').length : state.notes.filter(n => n.kind === (k === 'todos' ? 'todo' : k) && !n.done).length;
-      return `<button type="button" role="tab" aria-selected="${ui.notesView === k}" class="chip tab-chip ${ui.notesView === k ? 'active' : ''}" onclick="setNotesView('${k}')"><i>${ic}</i>${l}${c ? `<em>${c}</em>` : ''}</button>`;
+      const h = HUB[k];
+      return `<button type="button" role="tab" aria-selected="${ui.notesView === k}" aria-label="${l}${c ? ', ' + c : ''}" class="hub ${ui.notesView === k ? 'active' : ''}" style="--hc:${h[2]}" onclick="setNotesView('${k}')"><i>${h[1]}</i><b>${h[0]}</b><em>${c || ''}</em></button>`;
     }).join('');
     $('note-new').classList.toggle('hidden', ui.notesView !== 'notes');
     const q = (ui.noteQuery || '').toLowerCase().trim();
@@ -2294,6 +2417,14 @@
   /* =====================================================================
      SETTINGS
      ===================================================================== */
+  function applyTheme() {
+    const want = (ui && ui.theme) || 'auto';
+    const dark = want === 'dark' || (want === 'auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    const mt = document.querySelector('meta[name="theme-color"]'); if (mt) mt.content = dark ? '#1a110e' : '#faf6ef';
+  }
+  function setTheme(k) { ui.theme = k; saveUI(); applyTheme(); if ($('sheet').classList.contains('open')) openSettings(); }
+  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme()); } catch (e) {}
   function openSettings() {
     em = null;
     const s = state.settings, mode = Backend.mode(), connected = mode !== 'local';
@@ -2301,6 +2432,9 @@
     const statusLine = { local: 'Not connected yet.', url: 'Connected to Google Sheets ✓' }[mode];
     $('sheet-title').textContent = 'Settings';
     $('sheet-body').innerHTML = `
+      <div class="set-section"><div class="set-title">Appearance</div>
+        <div class="seg seg-full" role="radiogroup" aria-label="Appearance">${[['auto','Auto'],['light','Light'],['dark','Dark']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${(ui.theme || 'auto') === k}" class="${(ui.theme || 'auto') === k ? 'active' : ''}" onclick="setTheme('${k}')">${l}</button>`).join('')}</div>
+        <div class="hint">Auto follows your phone's light or dark mode.</div></div>
       <div class="set-section"><div class="set-title">Google Sheets sync</div>
         <div class="set-row"><span>${statusLine}</span></div>
         ${connected ? `<div class="hint">Last synced: ${last}${sync.status === 'error' ? ' · <span class="rose">' + esc(sync.msg) + '</span>' : ''}</div>` : ''}
@@ -2465,7 +2599,7 @@
   }
   function hideSplash() { const s = $('splash'); if (s) s.classList.add('gone'); }
   function boot() {
-    loadLocal();
+    loadLocal(); applyTheme();
     renderAll();
     if (PIN_ON && !ui.pin) { setSync('local'); showPin(); return; }
     if (Backend.mode() === 'local') { setSync('local'); setTimeout(hideSplash, 250); }
