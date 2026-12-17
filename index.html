@@ -1084,6 +1084,62 @@
     .ex-title { font-size: 15px; font-weight: 700; }
     .ex-actions { margin-top: 10px; }
 
+
+    /* =====================================================================
+       Grelle 4 — native-app finish
+       ===================================================================== */
+    /* Frosted top bar and dock (blur sits on a pseudo layer so the fixed dock still works) */
+    .app-header { background: transparent !important; box-shadow: none !important; }
+    .app-header::before { content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(250,246,239,.82); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px); box-shadow: 0 1px 0 var(--line); }
+    [data-theme="dark"] .app-header::before { background: rgba(26,17,14,.78); }
+    .nav { background: rgba(255,255,255,.76) !important; -webkit-backdrop-filter: saturate(1.8) blur(22px); backdrop-filter: saturate(1.8) blur(22px); }
+    [data-theme="dark"] .nav { background: rgba(38,24,19,.78) !important; }
+    @media (min-width: 760px) { .nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: transparent !important; } }
+    @media (min-width: 1100px) { .app-header::before { display: none; } .app-header { background: var(--cocoa) !important; } [data-theme="dark"] .app-header { background: #140c0a !important; } }
+
+    /* Scrolled: the big page title moves into the top bar */
+    .brand-title { position: relative; transition: opacity .2s; }
+    @media (max-width: 1099px) {
+      .brand-title::after { content: attr(data-page); position: absolute; left: 0; top: 50%; transform: translateY(-30%); opacity: 0; white-space: nowrap; font-size: 17px; letter-spacing: -.02em; transition: opacity .22s var(--ease), transform .22s var(--ease); pointer-events: none; }
+      body.scrolled .brand-title { color: transparent; }
+      body.scrolled .brand-title::after { opacity: 1; transform: translateY(-50%); color: var(--ink); }
+    }
+
+    /* Section titles with a colored icon tile */
+    .card-header { align-items: center; justify-content: flex-start; gap: 12px; }
+    .card-header > div:not(.card-ic) { flex: 1; min-width: 0; }
+    .card-header > .btn { flex-shrink: 0; }
+    .card-ic { width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--hc); background: color-mix(in srgb, var(--hc) 13%, transparent); }
+    .card-ic svg { width: 18px; height: 18px; }
+    [data-theme="dark"] .card-ic { color: color-mix(in srgb, var(--hc) 40%, #fff); background: color-mix(in srgb, var(--hc) 26%, transparent); }
+    .acc-head { align-items: center; gap: 12px; justify-content: flex-start; }
+    .acc-head .acc-sub { margin-left: auto; }
+    .acc-head .card-ic { width: 30px; height: 30px; border-radius: 9px; }
+
+    /* Rhythm: consistent section spacing and inset separators */
+    .panel { gap: 18px; }
+    .card-header { padding: 16px 18px 8px; }
+    .agenda-day + .agenda-day, .pay-row + .pay-row, .acc-row + .acc-row, .todo-row + .todo-row { border-top: 0; box-shadow: inset 0 1px 0 var(--line); }
+    .acc-row + .acc-row { box-shadow: inset 68px 0 0 var(--sheet), inset 0 1px 0 var(--line); }
+    .empty-note { color: var(--muted); }
+    .empty-art { font-size: 24px; opacity: .9; }
+
+    /* Splash: calm, centered, on-brand */
+    .splash { background: var(--paper); }
+    .splash .logo { width: 84px; height: 84px; border-radius: 24px; }
+    .splash-name { font-family: var(--display); font-size: 30px; font-weight: 800; letter-spacing: -.04em; color: var(--ink); }
+
+
+    /* One orchestrated moment: the Today page settles in */
+    #panel-today.active .hero-ribbon { animation: ribbon .7s .15s var(--ease) both; }
+    #panel-today.active .hero-day { animation: rise .5s .05s var(--ease) both; }
+    #panel-today.active .wk { animation: rise .45s var(--ease) both; }
+    #panel-today.active .wk:nth-child(2) { animation-delay: .04s; } #panel-today.active .wk:nth-child(3) { animation-delay: .08s; }
+    #panel-today.active .wk:nth-child(4) { animation-delay: .12s; } #panel-today.active .wk:nth-child(5) { animation-delay: .16s; }
+    #panel-today.active .wk:nth-child(6) { animation-delay: .2s; } #panel-today.active .wk:nth-child(7) { animation-delay: .24s; }
+    @keyframes ribbon { from { transform: translateY(-100%); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -1570,6 +1626,20 @@
     ({ today: renderToday, calendar: renderCalendar, salary: renderSalary, funds: renderFunds, notes: renderNotes })[ui.tab]();
   }
   function renderAll() { renderHeader(); renderTab(); }
+  function pageName() {
+    if (!ui) return 'Grelle';
+    if (ui.tab === 'calendar') return ui.calView === 'year' ? ui.year + ' at a glance' : MONTHS[ui.month] + ' ' + ui.year;
+    return { today: 'Today', salary: 'Salary ' + ui.year, funds: ui.fundsView === 'debts' ? 'Debts' : 'Funds', notes: 'Others' }[ui.tab] || 'Grelle';
+  }
+  (function compactTitle() {
+    let on = false;
+    const upd = () => {
+      const want = window.scrollY > 64 && innerWidth < 1100;
+      if (want !== on) { on = want; document.body.classList.toggle('scrolled', on); }
+      if (on) { const el = document.querySelector('.brand-title'); const n = pageName(); if (el && el.dataset.page !== n) { el.dataset.page = n; el.setAttribute('data-page', n); } }
+    };
+    window.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd);
+  })();
 
   /* Phone gestures: pull the page down to sync with Google Sheets, swipe a dialog down to close it */
   (function gestures() {
@@ -1622,7 +1692,31 @@
       while (el.scrollWidth > el.clientWidth + 1 && fs > 11 && n++ < 14) { fs -= 0.5; el.style.fontSize = fs + 'px'; el.classList.add('fit'); }
     });
   }
-  function queueFit() { if (!fitText.q) fitText.q = requestAnimationFrame(fitText); }
+  // Each section gets a small colored icon tile beside its title (like a native settings list)
+  const CARD_IC = [
+    ['Up next', '#b5737a', 'M3 10h18M8 3v4M16 3v4M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z'],
+    ['Leave', '#3f6e9e', 'M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9zM12 12v7a2 2 0 0 0 4 0'],
+    ['To-do', '#4a2e25', 'M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9'],
+    ['To buy', '#c2650f', 'M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0'],
+    ['Payables', '#b2423b', 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3'],
+    ['Leaves, events', '#7a5195', 'M12 3l2.2 5.4L20 9l-4.4 3.8L17 19l-5-3-5 3 1.4-6.2L4 9l5.8-.6z'],
+    ['Progress', '#5f7f55', 'M3 20h18M5 16l4-5 4 3 6-8'],
+    ['Saved snapshots', '#765e55', 'M12 7v5l3 2M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9z'],
+    ['Salary vs bills', '#4a2e25', 'M4 20V10M10 20V4M16 20v-8M22 20H2'],
+    ['Savings', '#5f7f55', 'M3 7h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 7l12-4 2 4M17 13h.01'],
+    ['Credit cards', '#b2423b', 'M3 6h18v12H3zM3 10h18M7 15h3']
+  ];
+  function decorateCards() {
+    document.querySelectorAll('main .card-header:not(.dec), main .acc-head:not(.dec)').forEach(h => {
+      h.classList.add('dec');
+      const t = (h.querySelector('.card-title') || {}).textContent || '';
+      const hit = CARD_IC.find(([k]) => t.indexOf(k) >= 0); if (!hit) return;
+      const ic = document.createElement('span'); ic.className = 'card-ic'; ic.style.setProperty('--hc', hit[1]); ic.setAttribute('aria-hidden', 'true');
+      ic.innerHTML = `<svg viewBox="0 0 24 24"><path d="${hit[2]}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      h.insertBefore(ic, h.firstChild);
+    });
+  }
+  function queueFit() { if (!fitText.q) fitText.q = requestAnimationFrame(() => { fitText(); decorateCards(); }); }
   new MutationObserver(queueFit).observe(document.querySelector('main'), { childList: true, subtree: true, characterData: true });
   window.addEventListener('resize', queueFit);
   let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (ui && ui.tab === 'funds' && ui.fundsView !== 'debts') renderChart(); }, 200); });
