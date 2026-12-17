@@ -554,6 +554,7 @@
       --lift-2: 0 24px 56px -20px rgba(59,36,29,.45);
       --ease: cubic-bezier(.2,.8,.2,1);
     }
+    html, body { overscroll-behavior-y: contain; }
     body { background: var(--paper); font-size: 15px; }
     ::selection { background: var(--leaf-soft); }
     .panel.active { animation: pageIn .28s var(--ease); }
@@ -871,6 +872,54 @@
     .row-main:active, .pay-main:active { opacity: .6; }
     button.agenda-date { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; text-align: center; }
     button.agenda-date:active { transform: scale(.94); }
+
+
+    /* ---------- Today: this-week strip inside the planner page ---------- */
+    .week { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 0 -6px -4px; }
+    .wk { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0 7px; border: 0; border-radius: 14px; background: transparent; color: rgba(246,239,227,.75); cursor: pointer; transition: background-color .2s; }
+    .wk:hover { background: rgba(255,255,255,.06); }
+    .wk span { font-size: 11px; font-weight: 600; }
+    .wk b { font-family: var(--display); font-size: 18px; font-weight: 750; color: #fff; line-height: 1.1; }
+    .wk.hol b { color: #f6b3ae; }
+    .wk em { display: flex; gap: 3px; height: 8px; align-items: center; font-style: normal; }
+    .wk .dot { width: 5px; height: 5px; }
+    .wk .dot-unpaid { background: #f08f86; } .wk .dot-paid { background: #9fc493; }
+    .wk-sym { font-style: normal; font-size: 9px; line-height: 1; }
+    .wk.on { background: rgba(255,255,255,.1); color: #fff; }
+    .wk.on b { color: #fff; }
+    .wk:active { transform: scale(.94); }
+
+    /* Quick add on Today */
+    .quick { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; padding: 4px 18px 8px; }
+    .quick .input { height: 44px; }
+    .quick .btn { height: 44px; width: 44px; padding: 0; font-size: 22px; font-weight: 500; }
+
+    /* Calendar: the new month slides in */
+    .cal-grid.slide-next { animation: slideNext .28s var(--ease); }
+    .cal-grid.slide-prev { animation: slidePrev .28s var(--ease); }
+    @keyframes slideNext { from { opacity: .2; transform: translateX(28px); } }
+    @keyframes slidePrev { from { opacity: .2; transform: translateX(-28px); } }
+
+    /* Salary vs bills chart */
+    .sal-chart { margin-bottom: 16px; }
+    .sal-svg { padding: 6px 14px 14px; }
+    .sal-svg svg { width: 100%; height: 150px; display: block; overflow: visible; }
+    .sal-svg text { font-size: 10px; font-weight: 700; fill: var(--faint); font-family: var(--text); }
+    .sal-svg .cur text { fill: var(--cocoa); }
+    .b-pay { fill: var(--cocoa); background: var(--cocoa); }
+    .b-bill { fill: var(--leaf); background: var(--leaf); }
+    .lg-mini { display: flex; gap: 12px; font-size: 12px; font-weight: 650; color: var(--muted); margin-top: 8px; }
+    .lg-mini span { display: inline-flex; align-items: center; gap: 5px; }
+    .lg-mini i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* Pull to sync indicator */
+    #ptr { position: fixed; top: calc(62px + env(safe-area-inset-top)); left: 50%; z-index: 45; width: 38px; height: 38px; border-radius: 50%; background: #fff; color: var(--cocoa); box-shadow: 0 6px 18px -6px rgba(59,36,29,.4), 0 0 0 1px rgba(74,46,37,.06); display: flex; align-items: center; justify-content: center; opacity: 0; transform: translate(-50%, -50px); pointer-events: none; }
+    #ptr svg { width: 20px; height: 20px; }
+    #ptr.ready { background: var(--cocoa); color: #fff; }
+    #ptr.spin { opacity: 1 !important; transform: translate(-50%, 18px) !important; background: var(--cocoa); color: #fff; }
+    #ptr.spin svg { animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (min-width: 1100px) { #ptr { display: none; } }
 
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
@@ -1360,6 +1409,45 @@
     ({ today: renderToday, calendar: renderCalendar, salary: renderSalary, funds: renderFunds, notes: renderNotes })[ui.tab]();
   }
   function renderAll() { renderHeader(); renderTab(); }
+
+  /* Phone gestures: pull the page down to sync with Google Sheets, swipe a dialog down to close it */
+  (function gestures() {
+    const ptr = document.createElement('div'); ptr.id = 'ptr'; ptr.setAttribute('aria-hidden', 'true');
+    ptr.innerHTML = '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    document.body.appendChild(ptr);
+    let y0 = null, pull = 0;
+    const open = () => document.querySelector('.backdrop.open');
+    document.addEventListener('touchstart', e => { y0 = (window.scrollY <= 0 && !open() && e.touches.length === 1) ? e.touches[0].clientY : null; pull = 0; }, { passive: true });
+    document.addEventListener('touchmove', e => {
+      if (y0 === null) return; pull = Math.max(0, e.touches[0].clientY - y0);
+      if (window.scrollY > 0) { y0 = null; pull = 0; }
+      const p = Math.min(pull, 110); ptr.style.transform = `translate(-50%, ${p * .7 - 50}px) rotate(${p * 3}deg)`; ptr.style.opacity = Math.min(1, p / 70);
+      ptr.classList.toggle('ready', p >= 80);
+    }, { passive: true });
+    document.addEventListener('touchend', () => {
+      if (y0 !== null && pull >= 80 && Backend.mode() !== 'local') {
+        ptr.classList.add('spin'); buzz();
+        Promise.resolve(ui.dirty ? pushNow() : pullNow(false)).catch(() => {}).finally(() => setTimeout(() => { ptr.classList.remove('spin', 'ready'); ptr.style.transform = ''; ptr.style.opacity = ''; }, 500));
+      } else { ptr.classList.remove('ready'); ptr.style.transform = ''; ptr.style.opacity = ''; }
+      y0 = null; pull = 0;
+    }, { passive: true });
+
+    document.querySelectorAll('.backdrop .dialog').forEach(dlg => {
+      let sy = null, dy = 0;
+      dlg.addEventListener('touchstart', e => { sy = (dlg.scrollTop <= 0 && innerWidth <= 600) ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+      dlg.addEventListener('touchmove', e => {
+        if (sy === null) return; dy = e.touches[0].clientY - sy;
+        if (dy <= 0 || dlg.scrollTop > 0) { dlg.style.transform = ''; if (dy < 0) sy = null; return; }
+        dlg.style.transition = 'none'; dlg.style.transform = `translateY(${dy}px)`;
+      }, { passive: true });
+      dlg.addEventListener('touchend', () => {
+        if (sy === null) return; dlg.style.transition = '';
+        if (dy > 110) { const bd = dlg.closest('.backdrop'); dlg.style.transform = ''; if (bd.id === 'sheet') closeSheet(); else if (bd.id === 'confirm') closeConfirm(); else bd.classList.remove('open'); }
+        else dlg.style.transform = '';
+        sy = null; dy = 0;
+      }, { passive: true });
+    });
+  })();
   // Money totals shrink to fit their box on small phones instead of being cut off ("₱13,50…")
   function fitText() {
     fitText.q = 0;
@@ -1453,6 +1541,16 @@
     }
     return null;
   }
+  function weekStrip(t) {
+    let h = '';
+    for (let i = 0; i < 7; i++) {
+      const dt = new Date(t.y, t.m, t.d + i), y = dt.getFullYear(), m = dt.getMonth(), d = dt.getDate();
+      const ents = YEARS.indexOf(y) >= 0 ? entriesOn(y, m, d) : [], hol = holOn(y, m, d).length, mk = dayMark(y, m, d);
+      const dots = ents.map(e => e.type === 'bill' ? (e.paid ? 'paid' : 'unpaid') : e.type).slice(0, 3).map(k => `<i class="dot dot-${k}"></i>`).join('');
+      h += `<button type="button" role="listitem" class="wk ${i === 0 ? 'on' : ''} ${hol ? 'hol' : ''}" aria-label="${WD[dt.getDay()]} ${MON[m]} ${d}${ents.length ? ', ' + ents.length + ' item' + (ents.length > 1 ? 's' : '') : ''}" onclick="goDay(${y},${m},${d})"><span>${WD[dt.getDay()].slice(0, 2)}</span><b>${d}</b><em>${dots}${mk.sym.length ? `<i class="wk-sym sym-${mk.sym[0]}">${SYMBOLS[mk.sym[0]].ch}</i>` : ''}</em></button>`;
+    }
+    return h;
+  }
   function renderToday() {
     const t = todayObj(), tk = dkey(t.y, t.m, t.d);
     const end7 = new Date(t.y, t.m, t.d + 7), e7 = dkey(end7.getFullYear(), end7.getMonth(), end7.getDate());
@@ -1480,6 +1578,7 @@
           <div class="hero-meta"><h1 class="hero-date">${wdName}<span>${MONTHS[t.m]} ${t.y}</span></h1><p class="hero-line">${line}</p></div>
         </div>
         <figure class="hero-word"><blockquote>${esc(wordOfDay()[0])}</blockquote><figcaption>${esc(wordOfDay()[1])}</figcaption></figure>
+        <div class="week" role="list" aria-label="This week">${weekStrip(t)}</div>
       </section>`;
 
     html += '<div class="two-col"><div style="display:flex;flex-direction:column;gap:14px;min-width:0">';
@@ -1514,9 +1613,11 @@
         ${ring('Vacation', vl, state.settings.vlCredits, 'var(--vl)')}${ring('Sick', sl, state.settings.slCredits, 'var(--sl)')}
       </div></div>
       <div class="card"><div class="card-header"><div><h2 class="card-title">To-do</h2><p class="card-subtitle">${openTodos.length ? openTodos.length + ' open' : 'Nothing open'}</p></div><button type="button" class="btn btn-sm" onclick="switchTab('notes');setNotesView('todos')">See all</button></div>
+        <div class="quick"><input type="text" id="qa-todo" class="input" placeholder="Add a to-do" aria-label="Add a to-do" onkeydown="if(event.key==='Enter')quickAdd('todo')" /><button type="button" class="btn btn-primary" aria-label="Add to-do" onclick="quickAdd('todo')">+</button></div>
         ${openTodos.length ? openTodos.slice(0, 6).map(todoRow).join('') : '<div class="empty-note">All clear ✨</div>'}<div style="height:6px"></div>
       </div>
       <div class="card"><div class="card-header"><div><h2 class="card-title">To buy</h2><p class="card-subtitle">${toBuy.length ? toBuy.length + ' item' + (toBuy.length > 1 ? 's' : '') : 'Nothing to buy'}</p></div><button type="button" class="btn btn-sm" onclick="switchTab('notes');setNotesView('buy')">See all</button></div>
+        <div class="quick"><input type="text" id="qa-buy" class="input" placeholder="Add something to buy" aria-label="Add something to buy" onkeydown="if(event.key==='Enter')quickAdd('buy')" /><button type="button" class="btn btn-primary" aria-label="Add to buy" onclick="quickAdd('buy')">+</button></div>
         ${toBuy.length ? toBuy.slice(0, 6).map(listRow).join('') : '<div class="empty-note">Your shopping list is empty.</div>'}<div style="height:6px"></div>
       </div></div></div>`;
     $('panel-today').innerHTML = html;
@@ -1559,7 +1660,7 @@
     const ny = YEARS[0] + Math.floor(idx / 12), nm = idx % 12;
     if (ny === ui.year && nm === ui.month) { toast('Grelle covers ' + YEARS[0] + '–' + YEARS[YEARS.length - 1]); return; }
     const yearChanged = ny !== ui.year;
-    ui.year = ny; ui.month = nm; saveUI();
+    ui.year = ny; ui.month = nm; ui.slide = d > 0 ? 'next' : 'prev'; saveUI();
     if (yearChanged) renderHeader();
     renderCalendar();
   }
@@ -1628,7 +1729,8 @@
       const label = d + ' ' + MONTHS[m] + (hols.length ? ', ' + hols.join(', ') : '') + (ents.length ? ', ' + ents.length + ' item' + (ents.length > 1 ? 's' : '') : '');
       html += `<div class="day-cell ${i % 7 >= 5 ? 'we' : ''} ${isToday ? 'today' : ''} ${d === sel ? 'sel' : ''} ${hols.length ? 'hol' : ''} ${mark.shade ? 'shade-' + mark.shade : ''}" role="button" tabindex="0" aria-label="${esc(label)}" onclick="tapDay(${d})" onkeydown="if(event.key==='Enter')tapDay(${d})"><div class="day-top"><span class="day-num">${d}</span>${symHTML}</div><div class="cal-pills">${pills}</div><div class="cal-dots">${dots}</div></div>`;
     }
-    $('cal-grid').innerHTML = html;
+    const g = $('cal-grid'); g.innerHTML = html;
+    if (ui.slide) { g.classList.remove('slide-next', 'slide-prev'); void g.offsetWidth; g.classList.add('slide-' + ui.slide); ui.slide = ''; }
   }
   // The selected day in the month grid (today when viewing this month, otherwise the 1st)
   function selDay() {
@@ -1875,9 +1977,20 @@
   /* =====================================================================
      SALARY TAB
      ===================================================================== */
+  function salaryChart(y) {
+    const rows = state.salaries[y], t = todayObj();
+    const data = rows.map((r, m) => ({ m, pay: (hasAmt(r.c15) ? Number(r.c15) : 0) + (hasAmt(r.c30) ? Number(r.c30) : 0), bills: billTotals(monthEntries(y, m)).tot }));
+    const max = Math.max(1, ...data.map(x => Math.max(x.pay, x.bills)));
+    const H = 120, bw = 9, gap = 4, step = 2 * bw + gap + 12, W = step * 12;
+    const bars = data.map((x, i) => { const x0 = i * step + 6, hp = Math.round(x.pay / max * H), hb = Math.round(x.bills / max * H);
+      return `<g class="${t.y === y && t.m === x.m ? 'cur' : ''}"><rect x="${x0}" y="${H - hp}" width="${bw}" height="${Math.max(hp, 2)}" rx="3" class="b-pay"/><rect x="${x0 + bw + gap}" y="${H - hb}" width="${bw}" height="${Math.max(hb, 2)}" rx="3" class="b-bill"/><text x="${x0 + bw + gap / 2}" y="${H + 16}" text-anchor="middle">${MON[x.m][0]}</text></g>`; }).join('');
+    const hasPay = data.some(x => x.pay > 0);
+    return `<div class="card sal-chart"><div class="card-header"><div><h2 class="card-title">Salary vs bills</h2><p class="card-subtitle">${hasPay ? 'Each month in ' + y : 'Bills each month. Type your cutoffs below to compare.'}</p><div class="lg-mini"><span><i class="b-pay"></i>Salary</span><span><i class="b-bill"></i>Bills</span></div></div></div>
+      <div class="sal-svg"><svg viewBox="0 0 ${W} ${H + 22}" preserveAspectRatio="none" role="img" aria-label="Salary and bills per month">${bars}</svg></div></div>`;
+  }
   function renderSalary() {
     const y = ui.year, rows = state.salaries[y], t = todayObj();
-    $('sal-list').innerHTML = `<div class="sal-table"><div class="sal-row sal-hd" aria-hidden="true"><span>Month</span><span>15th</span><span>30th</span></div>` + rows.map((r, m) => `<div class="sal-row ${t.y === y && t.m === m ? 'current' : ''}">
+    $('sal-list').innerHTML = salaryChart(y) + `<div class="sal-table"><div class="sal-row sal-hd" aria-hidden="true"><span>Month</span><span>15th</span><span>30th</span></div>` + rows.map((r, m) => `<div class="sal-row ${t.y === y && t.m === m ? 'current' : ''}">
       <div class="sal-m"><b>${MON[m]}</b><span id="sal-meta-${m}" class="sal-meta"></span></div>
       <div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" id="s15-${m}" placeholder="15th" aria-label="${MONTHS[m]} 15th" value="${hasAmt(r.c15) ? r.c15 : ''}" oninput="updateSalary(${m},'c15',this.value)" /></div>
       <div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" id="s30-${m}" placeholder="${m === 1 ? dim(y, 1) + 'th' : '30th'}" aria-label="${MONTHS[m]} ${m === 1 ? dim(y, 1) + 'th' : '30th'}" value="${hasAmt(r.c30) ? r.c30 : ''}" oninput="updateSalary(${m},'c30',this.value)" /></div>
@@ -1903,6 +2016,7 @@
     $('sal-month').textContent = php(active ? total / active : 0);
     $('sal-ytd-l').textContent = 'Total ' + y; const th = $('sal-title-h'); if (th) th.textContent = 'Salary ' + y;
     $('sal-ytd').textContent = php(total);
+    const ch = document.querySelector('.sal-chart'); if (ch) ch.outerHTML = salaryChart(y);
   }
 
   /* =====================================================================
@@ -2085,6 +2199,11 @@
     return `<div class="todo-row">${k.done ? `<button type="button" class="check ${n.done ? 'on' : ''}" aria-label="${k.done}" title="${k.done}" onclick="toggleTodo('${n.id}')">${n.done ? '✓' : ''}</button>` : '<span class="fav-ic">♥</span>'}
       <div class="todo-text ${n.done ? 'done' : ''}">${esc(n.title)}${n.body ? `<div class="list-note">${esc(n.body)}</div>` : ''}</div>
       <button type="button" class="x-btn" style="height:30px;width:30px" aria-label="Delete" onclick="deleteNote('${n.id}')">&times;</button></div>`;
+  }
+  function quickAdd(kind) {
+    const el = $('qa-' + kind), t = el ? el.value.trim() : ''; if (!t) { el && el.focus(); return; }
+    state.notes.push({ id: uid('n'), kind, title: t, body: '', color: '', pinned: false, done: false, due: '', updated: Date.now() });
+    buzz(); commit(); renderToday(); setTimeout(() => $('qa-' + kind) && $('qa-' + kind).focus(), 0);
   }
   function addListItem(kind) {
     const t = $('li-text').value.trim(); if (!t) { $('li-text').focus(); return; }
