@@ -539,210 +539,293 @@
     .spinner { width: 24px; height: 24px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--leaf); animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
+
     /* =====================================================================
-       REVAMP (Dec 17) — "planner page" layer: calmer surfaces, hairline
-       ledgers, one bold moment (the Today page with its rose ribbon)
+       GRELLE 2.0 — "planner page" design layer (Dec 17)
+       Crisp white sheets with hairlines on warm buttermilk, chocolate type,
+       dusty-rose accents. One bold moment: the Today page.
        ===================================================================== */
     :root {
-      --paper: #fbf8f2; --paper-2: #f2ebdf; --sheet: #ffffff; --sheet-2: #fcf9f3;
-      --line: #efe6d8; --line-2: #e0d2bd;
-      --r-sheet: 20px; --r-item: 12px;
-      --lift: 0 1px 2px rgba(74,46,37,.05), 0 0 0 1px rgba(74,46,37,.045);
-      --lift-2: 0 22px 50px -18px rgba(74,46,37,.42);
-      --cocoa: #3b241d;
+      --paper: #faf6ef; --paper-2: #f1e9dc; --sheet: #ffffff; --sheet-2: #fbf8f2; --fill: #f6f0e6;
+      --line: #eee5d7; --line-2: #e2d5c2;
+      --ink: #4a2e25; --ink-2: #66483d; --muted: #765e55; --faint: #b3a198; --cocoa: #3b241d;
+      --r-sheet: 20px; --r-item: 12px; --r-ctl: 12px;
+      --lift: 0 0 0 1px rgba(74,46,37,.06), 0 1px 2px rgba(74,46,37,.04);
+      --lift-2: 0 24px 56px -20px rgba(59,36,29,.45);
+      --ease: cubic-bezier(.2,.8,.2,1);
     }
-    body { background: var(--paper); }
+    body { background: var(--paper); font-size: 15px; }
     ::selection { background: var(--leaf-soft); }
+    .panel.active { animation: pageIn .28s var(--ease); }
+    @keyframes pageIn { from { opacity: 0; transform: translateY(6px); } }
 
-    /* Top bar: lighter, the sync status is a dot beside the name */
-    .app-header { background: rgba(251,248,242,.97); box-shadow: 0 1px 0 var(--line); }
-    .header-top { padding: 10px 16px; gap: 8px; }
+    /* Top bar */
+    .app-header { background: rgba(250,246,239,.96); box-shadow: 0 1px 0 var(--line); }
+    .header-top { padding: 9px 16px; gap: 8px; }
     .brand-badge { width: 34px; height: 34px; border-radius: 10px; box-shadow: none; }
-    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
+    .brand-title { font-size: 21px; font-weight: 800; letter-spacing: -.035em; }
     .sync-pill { height: 34px; border: 0; background: transparent; padding: 0 8px; gap: 6px; font-size: 12px; }
-    .icon-btn { width: 36px; height: 36px; border: 0; background: var(--paper-2); }
-    .year-seg { padding: 3px; background: var(--paper-2); }
+    .icon-btn { width: 36px; height: 36px; border: 0; background: var(--fill); }
+    .year-seg { padding: 3px; background: var(--fill); }
     .year-seg button { padding: 6px 12px; font-size: 13px; }
-    .year-seg button.active { background: var(--cocoa); }
+    .year-seg button.active { background: var(--cocoa); color: #fff; }
+    @media (max-width: 440px) {
+      .header-top { position: relative; }
+      .sync-pill { position: absolute; left: 40px; top: 5px; width: 16px; height: 16px; padding: 0; border-radius: 50%; background: var(--paper); z-index: 2; }
+      .sync-pill .sync-dot { width: 8px; height: 8px; }
+    }
 
-    /* Phone dock: white, quiet, the active tab is a chocolate pill */
-    .nav { background: rgba(255,255,255,.97); border-radius: 22px; box-shadow: 0 0 0 1px rgba(74,46,37,.07), 0 18px 40px -16px rgba(74,46,37,.38); padding: 6px; }
-    .nav-tab { color: var(--muted); border-radius: 16px; font-size: 10.5px; padding: 7px 2px 6px; gap: 2px; }
-    .nav-tab svg { width: 21px; height: 21px; }
-    .nav-tab.active { background: var(--cocoa); color: #fff; }
+    /* Phone dock: white floating bar; the active tab gets a chocolate capsule behind its icon */
+    .nav { background: rgba(255,255,255,.98); border-radius: 24px; box-shadow: 0 0 0 1px rgba(74,46,37,.07), 0 18px 44px -18px rgba(59,36,29,.42); padding: 7px 6px 6px; }
+    .nav-tab { color: var(--muted); font-size: 10.5px; font-weight: 600; padding: 0 2px 2px; gap: 3px; border-radius: 0; background: transparent !important; }
+    .nav-tab svg { width: 46px; height: 30px; padding: 4px 12px; border-radius: 999px; transition: background-color .2s var(--ease), color .2s; box-sizing: border-box; }
+    .nav-tab.active { color: var(--cocoa); font-weight: 750; }
+    .nav-tab.active svg { background: var(--cocoa); color: #fff; }
     @media (min-width: 760px) {
       .nav { background: transparent; box-shadow: none; border-radius: 0; padding: 0 16px 10px; }
-      .nav-tab { font-size: 14px; color: var(--muted); }
-      .nav-tab.active { background: var(--cocoa); color: #fff; }
+      .nav-tab { font-size: 14px; padding: 7px 14px 7px 6px; border-radius: 999px; gap: 6px; }
+      .nav-tab svg { width: 34px; height: 30px; padding: 5px 8px; }
+      .nav-tab.active { background: var(--sheet) !important; box-shadow: var(--lift); }
     }
     @media (min-width: 1100px) {
       .app-header { background: var(--cocoa); box-shadow: none; }
       .nav { padding: 18px 0 0; }
-      .nav-tab { color: rgba(255,255,255,.66); font-size: 14.5px; }
-      .nav-tab.active { background: rgba(242,200,204,.16); color: var(--mint); }
-      .sync-pill { border: 1px solid rgba(255,255,255,.1); padding: 0 12px; height: 36px; }
+      .nav-tab { color: rgba(255,255,255,.68); font-size: 14.5px; padding: 6px 10px 6px 4px; border-radius: 12px; }
+      .nav-tab:hover { background: rgba(255,255,255,.05) !important; color: #fff; }
+      .nav-tab.active { background: rgba(255,255,255,.07) !important; box-shadow: none; color: #fff; }
+      .nav-tab.active svg { background: var(--leaf); color: #fff; }
+      .sync-pill { position: static; width: auto; height: 36px; border: 1px solid rgba(255,255,255,.1); padding: 0 12px; border-radius: 999px; background: rgba(255,255,255,.06); }
       .year-seg { background: rgba(255,255,255,.08); }
       .year-seg button.active { background: var(--mint); color: var(--cocoa); }
       .icon-btn { width: auto; height: 40px; padding: 0 14px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); }
     }
 
-    /* Page rhythm */
-    .main { padding: 8px 14px 14px; }
+    /* Page rhythm & big titles */
+    .main { padding: 10px 16px 16px; }
     .panel { gap: 16px; }
-    .panel-title { font-size: 32px; font-weight: 800; letter-spacing: -.035em; margin: 6px 2px 0; }
-    .panel-lede { font-size: 14px; margin: 4px 2px 2px; max-width: 60ch; }
+    .panel-title { font-size: 34px; font-weight: 800; letter-spacing: -.04em; line-height: 1.02; margin: 8px 2px 0; }
+    .panel-lede { font-size: 14px; margin: 6px 2px 2px; max-width: 56ch; color: var(--muted); }
     .card { border-radius: var(--r-sheet); box-shadow: var(--lift); }
-    .card-header { padding: 16px 18px 8px; }
-    .card-title { font-size: 17px; font-weight: 700; letter-spacing: -.015em; }
-    .card-subtitle { font-size: 13px; }
+    .card-header { padding: 16px 18px 6px; }
+    .card-title { font-size: 17.5px; font-weight: 750; letter-spacing: -.02em; }
+    .card-subtitle { font-size: 13px; color: var(--muted); }
+    .empty-note { font-size: 14px; padding: 18px 18px 22px; }
+    .two-col { gap: 16px; }
 
-    /* Money totals read as one ledger strip instead of three boxes */
+    /* Totals: one ledger strip */
     .stats-3, .stats-4 { background: var(--sheet); border-radius: var(--r-sheet); box-shadow: var(--lift); gap: 0; overflow: hidden; }
-    .stats-3 .stat, .stats-4 .stat { background: transparent; box-shadow: none; border-radius: 0; padding: 13px 14px; }
+    .stats-3 .stat, .stats-4 .stat { background: transparent; box-shadow: none; border-radius: 0; padding: 14px 14px 13px; }
     .stats-3 .stat + .stat { border-left: 1px solid var(--line); }
     .stats-4 .stat { border-left: 1px solid var(--line); border-top: 1px solid var(--line); }
     .stats-4 .stat:nth-child(-n+2) { border-top: 0; } .stats-4 .stat:nth-child(odd) { border-left: 0; }
     @media (min-width: 720px) { .stats-4 .stat { border-top: 0; } .stats-4 .stat:nth-child(odd) { border-left: 1px solid var(--line); } .stats-4 .stat:first-child { border-left: 0; } }
     .stat-label { font-size: 12px; font-weight: 600; color: var(--muted); }
-    .stat-value { font-size: 18px; font-weight: 700; letter-spacing: -.02em; }
-    @media (max-width: 420px) { .stats-3 .stat, .stats-4 .stat { padding: 11px 10px; } .stat-value { font-size: 15.5px; } }
-    @media (min-width: 640px) { .stat-value { font-size: 23px; } }
+    .stat-value { font-size: 19px; font-weight: 750; letter-spacing: -.025em; margin-top: 4px; }
+    @media (max-width: 420px) { .stats-3 .stat, .stats-4 .stat { padding: 12px 10px; } .stat-value { font-size: 16px; } }
+    @media (min-width: 640px) { .stat-value { font-size: 24px; } }
 
-    /* Controls */
-    .btn { height: 40px; border-color: var(--line-2); font-weight: 650; }
-    .btn-primary { background: var(--cocoa); border-color: var(--cocoa); }
+    /* Controls: filled, borderless fields; chocolate primary */
+    .btn { height: 40px; border: 0; background: var(--fill); color: var(--ink); font-weight: 650; }
+    .btn:hover { background: var(--paper-2); }
+    .btn-primary { background: var(--cocoa); color: #fff; }
     .btn-primary:hover { background: var(--ink); }
+    .btn-danger { background: var(--blush-bg); color: var(--blush); }
+    .btn-mint { background: var(--mint); color: var(--cocoa); }
     .btn-sm { height: 32px; padding: 0 13px; font-size: 13px; }
-    .input, .select, .textarea, .peso-wrap { background: var(--sheet); border-color: var(--line-2); border-radius: 12px; }
-    .seg { background: var(--paper-2); }
-    .seg button.active { box-shadow: 0 1px 2px rgba(74,46,37,.12), 0 0 0 1px rgba(74,46,37,.04); }
-    .chip { border-color: var(--line); box-shadow: none; height: 40px; }
-    .tab-chip.active { background: var(--cocoa); border-color: var(--cocoa); }
+    .btn-today { border: 0; background: var(--fill); }
+    .input, .select, .textarea, .peso-wrap { background: var(--fill); border: 1px solid transparent; border-radius: 12px; }
+    .input::placeholder, .peso-wrap input::placeholder, .textarea::placeholder { color: #a8968c; }
+    .input:focus, .select:focus, .textarea:focus, .peso-wrap:focus-within { background: #fff; border-color: var(--leaf); box-shadow: 0 0 0 4px rgba(181,115,122,.16); }
+    .peso-wrap span { color: #a8968c; }
+    .field-label { font-size: 12.5px; color: var(--muted); }
+    .seg { background: var(--fill); }
+    .seg button { font-weight: 650; }
+    .seg button.active { background: #fff; box-shadow: 0 1px 2px rgba(74,46,37,.14), 0 0 0 1px rgba(74,46,37,.04); }
+    .chip { border: 0; background: var(--sheet); box-shadow: var(--lift); height: 40px; }
+    .tab-chip.active { background: var(--cocoa); color: #fff; }
+    .tab-chip i { background: var(--fill); }
+    .check { border-color: var(--line-2); }
+    .check.on { background: var(--cocoa); border-color: var(--cocoa); }
+    .x-btn { color: #c2b3aa; }
 
-    /* ---------- Today: the planner page (the one bold moment) ---------- */
-    .hero { position: relative; background: var(--cocoa); color: #f6efe3; border-radius: 26px; padding: 22px 20px 20px; overflow: hidden; display: flex; flex-direction: column; gap: 18px; }
-    .hero::after { content: ""; position: absolute; inset: auto -40px -70px auto; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(closest-side, rgba(181,115,122,.32), transparent); pointer-events: none; }
-    .hero-ribbon { position: absolute; top: 0; right: 26px; width: 22px; height: 54px; background: var(--leaf); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); box-shadow: inset 0 6px 0 rgba(0,0,0,.12); }
+    /* ---------- Today: the planner page ---------- */
+    .hero { position: relative; background: var(--cocoa); color: #f6efe3; border-radius: 28px; padding: 22px 20px 20px; overflow: hidden; display: flex; flex-direction: column; gap: 18px; }
+    .hero::after { content: ""; position: absolute; inset: auto -60px -90px auto; width: 260px; height: 260px; border-radius: 50%; background: radial-gradient(closest-side, rgba(181,115,122,.35), transparent); pointer-events: none; }
+    .hero-ribbon { position: absolute; top: 0; right: 24px; width: 22px; height: 56px; background: var(--leaf); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
     .hero-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; position: relative; z-index: 1; }
-    .hero-day { font-family: var(--display); font-weight: 800; font-size: 92px; line-height: .82; letter-spacing: -.06em; color: #fff; font-variation-settings: "opsz" 96; padding-right: 2px; }
-    .hero-meta { min-width: 0; padding-right: 30px; }
-    .hero-date { font-family: var(--display); font-size: 22px; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; color: #fff; }
-    .hero-date span { display: block; font-size: 14px; font-weight: 500; color: var(--mint); letter-spacing: 0; margin-top: 3px; font-family: var(--text); }
-    .hero-line { margin-top: 10px; font-size: 14px; line-height: 1.45; color: rgba(246,239,227,.86); }
+    .hero-day { font-family: var(--display); font-weight: 800; font-size: 96px; line-height: .8; letter-spacing: -.065em; color: #fff; font-variation-settings: "opsz" 96; padding: 4px 2px 0 0; }
+    .hero-meta { min-width: 0; padding-right: 28px; }
+    .hero-date { font-family: var(--display); font-size: 22px; font-weight: 750; line-height: 1.05; letter-spacing: -.025em; color: #fff; }
+    .hero-date span { display: block; font-size: 14px; font-weight: 500; color: var(--mint); letter-spacing: 0; margin-top: 4px; font-family: var(--text); }
+    .hero-line { margin-top: 10px; font-size: 14px; line-height: 1.45; color: rgba(246,239,227,.84); }
     .hero-line b { color: #fff; font-weight: 700; }
     .hero-line .alert { color: #f6b3ae; font-weight: 700; }
-    .hero-word { position: relative; z-index: 1; margin: 0; padding-top: 16px; border-top: 1px solid rgba(246,239,227,.16); }
-    .hero-word blockquote { font-family: var(--display); font-size: 17px; font-weight: 500; line-height: 1.42; letter-spacing: -.005em; color: #fff; }
-    .hero-word blockquote::before { content: "“"; color: var(--leaf); font-weight: 800; margin-right: 2px; }
+    .hero-word { position: relative; z-index: 1; margin: 0; padding-top: 16px; border-top: 1px solid rgba(246,239,227,.15); }
+    .hero-word blockquote { font-family: var(--display); font-size: 17.5px; font-weight: 500; line-height: 1.4; letter-spacing: -.01em; color: #fff; }
+    .hero-word blockquote::before { content: "“"; color: var(--leaf); font-weight: 800; margin-right: 1px; }
     .hero-word blockquote::after { content: "”"; color: var(--leaf); font-weight: 800; margin-left: 1px; }
-    .hero-word figcaption { margin-top: 8px; font-size: 12.5px; font-weight: 600; color: var(--mint); letter-spacing: .01em; }
-    @media (max-width: 370px) { .hero { padding: 18px 16px 16px; } .hero-day { font-size: 72px; } .hero-date { font-size: 19px; } .hero-meta { padding-right: 24px; } }
+    .hero-word figcaption { margin-top: 8px; font-size: 12.5px; font-weight: 600; color: var(--mint); }
+    @media (max-width: 370px) { .hero { padding: 18px 16px 16px; } .hero-day { font-size: 74px; } .hero-date { font-size: 19px; } .hero-meta { padding-right: 24px; } }
     @media (min-width: 760px) {
-      .hero { padding: 30px 32px 26px; gap: 22px; }
-      .hero-ribbon { right: 40px; width: 26px; height: 66px; }
-      .hero-day { font-size: 132px; }
-      .hero-date { font-size: 30px; } .hero-date span { font-size: 16px; }
-      .hero-line { font-size: 15.5px; max-width: 52ch; }
+      .hero { padding: 32px 34px 28px; gap: 24px; }
+      .hero-ribbon { right: 40px; width: 26px; height: 68px; }
+      .hero-day { font-size: 136px; }
+      .hero-date { font-size: 32px; } .hero-date span { font-size: 16px; }
+      .hero-line { font-size: 15.5px; max-width: 54ch; }
       .hero-word blockquote { font-size: 21px; max-width: 46ch; }
     }
 
-    /* Up next: a ledger, rows separated by hairlines, type shown as a colored mark */
-    .agenda-day { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; padding: 12px 16px; }
-    .agenda-date b { font-size: 22px; }
-    .agenda-date span { font-size: 11.5px; text-transform: none; }
-    .agenda-date.is-today b { background: var(--leaf); border-radius: 12px; padding: 7px 0; }
-    .agenda-items { gap: 4px; }
-    .row-item { background: transparent; border-radius: 10px; padding: 8px 6px 8px 22px; }
-    .row-item::before { left: 6px; top: 12px; bottom: auto; width: 8px; height: 8px; border-radius: 50%; }
-    .row-item + .row-item { box-shadow: 0 -1px 0 var(--line); border-radius: 0; }
-    .t-hol { background: transparent; } .t-hol .row-title { color: var(--hol); }
-    .t-bill.paid { opacity: .6; }
+    /* Up next — a date rail with hairline rows */
+    .agenda-day { grid-template-columns: 46px minmax(0, 1fr); gap: 12px; padding: 12px 16px; }
+    .agenda-day + .agenda-day { border-top: 1px solid var(--line); }
+    .agenda-date b { font-size: 22px; font-weight: 750; }
+    .agenda-date span { font-size: 11.5px; }
+    .agenda-date.is-today b { background: var(--cocoa); color: #fff; border-radius: 12px; padding: 7px 0; }
+    .agenda-date.is-today span { color: var(--cocoa); font-weight: 700; }
+    .agenda-items { gap: 2px; }
+    .row-item { background: transparent; border-radius: 0; padding: 7px 4px 7px 20px; }
+    .row-item::before { left: 4px; top: 13px; bottom: auto; width: 8px; height: 8px; border-radius: 50%; }
+    .row-item + .row-item { box-shadow: 0 -1px 0 var(--line); }
+    .row-main { flex: 1 1 0; }
     .row-title { font-size: 15px; font-weight: 650; }
-    .row-act .btn-sm { height: 32px; min-width: 64px; }
+    .row-sub .row-amt { font-size: 12.5px; }
+    .t-hol { background: transparent; } .t-hol .row-title { color: var(--hol); }
+    .t-bill.paid { opacity: .55; }
+    .row-act .btn-sm { height: 32px; min-width: 62px; }
     .alert-sheet .row-item { background: transparent; }
-    .leave-row + .leave-row { margin-top: 12px; }
-    .bar { height: 7px; background: var(--paper-2); }
     .todo-row { padding: 11px 18px; }
-    .check { border-color: var(--line-2); }
-    .check.on { background: var(--cocoa); border-color: var(--cocoa); }
+
+    /* Leave rings */
+    .rings { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding-top: 8px; }
+    .ring { position: relative; display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .ring svg { width: 60px; height: 60px; flex-shrink: 0; transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: var(--fill); stroke-width: 7; }
+    .ring-fg { fill: none; stroke-width: 7; stroke-linecap: round; transition: stroke-dasharray .5s var(--ease); }
+    .ring-n { position: absolute; left: 0; top: 50%; width: 60px; transform: translateY(-50%); text-align: center; line-height: 1; }
+    .ring-n b { display: block; font-family: var(--display); font-size: 18px; font-weight: 800; letter-spacing: -.03em; }
+    .ring-n span { font-size: 9.5px; font-weight: 600; color: var(--muted); }
+    .ring-l { min-width: 0; display: flex; flex-direction: column; }
+    .ring-l b { font-size: 14.5px; font-weight: 700; }
+    .ring-l span { font-size: 12px; color: var(--muted); }
 
     /* ---------- Calendar ---------- */
-    .toolbar { padding: 4px 0 0; }
-    .month-select { font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
-    .arrow-btn { border: 0; background: var(--sheet); box-shadow: var(--lift); }
-    .btn-today { border-color: var(--line-2); }
-    .year-badge { font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
+    .toolbar { padding: 6px 0 0; row-gap: 12px; }
+    .month-nav { gap: 10px; }
+    .month-select { font-size: 30px; font-weight: 800; letter-spacing: -.04em; padding: 0 2px; text-align: left; height: 44px; background: transparent; }
+    .arrows { display: flex; gap: 6px; flex-shrink: 0; }
+    .arrow-btn { width: 40px; height: 40px; border: 0; background: var(--sheet); box-shadow: var(--lift); color: var(--ink); }
+    .arrow-btn svg { width: 18px; height: 18px; }
+    @media (max-width: 600px) { .month-select { flex: 1; min-width: 0; font-size: 28px; text-align: left; } }
+    .year-badge { font-size: 30px; font-weight: 800; letter-spacing: -.04em; }
     .cal-card { box-shadow: var(--lift); }
     .wk-row { background: var(--sheet); border-bottom: 1px solid var(--line); }
-    .wk-cell { font-size: 11.5px; letter-spacing: .02em; }
+    .wk-cell { font-size: 11px; font-weight: 700; color: var(--faint); padding: 10px 0 8px; }
+    .wk-cell.we { color: var(--leaf); }
     .cal-grid { background: var(--line); }
     .day-cell { background: var(--sheet); }
-    .day-cell.we { background: #fdfaf5; }
+    .day-cell.we { background: #fdfaf6; }
     .day-cell.empty { background: var(--sheet-2); }
-    .day-cell.today { box-shadow: inset 0 0 0 2px var(--leaf); }
-    .day-num { font-weight: 600; }
+    .day-cell.today { box-shadow: none; background: #fdf3f3; }
+    .day-cell.today .day-num { background: var(--cocoa); color: #fff; }
+    .day-num { font-weight: 650; font-size: 12.5px; }
+    .cal-pill { border-radius: 4px; padding: 2px 3px; }
     .pill-t { font-size: clamp(8px, 2.2vw, 9.5px); letter-spacing: -.02em; }
     .pill-a { font-size: clamp(7.5px, 2vw, 8.6px); }
-    .cal-pill { border-radius: 4px; padding: 2px 3px; }
-    @media (min-width: 640px) { .pill-t { font-size: 11.5px; } .pill-a { font-size: 10.5px; } .cal-pill { border-radius: 6px; } }
+    @media (min-width: 640px) { .pill-t { font-size: 11.5px; } .pill-a { font-size: 10.5px; } .cal-pill { border-radius: 6px; padding: 3px 7px; } .day-num { font-size: 14px; } }
     .month-progress { padding: 0 2px; }
+    .month-progress .bar { height: 6px; background: var(--paper-2); }
     .month-progress .bar i { background: var(--cocoa) !important; }
+    .month-progress .mp-l { font-weight: 650; }
 
-    /* Payables: ledger rows */
-    .pay-row { padding: 12px 16px; gap: 10px 12px; }
-    .due-box { width: 44px; height: 48px; border-radius: 12px; background: var(--paper); border: 0; }
-    .due-box span { font-size: 10px; letter-spacing: .02em; }
-    .due-box input { font-size: 18px; }
-    .pay-name { font-size: 15.5px; font-weight: 650; }
-    .pay-right { gap: 6px; margin-left: auto; }
-    .pay-right .peso-wrap { width: 124px; height: 40px; background: var(--sheet-2); }
-    .paid-btn { height: 40px; min-width: 80px; font-size: 13px; }
-    .x-btn { width: 34px; height: 40px; }
-    .ex-card { background: var(--sheet-2); border-left-width: 3px; }
+    /* Payables — one line per bill: date tag, name, amount, check */
+    .pay-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) 112px 40px 26px; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; }
+    .pay-row + .pay-row { border-top: 1px solid var(--line); }
+    .due-box { width: 44px; height: 48px; border-radius: 12px; background: var(--blush-bg); border: 0; gap: 0; }
+    .pay-row.is-paid .due-box { background: var(--paid-bg); }
+    .due-box span { font-size: 10px; font-weight: 700; color: var(--blush); letter-spacing: .02em; }
+    .pay-row.is-paid .due-box span { color: var(--paid); }
+    .due-box input { font-size: 18px; font-weight: 800; color: var(--ink); width: 40px; }
+    .pay-main { min-width: 0; cursor: pointer; }
+    .pay-name { font-size: 15.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pay-name.paid { text-decoration: none; color: var(--muted); }
+    .pay-tag { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pay-tag b { font-weight: 700; }
+    .pay-amt { height: 40px; padding: 0 10px; }
+    .pay-amt span { margin-right: 3px; }
+    .paid-btn { width: 40px; height: 40px; min-width: 0; padding: 0; border-radius: 50%; border: 2px solid var(--blush-line); background: #fff; color: transparent; display: flex; align-items: center; justify-content: center; }
+    .paid-btn svg { width: 20px; height: 20px; }
+    .paid-btn { color: #ecc9c2; }
+    .paid-btn:hover { color: var(--blush); }
+    .paid-btn.is-paid { background: var(--paid); border-color: var(--paid); color: #fff; }
+    .pay-row .x-btn { width: 26px; height: 40px; font-size: 20px; padding: 0; }
+    @media (max-width: 370px) {
+      .pay-row { grid-template-columns: 42px minmax(0, 1fr) 38px 22px; gap: 6px 8px; padding: 10px 8px 10px 10px; }
+      .pay-row .due-box { grid-row: span 2; width: 42px; }
+      .pay-row .pay-main { grid-column: 2 / -1; }
+      .pay-row .pay-amt { grid-column: 2; }
+      .paid-btn { width: 38px; height: 38px; }
+    }
+    .ex-card { background: var(--sheet-2); border: 1px solid var(--line); border-left: 3px solid var(--line-2); }
 
     /* Year view */
     .mini { border-radius: 18px; box-shadow: var(--lift); }
-    .mini-name { font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
+    .mini-name { font-size: 16px; font-weight: 800; letter-spacing: -.025em; }
     .mini-head.current .mini-name { color: var(--leaf-2); }
+    .mini-day.today { background: var(--cocoa) !important; }
+    @media (min-width: 370px) and (max-width: 420px) {
+      .year-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .mini-head { padding: 10px 10px 4px; } .mini-name { font-size: 14.5px; } .mini-sum { font-size: 11px; }
+      .mini-wk, .mini-days { padding-left: 3px; padding-right: 3px; } .mini-days { gap: 1px; padding-bottom: 8px; }
+      .mini-day { min-height: 22px; font-size: 10.5px; } .mini-wk div { font-size: 9px; }
+    }
 
-    /* ---------- Salary ---------- */
-    .sal-card { border-radius: 18px; box-shadow: var(--lift); padding: 14px 16px; gap: 10px; }
-    .sal-card.current { box-shadow: 0 0 0 2px var(--leaf), var(--lift); }
-    .sal-title { font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
-    .sal-foot { border-top: 1px solid var(--line); }
+    /* ---------- Salary ledger ---------- */
+    .sal-list { display: block; }
+    .sal-table { background: var(--sheet); border-radius: var(--r-sheet); box-shadow: var(--lift); overflow: hidden; }
+    .sal-row { display: grid; grid-template-columns: minmax(64px, .8fr) minmax(0, 1fr) minmax(0, 1fr); gap: 6px 10px; align-items: center; padding: 10px 14px; }
+    .sal-row + .sal-row { border-top: 1px solid var(--line); }
+    .sal-row.sal-hd { padding: 10px 14px 8px; font-size: 11.5px; font-weight: 700; color: var(--faint); background: var(--sheet-2); }
+    .sal-row.sal-hd span:not(:first-child) { padding-left: 10px; }
+    .sal-row.current { background: #fdf6f4; box-shadow: inset 3px 0 0 var(--leaf); }
+    .sal-m { display: flex; flex-direction: column; min-width: 0; }
+    .sal-m b { font-family: var(--display); font-size: 17px; font-weight: 800; letter-spacing: -.02em; }
+    .sal-meta { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sal-row .peso-wrap { height: 40px; padding: 0 10px; }
+    .sal-foot { grid-column: 2 / -1; display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: var(--muted); border: 0; padding: 0 2px; margin-top: -2px; }
+    @media (min-width: 760px) {
+      .sal-row { grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr); }
+      .sal-row.sal-hd::after { content: "After bills"; padding-left: 10px; }
+      .sal-foot { grid-column: auto; flex-direction: column; align-items: flex-end; gap: 0; margin: 0; }
+    }
 
     /* ---------- Funds ---------- */
     .fbox { background: var(--sheet-2); border: 1px solid var(--line); }
-    .fbox.cc { background: #fdf4f1; border-color: #f2dcd5; }
-    .answer { background: var(--cocoa); border-radius: 20px; }
+    .fbox.cc { background: #fdf5f2; border-color: #f3e0da; }
+    .fbox .peso-wrap { background: #fff; border-color: var(--line); }
+    .answer { background: var(--cocoa); border-radius: 22px; }
     .debt { border-radius: 18px; box-shadow: var(--lift); }
+    .debt-top { align-items: center; }
+    .avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--leaf-soft); color: var(--leaf-2); font-family: var(--display); font-weight: 800; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .debt.settled .avatar { background: var(--paid-bg); color: var(--paid); }
     .debt-name { font-weight: 800; letter-spacing: -.02em; }
+    .log-metrics { background: var(--fill); }
 
     /* ---------- Others ---------- */
-    .note-card { box-shadow: 0 0 0 1px rgba(74,46,37,.05); border-radius: 16px; }
-    .notes-bar .input { background: var(--sheet); }
+    .note-card { box-shadow: 0 0 0 1px rgba(74,46,37,.05); border-radius: 18px; }
+    .notes-bar .input { background: var(--sheet); box-shadow: var(--lift); }
 
     /* ---------- Dialogs ---------- */
     .backdrop { background: rgba(59,36,29,.45); }
-    .dialog { border-radius: 24px; }
-    .dialog-title { font-size: 20px; font-weight: 800; letter-spacing: -.025em; }
-    .dialog-close { background: var(--paper-2); }
+    .dialog { border-radius: 26px; }
+    .dialog-title { font-size: 20px; font-weight: 800; letter-spacing: -.03em; }
+    .dialog-close { background: var(--fill); }
     .set-section, .mark-box { background: var(--sheet-2); border: 1px solid var(--line); }
-    .cat-btn.active { background: var(--cocoa); border-color: var(--cocoa); }
-    @media (max-width: 600px) { .dialog { border-radius: 24px 24px 0 0; } }
-    .toast { background: var(--cocoa); }
-    .splash svg.logo { box-shadow: 0 18px 40px -18px rgba(74,46,37,.5); }
-
-    .row-main { flex: 1 1 0; }
-    .row-sub .row-amt { font-size: 12.5px; }
+    .cat-btn { border: 0; background: var(--fill); }
+    .cat-btn.active { background: var(--cocoa); color: #fff; }
+    .sym-btn, .shade-btn { border-color: var(--line-2); }
+    @media (max-width: 600px) { .dialog { border-radius: 26px 26px 0 0; } }
     .set-section a, .dialog a { color: var(--ink); }
-    /* Phones: the sync status sits as a small dot on the corner of the logo */
-    @media (max-width: 440px) {
-      .header-top { position: relative; }
-      .sync-pill { position: absolute; left: 40px; top: calc(6px); width: 16px; height: 16px; padding: 0; border-radius: 50%; background: var(--paper); z-index: 2; }
-      .sync-pill .sync-dot { width: 8px; height: 8px; }
-    }
-    @media (max-width: 520px) { .pay-right { width: 100%; } .pay-right .peso-wrap { flex: 1; width: auto; } }
+    .toast { background: var(--cocoa); }
 
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
@@ -788,9 +871,8 @@
     <section id="panel-calendar" class="panel">
       <div class="toolbar">
         <div class="month-nav" id="month-nav">
-          <button type="button" class="arrow-btn" aria-label="Previous month" onclick="stepMonth(-1)">&lsaquo;</button>
           <select id="month-select" class="month-select" aria-label="Month" onchange="pickMonth(this.value)"></select>
-          <button type="button" class="arrow-btn" aria-label="Next month" onclick="stepMonth(1)">&rsaquo;</button>
+          <div class="arrows"><button type="button" class="arrow-btn" aria-label="Previous month" onclick="stepMonth(-1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="arrow-btn" aria-label="Next month" onclick="stepMonth(1)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
         </div>
         <div id="year-badge" class="year-badge hidden"></div>
         <div class="toolbar-right">
@@ -977,6 +1059,7 @@
   const hasAmt = v => v !== null && v !== '' && v !== undefined && !isNaN(Number(v));
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   function todayObj() { const t = new Date(); return { y: t.getFullYear(), m: t.getMonth(), d: t.getDate() }; }
+  function shortDate(iso) { const p = String(iso).split('-'); return p.length === 3 ? MON[+p[1] - 1] + ' ' + (+p[2]) : iso; }
   function todayISO() { const t = todayObj(); return isoOf(t.y, t.m, t.d); }
   function parseISO(s) { const p = String(s || '').split('-').map(Number); return { y: p[0], m: (p[1] || 1) - 1, d: p[2] || 1 }; }
   const dkey = (y, m, d) => y * 10000 + (m + 1) * 100 + d;
@@ -1375,13 +1458,14 @@
     const y = ui.year;
     const vl = state.entries.filter(e => e.year === y && e.type === 'vl').length;
     const sl = state.entries.filter(e => e.year === y && e.type === 'sl').length;
+    const ring = (label, used, cred, color) => { const left = Math.max(0, cred - used), f = cred ? clamp(left / cred, 0, 1) : 0, C = 2 * Math.PI * 26;
+      return `<div class="ring"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" class="ring-bg"/><circle cx="32" cy="32" r="26" class="ring-fg" style="stroke:${color};stroke-dasharray:${(C * f).toFixed(1)} ${C.toFixed(1)}"/></svg><div class="ring-n"><b>${left}</b><span>left</span></div><div class="ring-l"><b>${label}</b><span>${used} used of ${cred}</span></div></div>`; };
     const bar = (used, cred, color) => `<div class="bar"><i style="width:${cred ? clamp(used / cred * 100, 0, 100) : 0}%;background:${color}"></i></div>`;
     const openTodos = state.notes.filter(n => n.kind === 'todo' && !n.done).sort(todoSort);
     const toBuy = state.notes.filter(n => n.kind === 'buy' && !n.done).sort((a, b) => b.updated - a.updated);
     html += `<div style="display:flex;flex-direction:column;gap:14px;min-width:0">
-      <div class="card"><div class="card-header"><div><h2 class="card-title">Leave in ${y}</h2></div></div><div class="card-body">
-        <div class="leave-row"><div class="leave-top"><span>Vacation</span><span class="num">${vl} used, ${Math.max(0, state.settings.vlCredits - vl)} left</span></div>${bar(vl, state.settings.vlCredits, 'var(--vl)')}</div>
-        <div class="leave-row"><div class="leave-top"><span>Sick</span><span class="num">${sl} used, ${Math.max(0, state.settings.slCredits - sl)} left</span></div>${bar(sl, state.settings.slCredits, 'var(--sl)')}</div>
+      <div class="card"><div class="card-header"><div><h2 class="card-title">Leave in ${y}</h2></div></div><div class="card-body rings">
+        ${ring('Vacation', vl, state.settings.vlCredits, 'var(--vl)')}${ring('Sick', sl, state.settings.slCredits, 'var(--sl)')}
       </div></div>
       <div class="card"><div class="card-header"><div><h2 class="card-title">To-do</h2><p class="card-subtitle">${openTodos.length ? openTodos.length + ' open' : 'Nothing open'}</p></div><button type="button" class="btn btn-sm" onclick="switchTab('notes');setNotesView('todos')">See all</button></div>
         ${openTodos.length ? openTodos.slice(0, 6).map(todoRow).join('') : '<div class="empty-note">All clear ✨</div>'}<div style="height:6px"></div>
@@ -1496,17 +1580,13 @@
     $('pay-heading').textContent = MONTHS[m] + ' ' + y + ' Payables';
     const bills = monthEntries(y, m).filter(e => e.type === 'bill').sort((a, b) => a.day - b.day || a.title.localeCompare(b.title));
     $('pay-list').innerHTML = bills.length ? bills.map(b => {
-      const tag = b.group ? 'Monthly · every ' + b.day + ordinal(b.day) : 'One-time · ' + MON[m] + ' ' + b.day;
-      return `<div class="pay-row">
-        <div class="pay-left">
-          <div class="due-box" title="Due day"><span>Day</span><input type="number" inputmode="numeric" min="1" max="${days}" value="${b.day}" onchange="updateBillDay('${b.id}', this.value)" /></div>
-          <div style="min-width:0;cursor:pointer" onclick="openEntryModal(${y},${m},${b.day},null,'${b.id}')"><div class="pay-name ${b.paid ? 'paid' : ''}">${esc(b.title)}</div><div class="pay-tag">${esc(tag)}${b.paid && b.paidOn ? ' · paid ' + esc(b.paidOn) : ''}</div></div>
-        </div>
-        <div class="pay-right">
-          <div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" placeholder="Enter ₱" value="${hasAmt(b.amount) ? b.amount : ''}" oninput="updateBillAmount('${b.id}', this.value)" /></div>
-          <button type="button" class="paid-btn ${b.paid ? 'is-paid' : ''}" onclick="togglePaid('${b.id}')">${b.paid ? 'Paid ✓' : 'Unpaid'}</button>
-          <button type="button" class="x-btn" title="Delete" onclick="deleteEntry('${b.id}')">&times;</button>
-        </div></div>`;
+      const tag = b.group ? 'Monthly' : 'One-time';
+      return `<div class="pay-row ${b.paid ? 'is-paid' : ''}">
+        <div class="due-box" title="Due day"><span>${MON[m]}</span><input type="number" inputmode="numeric" min="1" max="${days}" value="${b.day}" aria-label="Due day" onchange="updateBillDay('${b.id}', this.value)" /></div>
+        <div class="pay-main" onclick="openEntryModal(${y},${m},${b.day},null,'${b.id}')"><div class="pay-name ${b.paid ? 'paid' : ''}">${esc(b.title)}</div><div class="pay-tag">${b.paid ? '<b class="green">Paid</b>' + (b.paidOn ? ' ' + esc(shortDate(b.paidOn)) : '') : '<b class="rose">Unpaid</b>'} · ${esc(tag)}</div></div>
+        <div class="peso-wrap pay-amt"><span>₱</span><input type="number" inputmode="decimal" step="0.01" placeholder="Amount" aria-label="Amount for ${esc(b.title)}" value="${hasAmt(b.amount) ? b.amount : ''}" oninput="updateBillAmount('${b.id}', this.value)" /></div>
+        <button type="button" class="paid-btn ${b.paid ? 'is-paid' : ''}" aria-label="${b.paid ? 'Paid — tap to mark unpaid' : 'Unpaid — tap to mark paid'}" title="${b.paid ? 'Paid' : 'Mark paid'}" onclick="togglePaid('${b.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="x-btn" title="Delete" aria-label="Delete ${esc(b.title)}" onclick="deleteEntry('${b.id}')">&times;</button></div>`;
     }).join('') : `<div class="empty-note">No payables for ${MONTHS[m]} ${y}. Tap “+ Bill” to add one.</div>`;
 
     const others = monthEntries(y, m).filter(e => e.type !== 'bill').sort((a, b) => a.day - b.day || sortEntries(a, b));
@@ -1718,13 +1798,11 @@
      ===================================================================== */
   function renderSalary() {
     const y = ui.year, rows = state.salaries[y], t = todayObj();
-    $('sal-list').innerHTML = rows.map((r, m) => `<div class="sal-card ${t.y === y && t.m === m ? 'current' : ''}">
-      <div class="sal-head"><span class="sal-title">${MONTHS[m]} ${y}</span><span id="sal-meta-${m}" class="sal-meta"></span></div>
-      <div class="grid-2">
-        <div class="field"><label class="field-label" for="s15-${m}">15th</label><div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" id="s15-${m}" placeholder="0.00" value="${hasAmt(r.c15) ? r.c15 : ''}" oninput="updateSalary(${m},'c15',this.value)" /></div></div>
-        <div class="field"><label class="field-label" for="s30-${m}">${m === 1 ? '30th (Feb ' + dim(y, 1) + ')' : '30th'}</label><div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" id="s30-${m}" placeholder="0.00" value="${hasAmt(r.c30) ? r.c30 : ''}" oninput="updateSalary(${m},'c30',this.value)" /></div></div>
-      </div>
-      <div class="sal-foot" id="sal-foot-${m}"></div></div>`).join('');
+    $('sal-list').innerHTML = `<div class="sal-table"><div class="sal-row sal-hd" aria-hidden="true"><span>Month</span><span>15th</span><span>30th</span></div>` + rows.map((r, m) => `<div class="sal-row ${t.y === y && t.m === m ? 'current' : ''}">
+      <div class="sal-m"><b>${MON[m]}</b><span id="sal-meta-${m}" class="sal-meta"></span></div>
+      <div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" id="s15-${m}" placeholder="15th" aria-label="${MONTHS[m]} 15th" value="${hasAmt(r.c15) ? r.c15 : ''}" oninput="updateSalary(${m},'c15',this.value)" /></div>
+      <div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" id="s30-${m}" placeholder="${m === 1 ? dim(y, 1) + 'th' : '30th'}" aria-label="${MONTHS[m]} ${m === 1 ? dim(y, 1) + 'th' : '30th'}" value="${hasAmt(r.c30) ? r.c30 : ''}" oninput="updateSalary(${m},'c30',this.value)" /></div>
+      <div class="sal-foot" id="sal-foot-${m}"></div></div>`).join('') + '</div>';
     recalcSalary();
   }
   function updateSalary(m, k, v) { state.salaries[ui.year][m][k] = v === '' ? null : num(v); commit(); recalcSalary(); }
@@ -1736,7 +1814,7 @@
       if (h15) { s15 += v15; c15++; } if (h30) { s30 += v30; c30++; }
       const n = (h15 ? 1 : 0) + (h30 ? 1 : 0); if (n) active++;
       const tot = v15 + v30, bills = billTotals(monthEntries(y, m)).tot, net = tot - bills;
-      const meta = $('sal-meta-' + m); if (meta) meta.textContent = 'Total ' + php(tot);
+      const meta = $('sal-meta-' + m); if (meta) meta.textContent = tot ? php(tot) : '—';
       const foot = $('sal-foot-' + m);
       if (foot) foot.innerHTML = `<span>Bills ${php(bills)}</span><span style="color:${net >= 0 ? 'var(--emerald-text)' : 'var(--rose-text)'}">Left ${php(net)}</span>`;
     });
@@ -1766,7 +1844,7 @@
     const card = d => {
       const paid = debtPaid(d), bal = debtBal(d), pct = d.amount ? Math.min(100, Math.round(paid / d.amount * 100)) : 0, p = d.date ? parseISO(d.date) : null;
       return `<div class="debt ${bal <= 0 ? 'settled' : ''}">
-        <div class="debt-top"><div style="min-width:0"><div class="debt-name">${esc(d.name)}</div><div class="debt-sub">${p ? 'Since ' + MON[p.m] + ' ' + p.d + ', ' + p.y : ''}${d.note ? (p ? ' — ' : '') + esc(d.note) : ''}</div></div>
+        <div class="debt-top"><span class="avatar" aria-hidden="true">${esc((d.name.trim()[0] || '?').toUpperCase())}</span><div style="min-width:0;flex:1"><div class="debt-name">${esc(d.name)}</div><div class="debt-sub">${p ? 'Since ' + MON[p.m] + ' ' + p.d + ', ' + p.y : ''}${d.note ? (p ? ' — ' : '') + esc(d.note) : ''}</div></div>
           <div class="debt-bal"><b>${bal <= 0 ? 'Settled' : php(bal)}</b><span>${bal <= 0 ? php(d.amount) + ' paid back' : 'left of ' + php(d.amount)}</span></div></div>
         <div class="bar"><i style="width:${pct}%;background:${bal <= 0 ? 'var(--paid)' : 'var(--leaf)'}"></i></div>
         ${d.payments.length ? `<div class="pay-hist">${d.payments.map((x, i) => { const q = parseISO(x.date); return `<span>${x.date ? MON[q.m] + ' ' + q.d : 'Payment'}: <b>${php(x.amount)}</b> <button type="button" aria-label="Remove payment" onclick="removePayment('${d.id}',${i})">×</button></span>`; }).join('')}</div>` : ''}
