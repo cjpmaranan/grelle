@@ -1100,7 +1100,7 @@
     /* Scrolled: the big page title moves into the top bar */
     .brand-title { position: relative; transition: opacity .2s; }
     @media (max-width: 1099px) {
-      .brand-title::after { content: attr(data-page); position: absolute; left: 0; top: 50%; transform: translateY(-30%); opacity: 0; white-space: nowrap; font-size: 17px; letter-spacing: -.02em; transition: opacity .22s var(--ease), transform .22s var(--ease); pointer-events: none; }
+      .brand-title::after { content: attr(data-page); position: absolute; left: 0; top: 50%; transform: translateY(-30%); opacity: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: calc(100vw - 250px); font-size: 17px; letter-spacing: -.02em; transition: opacity .22s var(--ease), transform .22s var(--ease); pointer-events: none; }
       body.scrolled .brand-title { color: transparent; }
       body.scrolled .brand-title::after { opacity: 1; transform: translateY(-50%); color: var(--ink); }
     }
@@ -1139,6 +1139,35 @@
     #panel-today.active .wk:nth-child(6) { animation-delay: .2s; } #panel-today.active .wk:nth-child(7) { animation-delay: .24s; }
     @keyframes ribbon { from { transform: translateY(-100%); } }
     @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+
+    /* ---------- Calendar: readable labels in every day (phones too) + legend ---------- */
+    @media (max-width: 639px) {
+      .cal-grid { grid-auto-rows: minmax(78px, auto); }
+      .day-cell { align-items: stretch; padding: 4px 2px 5px; gap: 3px; }
+      .day-top { justify-content: flex-start; padding-left: 1px; }
+      .day-num { width: 24px; height: 24px; font-size: 12.5px; align-self: flex-start; }
+      .day-sym { position: static; font-size: 10px; margin-left: auto; padding-right: 1px; }
+      .cal-pills { display: flex; gap: 2px; }
+      .cal-dots { display: none; }
+      .cal-pill { padding: 2px 3px 2px; border-radius: 4px; white-space: normal; }
+      .pill-t { font-size: 10px; font-weight: 700; line-height: 1.12; letter-spacing: -.02em; white-space: normal; overflow: hidden; overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+      .pill-a { font-size: 9px; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: clip; opacity: .9; }
+      .pill-hol .pill-t { font-size: 9.5px; }
+      .pill-a { font-size: 9.5px; }
+    }
+    @media (max-width: 360px) { .pill-t { font-size: 8.8px; } .pill-a { font-size: 8.4px; } }
+    .pill-paid .pill-t, .pill-paid .pill-a { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+    .pill-paid { opacity: .85; }
+    .day-cell.sel { box-shadow: inset 0 0 0 2px var(--cocoa); }
+    .day-cell.today .day-num { background: var(--cocoa); color: #fff; }
+    .day-cell.sel .day-num { box-shadow: none; }
+    .cal-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; padding: 14px 14px 14px; font-size: 12.5px; font-weight: 600; color: var(--muted); border-top: 1px solid var(--line); }
+    .cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .cal-legend .lg { width: 16px; height: 12px; border-radius: 3px; border: 0; display: inline-block; box-shadow: inset 0 0 0 1px rgba(74,46,37,.1); }
+    .cal-legend s { text-decoration-thickness: 1.5px; }
+    .cal-legend .lg-hol { color: var(--hol); font-family: var(--display); font-weight: 800; font-size: 13px; width: 16px; text-align: center; }
+    .cal-legend b[class^="sym-"] { font-size: 14px; width: 16px; text-align: center; }
 
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
@@ -1207,7 +1236,13 @@
         <div class="card cal-card">
           <div class="wk-row" aria-hidden="true"><div class="wk-cell">M</div><div class="wk-cell">T</div><div class="wk-cell">W</div><div class="wk-cell">T</div><div class="wk-cell">F</div><div class="wk-cell we">S</div><div class="wk-cell we">S</div></div>
           <div id="cal-grid" class="cal-grid"></div>
-          <div class="cal-legend hidden"><span><i class="lg" style="background:var(--shade-pyellow)"></i>Pastel yellow</span><span><i class="lg" style="background:var(--shade-byellow)"></i>Bright yellow</span><span><i class="lg" style="background:var(--shade-pblue)"></i>Pastel blue</span><span><b class="sym-star">★</b> Top priority</span><span><b class="sym-travel">✈</b> Travel</span><span><b class="sym-heart">♥</b> Dates, family, hangouts</span></div>
+          <div class="cal-legend" aria-label="Legend">
+            <span><i class="lg pill-unpaid"></i>Unpaid bill</span><span><i class="lg pill-paid"></i><s>Paid bill</s></span>
+            <span><i class="lg pill-event"></i>Event</span><span><i class="lg pill-rem"></i>Reminder</span><span><i class="lg pill-duty"></i>Duty</span>
+            <span><i class="lg pill-vl"></i>Vacation leave</span><span><i class="lg pill-sl"></i>Sick leave</span><span><b class="lg-hol">8</b>Holiday</span>
+            <span><i class="lg" style="background:var(--shade-pyellow)"></i>Pastel yellow</span><span><i class="lg" style="background:var(--shade-byellow)"></i>Bright yellow</span><span><i class="lg" style="background:var(--shade-pblue)"></i>Pastel blue</span>
+            <span><b class="sym-star">★</b>Top priority</span><span><b class="sym-travel">✈</b>Travel</span><span><b class="sym-heart">♥</b>Dates, family, hangouts</span>
+          </div>
           <div class="swipe-hint hidden">Tap a day to color it or add a symbol · swipe to change month</div>
         </div>
         <section class="card day-agenda" id="day-agenda" aria-live="polite"></section>
@@ -1628,7 +1663,7 @@
   function renderAll() { renderHeader(); renderTab(); }
   function pageName() {
     if (!ui) return 'Grelle';
-    if (ui.tab === 'calendar') return ui.calView === 'year' ? ui.year + ' at a glance' : MONTHS[ui.month] + ' ' + ui.year;
+    if (ui.tab === 'calendar') return ui.calView === 'year' ? 'Year ' + ui.year : MON[ui.month] + ' ' + ui.year;
     return { today: 'Today', salary: 'Salary ' + ui.year, funds: ui.fundsView === 'debts' ? 'Debts' : 'Funds', notes: 'Others' }[ui.tab] || 'Grelle';
   }
   (function compactTitle() {
