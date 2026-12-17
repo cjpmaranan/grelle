@@ -1199,6 +1199,23 @@
     .sal-split3 .ans-v { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     @media (max-width: 520px) { .sal-split3 { grid-template-columns: 1fr 1fr; } .sal-split3 .ans-cell:last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px solid rgba(255,255,255,.08); } }
 
+
+    /* Calendar days are all the same size; extra items fold into "+N more" */
+    .cal-grid { grid-auto-rows: 120px !important; }
+    .day-cell { overflow: hidden; }
+    .cal-pills > .cal-pill:nth-child(n+4) { display: none; }
+    .more { display: none; font-size: 10.5px; font-weight: 750; color: var(--muted); padding: 0 3px; line-height: 1.2; }
+    .more.m3 { display: block; }
+    @media (max-width: 639px) {
+      .cal-grid { grid-auto-rows: 98px !important; }
+      .pill-unpaid .pill-t, .pill-paid .pill-t { -webkit-line-clamp: 1 !important; }
+      .cal-pills > .cal-pill:nth-child(n+3) { display: none; }
+      .more.m3 { display: none; } .more.m2 { display: block; font-size: 9.5px; }
+      .pill-t { -webkit-line-clamp: 2 !important; }
+    }
+    @media (max-width: 360px) { .cal-grid { grid-auto-rows: 96px !important; } }
+    @media (max-width: 340px) { .cal-grid { grid-auto-rows: 106px !important; } }
+
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -2079,7 +2096,9 @@
       const mark = dayMark(y, m, d);
       const symHTML = mark.sym.length ? `<span class="day-sym">${mark.sym.map(k => `<i class="sym-${k}" title="${SYMBOLS[k].name}">${SYMBOLS[k].ch}</i>`).join('')}</span>` : '';
       const ents = entriesOn(y, m, d);
-      const pills = hols.map(h => `<span class="cal-pill pill-hol"><span class="pill-t">${esc(h)}</span></span>`).join('') + ents.map(pillHTML).join('');
+      const np = hols.length + ents.length;
+      const pills = hols.map(h => `<span class="cal-pill pill-hol"><span class="pill-t">${esc(h)}</span></span>`).join('') + ents.map(pillHTML).join('')
+        + (np > 2 ? `<span class="more m2">+${np - 2} more</span>` : '') + (np > 3 ? `<span class="more m3">+${np - 3} more</span>` : '');
       const dotList = ents.map(e => e.type === 'bill' ? (e.paid ? 'paid' : 'unpaid') : e.type);
       const dots = dotList.slice(0, 4).map(k => `<i class="dot dot-${k}"></i>`).join('') + (dotList.length > 4 ? '<b>+</b>' : '');
       const label = d + ' ' + MONTHS[m] + (hols.length ? ', ' + hols.join(', ') : '') + (ents.length ? ', ' + ents.length + ' item' + (ents.length > 1 ? 's' : '') : '');
