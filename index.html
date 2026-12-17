@@ -1035,6 +1035,55 @@
       [data-theme="dark"] .sync-pill { background: rgba(255,255,255,.04); }
     }
 
+
+    /* ---------- Polish pass (Dec 18) ---------- */
+    .agenda-day { align-items: start; }
+    .agenda-date { padding-top: 6px; }
+    .row-item.t-todo::before, .row-item.t-hol::before { display: none; }
+    .row-item.t-todo, .row-item.t-hol { padding-left: 4px; }
+    .row-item.t-todo { gap: 12px; }
+    .row-noamt { color: var(--faint); font-weight: 600; }
+    .ag-list .row-item.t-hol .row-title, .agenda-items .t-hol .row-title { color: var(--hol); }
+
+    .sal-row.sal-hd span:not(:first-child) { text-align: right; padding: 0 12px 0 0; }
+    .sal-row .peso-wrap input { text-align: right; }
+    .b-base { stroke: var(--line-2); stroke-width: 1; }
+
+    .btn-mint, [data-theme="dark"] .btn-mint { background: var(--mint); color: #3b241d; }
+    .btn-spacer { flex: 1; }
+    .btn-ic { width: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+    .btn-ic svg { width: 17px; height: 17px; }
+    .debt .btn-row, .ex-actions { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+    .debt .btn-row .btn { white-space: nowrap; }
+
+    .chart-empty { padding: 26px 16px; text-align: center; color: var(--muted); font-size: 14px; border: 1.5px dashed var(--line-2); border-radius: 14px; }
+    .ch-grid { stroke: var(--line); stroke-dasharray: 3 4; }
+    .ch-lbl { font-size: 11px; font-weight: 700; fill: var(--faint); font-family: var(--text); }
+    .ch-line { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+    .ch-line.c-sav { stroke: var(--ink); } .ch-line.c-cc { stroke: var(--blush); } .ch-line.c-rem { stroke: var(--paid); stroke-width: 3.2; }
+    circle.c-sav { fill: var(--ink); } circle.c-cc { fill: var(--blush); } circle.c-rem { fill: var(--paid); }
+    .ch-pt { stroke: var(--sheet); stroke-width: 2; }
+    .ch-stop1 { stop-color: var(--paid); stop-opacity: .22; } .ch-stop2 { stop-color: var(--paid); stop-opacity: 0; }
+    i.dot.c-sav { background: var(--ink); } i.dot.c-cc { background: var(--blush); } i.dot.c-rem { background: var(--paid); }
+    .legend-list { display: flex; gap: 14px; flex-wrap: wrap; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 650; color: var(--muted); }
+    .legend-item .dot { width: 8px; height: 8px; }
+    .log-item { padding: 14px 18px; border-top: 1px solid var(--line); }
+    .log-date { font-weight: 750; font-size: 15px; }
+
+    .swatches { flex-wrap: nowrap; gap: 8px; }
+    .swatch { width: 30px; height: 30px; flex-shrink: 0; }
+    .pin-tg { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .note-ta { color: #3b241d !important; }
+    .note-opts { flex-wrap: wrap; row-gap: 10px; }
+    @media (max-width: 380px) { .swatch { width: 27px; height: 27px; } .swatches { gap: 6px; } }
+    .note-ta::placeholder { color: rgba(59,36,29,.45); }
+    [data-theme="dark"] .swatch.active { box-shadow: 0 0 0 3px var(--sheet), 0 0 0 5px var(--leaf); }
+
+    .ex-card { border-radius: 14px; padding: 12px 14px; }
+    .ex-title { font-size: 15px; font-weight: 700; }
+    .ex-actions { margin-top: 10px; }
+
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -1140,10 +1189,10 @@
     <section id="panel-salary" class="panel">
       <div><h1 class="panel-title" id="sal-title-h">Salary</h1><p class="panel-lede">Type each cutoff as it lands. Averages and what's left after bills update on their own.</p></div>
       <div class="stats-4">
-        <div class="stat"><div class="stat-label">Avg per cutoff</div><div id="sal-avg" class="stat-value forest">₱0.00</div></div>
-        <div class="stat"><div class="stat-label">15th avg / 30th avg</div><div id="sal-split" class="stat-value" style="font-size:13.5px">₱0 / ₱0</div></div>
-        <div class="stat"><div class="stat-label">Monthly avg</div><div id="sal-month" class="stat-value green">₱0.00</div></div>
-        <div class="stat"><div class="stat-label" id="sal-ytd-l">Total 2027</div><div id="sal-ytd" class="stat-value">₱0.00</div></div>
+        <div class="stat"><div class="stat-label">Avg per cutoff</div><div id="sal-avg" class="stat-value">₱0.00</div></div>
+        <div class="stat"><div class="stat-label">15th avg / 30th avg</div><div id="sal-split" class="stat-value">₱0 / ₱0</div></div>
+        <div class="stat"><div class="stat-label">Monthly avg</div><div id="sal-month" class="stat-value">₱0.00</div></div>
+        <div class="stat"><div class="stat-label" id="sal-ytd-l">Total 2027</div><div id="sal-ytd" class="stat-value green">₱0.00</div></div>
       </div>
       <div id="sal-list" class="sal-list"></div>
     </section>
@@ -1178,9 +1227,9 @@
         <div class="card-header"><div><h2 class="card-title">Progress over time</h2></div></div>
         <div class="card-body">
           <div class="legend-list" style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:8px">
-            <span class="legend-item"><i class="dot" style="background:#5f7f55"></i>Remaining</span>
-            <span class="legend-item"><i class="dot" style="background:#4a2e25"></i>Savings</span>
-            <span class="legend-item"><i class="dot" style="background:#b2423b"></i>CC</span>
+            <span class="legend-item"><i class="dot c-rem"></i>What's left</span>
+            <span class="legend-item"><i class="dot c-sav"></i>Savings</span>
+            <span class="legend-item"><i class="dot c-cc"></i>Credit cards</span>
           </div>
           <div id="chart"></div>
         </div>
@@ -1265,6 +1314,7 @@
   const hasAmt = v => v !== null && v !== '' && v !== undefined && !isNaN(Number(v));
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   function todayObj() { const t = new Date(); return { y: t.getFullYear(), m: t.getMonth(), d: t.getDate() }; }
+  function prettyISO(iso) { const p = String(iso).split('-'); return p.length === 3 ? MON[+p[1] - 1] + ' ' + (+p[2]) + ', ' + p[0] : iso; }
   function shortDate(iso) { const p = String(iso).split('-'); return p.length === 3 ? MON[+p[1] - 1] + ' ' + (+p[2]) : iso; }
   function todayISO() { const t = todayObj(); return isoOf(t.y, t.m, t.d); }
   function parseISO(s) { const p = String(s || '').split('-').map(Number); return { y: p[0], m: (p[1] || 1) - 1, d: p[2] || 1 }; }
@@ -1575,6 +1625,7 @@
   function queueFit() { if (!fitText.q) fitText.q = requestAnimationFrame(fitText); }
   new MutationObserver(queueFit).observe(document.querySelector('main'), { childList: true, subtree: true, characterData: true });
   window.addEventListener('resize', queueFit);
+  let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (ui && ui.tab === 'funds' && ui.fundsView !== 'debts') renderChart(); }, 200); });
 
   /* =====================================================================
      ENTRY QUERIES
@@ -1736,7 +1787,7 @@
   function itemRow(e, showDate) {
     const isBill = e.type === 'bill';
     const sub = [showDate ? prettyDate(e.year, e.month, e.day) : '', e.time ? fmtTime(e.time) : '', isBill ? (e.paid ? 'Paid' : 'Unpaid') : TYPE_NAME[e.type], e.notes].filter(Boolean).join(', ');
-    const amt = isBill ? `<span class="row-amt ${e.paid ? 'green' : 'rose'}">${hasAmt(e.amount) ? php(e.amount) : 'Enter ₱'}</span> · ` : '';
+    const amt = isBill ? (hasAmt(e.amount) ? `<span class="row-amt ${e.paid ? 'green' : 'rose'}">${php(e.amount)}</span> · ` : '<span class="row-noamt">No amount</span> · ') : '';
     return `<div class="row-item t-${e.type} ${isBill && e.paid ? 'paid' : ''}">
       <div class="row-main" onclick="openEntryModal(${e.year},${e.month},${e.day},null,'${e.id}')"><div class="row-title">${esc(e.title)}</div><div class="row-sub">${amt}${esc(sub)}</div></div>
       ${isBill ? `<div class="row-act"><button type="button" class="btn btn-sm ${e.paid ? '' : 'btn-primary'}" onclick="togglePaid('${e.id}')">${e.paid ? 'Undo' : 'Paid'}</button></div>` : ''}
@@ -1875,7 +1926,7 @@
       const tag = b.group ? 'Monthly' : 'One-time';
       return `<div class="pay-row ${b.paid ? 'is-paid' : ''}">
         <div class="due-box" title="Due day"><span>${MON[m]}</span><input type="number" inputmode="numeric" min="1" max="${days}" value="${b.day}" aria-label="Due day" onchange="updateBillDay('${b.id}', this.value)" /></div>
-        <div class="pay-main" onclick="openEntryModal(${y},${m},${b.day},null,'${b.id}')"><div class="pay-name ${b.paid ? 'paid' : ''}">${esc(b.title)}</div><div class="pay-tag">${b.paid ? '<b class="green">Paid</b>' + (b.paidOn ? ' ' + esc(shortDate(b.paidOn)) : '') : '<b class="rose">Unpaid</b>'} · ${esc(tag)}</div></div>
+        <div class="pay-main" onclick="openEntryModal(${y},${m},${b.day},null,'${b.id}')"><div class="pay-name ${b.paid ? 'paid' : ''}">${esc(b.title)}</div><div class="pay-tag">${b.paid ? '<b class="green">Paid</b>' + (b.paidOn ? ' ' + esc(shortDate(b.paidOn)) : '') : '<b class="rose">Unpaid</b>'}${b.group ? '' : ' · one-time'}</div></div>
         <div class="peso-wrap pay-amt"><span>₱</span><input type="number" inputmode="decimal" step="0.01" placeholder="Amount" aria-label="Amount for ${esc(b.title)}" value="${hasAmt(b.amount) ? b.amount : ''}" oninput="updateBillAmount('${b.id}', this.value)" /></div>
         <button type="button" class="paid-btn ${b.paid ? 'is-paid' : ''}" aria-label="${b.paid ? 'Paid — tap to mark unpaid' : 'Unpaid — tap to mark paid'}" title="${b.paid ? 'Paid' : 'Mark paid'}" onclick="togglePaid('${b.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         <button type="button" class="x-btn" title="Delete" aria-label="Delete ${esc(b.title)}" onclick="deleteEntry('${b.id}')">&times;</button></div>`;
@@ -1961,13 +2012,13 @@
       html += '<div><div class="field-label" style="margin-bottom:8px">On this day</div><div style="display:flex;flex-direction:column;gap:8px">' + items.map(e => {
         const isBill = e.type === 'bill';
         return `<div class="ex-card t-${e.type} ${ed && ed.id === e.id ? 'editing' : ''}">
-          <div class="ex-info"><div class="ex-title"><span>${esc(e.title)}</span>${isBill ? `<span class="${e.paid ? 'green' : 'rose'}">${hasAmt(e.amount) ? php(e.amount) : 'No amount yet'}</span>` : ''}</div>
+          <div class="ex-info"><div class="ex-title"><span>${esc(e.title)}</span>${isBill ? `${hasAmt(e.amount) ? `<span class="${e.paid ? 'green' : 'rose'}">${php(e.amount)}</span>` : '<span class="row-noamt">No amount</span>'}` : ''}</div>
           <div class="ex-sub">${esc([TYPE_NAME[e.type], e.time ? fmtTime(e.time) : '', e.group ? 'repeats monthly' : '', isBill ? (e.paid ? 'paid' : 'unpaid') : ''].filter(Boolean).join(', '))}</div>
           ${e.notes ? `<div class="ex-sub" style="white-space:pre-wrap">${esc(e.notes)}</div>` : ''}</div>
           <div class="ex-actions">
             ${isBill ? `<button type="button" class="btn btn-sm ${e.paid ? '' : 'btn-primary'}" onclick="togglePaid('${e.id}')">${e.paid ? 'Paid ✓' : 'Mark paid'}</button>` : ''}
             <button type="button" class="btn btn-sm" onclick="startEdit('${e.id}')">Edit</button>
-            <button type="button" class="btn btn-sm btn-danger" onclick="deleteEntry('${e.id}')">Delete</button>
+            <span class="btn-spacer"></span><button type="button" class="btn btn-sm btn-danger btn-ic" aria-label="Delete ${esc(e.title)}" title="Delete" onclick="deleteEntry('${e.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div></div>`;
       }).join('') + '</div></div>';
     }
@@ -2094,7 +2145,7 @@
     const max = Math.max(1, ...data.map(x => Math.max(x.pay, x.bills)));
     const H = 120, bw = 9, gap = 4, step = 2 * bw + gap + 12, W = step * 12;
     const bars = data.map((x, i) => { const x0 = i * step + 6, hp = Math.round(x.pay / max * H), hb = Math.round(x.bills / max * H);
-      return `<g class="${t.y === y && t.m === x.m ? 'cur' : ''}"><rect x="${x0}" y="${H - hp}" width="${bw}" height="${Math.max(hp, 2)}" rx="3" class="b-pay"/><rect x="${x0 + bw + gap}" y="${H - hb}" width="${bw}" height="${Math.max(hb, 2)}" rx="3" class="b-bill"/><text x="${x0 + bw + gap / 2}" y="${H + 16}" text-anchor="middle">${MON[x.m][0]}</text></g>`; }).join('');
+      return `<g class="${t.y === y && t.m === x.m ? 'cur' : ''}">${hp ? `<rect x="${x0}" y="${H - hp}" width="${bw}" height="${hp}" rx="3" class="b-pay"/>` : ''}${hb ? `<rect x="${x0 + bw + gap}" y="${H - hb}" width="${bw}" height="${hb}" rx="3" class="b-bill"/>` : ''}<line x1="${x0 - 2}" x2="${x0 + 2 * bw + gap + 2}" y1="${H + .5}" y2="${H + .5}" class="b-base"/><text x="${x0 + bw + gap / 2}" y="${H + 16}" text-anchor="middle">${MON[x.m][0]}</text></g>`; }).join('');
     const hasPay = data.some(x => x.pay > 0);
     return `<div class="card sal-chart"><div class="card-header"><div><h2 class="card-title">Salary vs bills</h2><p class="card-subtitle">${hasPay ? 'Each month in ' + y : 'Bills each month. Type your cutoffs below to compare.'}</p><div class="lg-mini"><span><i class="b-pay"></i>Salary</span><span><i class="b-bill"></i>Bills</span></div></div></div>
       <div class="sal-svg"><svg viewBox="0 0 ${W} ${H + 22}" preserveAspectRatio="none" role="img" aria-label="Salary and bills per month">${bars}</svg></div></div>`;
@@ -2103,8 +2154,8 @@
     const y = ui.year, rows = state.salaries[y], t = todayObj();
     $('sal-list').innerHTML = salaryChart(y) + `<div class="sal-table"><div class="sal-row sal-hd" aria-hidden="true"><span>Month</span><span>15th</span><span>30th</span></div>` + rows.map((r, m) => `<div class="sal-row ${t.y === y && t.m === m ? 'current' : ''}">
       <div class="sal-m"><b>${MON[m]}</b><span id="sal-meta-${m}" class="sal-meta"></span></div>
-      <div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" id="s15-${m}" placeholder="15th" aria-label="${MONTHS[m]} 15th" value="${hasAmt(r.c15) ? r.c15 : ''}" oninput="updateSalary(${m},'c15',this.value)" /></div>
-      <div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" id="s30-${m}" placeholder="${m === 1 ? dim(y, 1) + 'th' : '30th'}" aria-label="${MONTHS[m]} ${m === 1 ? dim(y, 1) + 'th' : '30th'}" value="${hasAmt(r.c30) ? r.c30 : ''}" oninput="updateSalary(${m},'c30',this.value)" /></div>
+      <div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" id="s15-${m}" placeholder="0.00" aria-label="${MONTHS[m]} 15th" value="${hasAmt(r.c15) ? r.c15 : ''}" oninput="updateSalary(${m},'c15',this.value)" /></div>
+      <div class="peso-wrap"><span>₱</span><input type="number" inputmode="decimal" step="0.01" id="s30-${m}" placeholder="0.00" aria-label="${MONTHS[m]} ${m === 1 ? dim(y, 1) + 'th' : '30th'}" value="${hasAmt(r.c30) ? r.c30 : ''}" oninput="updateSalary(${m},'c30',this.value)" /></div>
       <div class="sal-foot" id="sal-foot-${m}"></div></div>`).join('') + '</div>';
     recalcSalary();
   }
@@ -2153,7 +2204,7 @@
         <div class="bar"><i style="width:${pct}%;background:${bal <= 0 ? 'var(--paid)' : 'var(--leaf)'}"></i></div>
         ${d.payments.length ? `<div class="pay-hist">${d.payments.map((x, i) => { const q = parseISO(x.date); return `<span>${x.date ? MON[q.m] + ' ' + q.d : 'Payment'}: <b>${php(x.amount)}</b> <button type="button" aria-label="Remove payment" onclick="removePayment('${d.id}',${i})">×</button></span>`; }).join('')}</div>` : ''}
         <div class="btn-row">${bal > 0 ? `<button type="button" class="btn btn-sm btn-primary" onclick="openPayment('${d.id}')">+ Payment</button><button type="button" class="btn btn-sm" onclick="settleDebt('${d.id}')">Mark settled</button>` : ''}
-          <button type="button" class="btn btn-sm" onclick="openDebt('${d.id}')">Edit</button><button type="button" class="btn btn-sm btn-danger" onclick="deleteDebt('${d.id}')">Delete</button></div></div>`;
+          <span class="btn-spacer"></span><button type="button" class="btn btn-sm" onclick="openDebt('${d.id}')">Edit</button><button type="button" class="btn btn-sm btn-danger btn-ic" aria-label="Delete ${esc(d.name)}" title="Delete" onclick="deleteDebt('${d.id}')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`;
     };
     $('debts-area').innerHTML = `<div class="stats-3">
         <div class="stat"><div class="stat-label">Lent out</div><div class="stat-value">${php(tot)}</div></div>
@@ -2243,9 +2294,9 @@
     $('ans-sav').textContent = php(t.sav); $('ans-cc').textContent = php(t.cc); $('ans-rem').textContent = php(t.rem);
     const pct = t.sav > 0 ? Math.min(100, Math.round(t.cc / t.sav * 100)) : (t.cc > 0 ? 100 : 0);
     $('ans-pct').textContent = pct + '%'; $('ans-bar').style.width = pct + '%';
-    if (!state.logs.length) { $('ans-delta').textContent = 'Ready to save your first dated record.'; return; }
+    if (!state.logs.length) { $('ans-delta').textContent = 'Type your balances below, then save a snapshot.'; return; }
     const last = sortedLogs().pop(), diff = t.rem - last.remaining;
-    $('ans-delta').textContent = 'Vs last log (' + last.date + '): ' + (diff >= 0 ? '+' : '-') + php(Math.abs(diff));
+    $('ans-delta').textContent = (diff >= 0 ? '▲ ' : '▼ ') + php(Math.abs(diff)) + ' vs ' + prettyISO(last.date);
   }
   function saveLog() {
     const d = state.draftFunds, a = {};
@@ -2267,30 +2318,32 @@
   }
   function renderChart() {
     const box = $('chart');
-    if (!state.logs.length) { box.innerHTML = '<div class="empty-note" style="background:var(--bg-subtle);border-radius:9px">Save at least 1 balance log to see your progress chart.</div>'; return; }
-    const s = sortedLogs(), W = 640, H = 210, pL = 56, pR = 18, pT = 16, pB = 30, w = W - pL - pR, h = H - pT - pB;
+    if (!state.logs.length) { box.innerHTML = '<div class="chart-empty">Save your first snapshot to start the chart.</div>'; return; }
+    const s = sortedLogs(), W = Math.max(300, Math.round(box.clientWidth || 640)), H = W < 500 ? 190 : 230, pL = 48, pR = 14, pT = 14, pB = 28, w = W - pL - pR, h = H - pT - pB;
     let mn = 0, mx = 1000;
     s.forEach(r => { mn = Math.min(mn, r.remaining, r.totalExpenses, r.totalSavings); mx = Math.max(mx, r.remaining, r.totalExpenses, r.totalSavings); });
     if (mx === mn) mx = mn + 1000; const range = mx - mn;
     const X = i => s.length === 1 ? pL + w / 2 : pL + i / (s.length - 1) * w, Y = v => pT + h - (v - mn) / range * h;
     let svg = '';
-    [mn, mn + range / 2, mx].forEach(v => { const y = Y(v).toFixed(1); svg += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" stroke="#ece2cf" stroke-dasharray="3,3"/><text x="${pL - 6}" y="${+y + 4}" text-anchor="end" font-size="10" fill="#8a7268" font-weight="700">${shortPHP(v)}</text>`; });
-    const line = (p, c) => s.length < 2 ? '' : `<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${s.map((r, i) => X(i).toFixed(1) + ',' + Y(r[p]).toFixed(1)).join(' ')}"/>`;
-    svg += line('totalSavings', '#4a2e25') + line('totalExpenses', '#b2423b') + line('remaining', '#5f7f55');
+    [mn, mn + range / 2, mx].forEach(v => { const y = Y(v).toFixed(1); svg += `<line x1="${pL}" y1="${y}" x2="${W - pR}" y2="${y}" class="ch-grid"/><text x="${pL - 8}" y="${+y + 4}" text-anchor="end" class="ch-lbl">${shortPHP(v)}</text>`; });
+    const pts = p => s.map((r, i) => X(i).toFixed(1) + ',' + Y(r[p]).toFixed(1)).join(' ');
+    const line = (p, c) => s.length < 2 ? '' : `<polyline class="ch-line ${c}" points="${pts(p)}"/>`;
+    if (s.length > 1) svg += `<defs><linearGradient id="chg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ch-stop1"/><stop offset="1" class="ch-stop2"/></linearGradient></defs><polygon fill="url(#chg)" points="${X(0).toFixed(1)},${(pT + h).toFixed(1)} ${pts('remaining')} ${X(s.length - 1).toFixed(1)},${(pT + h).toFixed(1)}"/>`;
+    svg += line('totalSavings', 'c-sav') + line('totalExpenses', 'c-cc') + line('remaining', 'c-rem');
     const step = Math.ceil(s.length / 8);
     s.forEach((r, i) => {
       const x = X(i).toFixed(1);
-      svg += `<circle cx="${x}" cy="${Y(r.totalSavings).toFixed(1)}" r="3.5" fill="#4a2e25"/><circle cx="${x}" cy="${Y(r.totalExpenses).toFixed(1)}" r="3.5" fill="#b2423b"/><circle cx="${x}" cy="${Y(r.remaining).toFixed(1)}" r="4.2" fill="#5f7f55" stroke="#fff" stroke-width="1.2"><title>${esc(r.date)}: ${php(r.remaining)}</title></circle>`;
-      if (i % step === 0 || i === s.length - 1) { const p = parseISO(r.date); svg += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#8a7268" font-weight="700">${MON[p.m] || ''} ${p.d}</text>`; }
+      svg += `<circle cx="${x}" cy="${Y(r.totalSavings).toFixed(1)}" r="3.5" class="c-sav"/><circle cx="${x}" cy="${Y(r.totalExpenses).toFixed(1)}" r="3.5" class="c-cc"/><circle cx="${x}" cy="${Y(r.remaining).toFixed(1)}" r="4.5" class="c-rem ch-pt"><title>${esc(r.date)}: ${php(r.remaining)}</title></circle>`;
+      if (i % step === 0 || i === s.length - 1) { const p = parseISO(r.date); svg += `<text x="${x}" y="${H - 8}" text-anchor="middle" class="ch-lbl">${MON[p.m] || ''} ${p.d}</text>`; }
     });
-    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible" role="img" aria-label="Funds progress chart">${svg}</svg>`;
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%;height:auto;display:block;overflow:visible" role="img" aria-label="Funds progress chart">${svg}</svg>`;
   }
   function renderLogs() {
     const el = $('logs');
-    if (!state.logs.length) { el.innerHTML = '<div class="empty-note">No saved logs yet. Enter balances above and tap “Save balance log”.</div>'; return; }
-    el.innerHTML = sortedLogs().reverse().map(l => `<div class="log-item"><div class="log-top"><div><span class="log-date">${esc(l.date)}</span>${l.note ? `<span class="muted" style="font-size:11.5px;font-weight:600;margin-left:6px">· ${esc(l.note)}</span>` : ''}</div>
+    if (!state.logs.length) { el.innerHTML = '<div class="empty-note">No snapshots yet. Type your balances and tap “Save snapshot”.</div>'; return; }
+    el.innerHTML = sortedLogs().reverse().map(l => `<div class="log-item"><div class="log-top"><div><span class="log-date">${esc(prettyISO(l.date))}</span>${l.note ? `<span class="muted" style="font-size:11.5px;font-weight:600;margin-left:6px">· ${esc(l.note)}</span>` : ''}</div>
       <div style="display:flex;gap:6px"><button type="button" class="btn btn-sm" onclick="loadLog('${l.id}')">Load</button><button type="button" class="btn btn-sm btn-danger" onclick="deleteLog('${l.id}')">Delete</button></div></div>
-      <div class="log-metrics"><div><div class="lm-l">Savings / Debit</div><div class="lm-v">${php(l.totalSavings)}</div></div><div><div class="lm-l">Less: CC</div><div class="lm-v rose">${php(l.totalExpenses)}</div></div><div><div class="lm-l">Remaining</div><div class="lm-v green">${php(l.remaining)}</div></div></div></div>`).join('');
+      <div class="log-metrics"><div><div class="lm-l">Savings / Debit</div><div class="lm-v">${php(l.totalSavings)}</div></div><div><div class="lm-l">Credit cards</div><div class="lm-v rose">${php(l.totalExpenses)}</div></div><div><div class="lm-l">What's left</div><div class="lm-v green">${php(l.remaining)}</div></div></div></div>`).join('');
   }
 
   /* =====================================================================
@@ -2398,9 +2451,9 @@
     const d = noteDraft;
     $('sheet-body').innerHTML = `
       <input type="text" id="n-title" class="input" placeholder="Title" value="${esc(d.title)}" style="font-weight:800;font-size:15px" />
-      <textarea id="n-body" class="textarea" style="min-height:200px;background:${NOTE_COLORS[d.color]}" placeholder="Write anything… lists, plans, passwords hint, grocery…">${esc(d.body)}</textarea>
-      <div class="set-row"><div class="swatches">${Object.keys(NOTE_COLORS).map(c => `<button type="button" class="swatch ${d.color === c ? 'active' : ''}" style="background:${NOTE_COLORS[c]}" aria-label="${c}" onclick="noteColor('${c}')"></button>`).join('')}</div>
-        <label class="set-row" style="gap:8px;font-size:12.5px">📌 Pin<span class="switch"><input type="checkbox" id="n-pin" ${d.pinned ? 'checked' : ''} /><i></i></span></label></div>
+      <textarea id="n-body" class="textarea note-ta" style="min-height:200px;background:${NOTE_COLORS[d.color]}" placeholder="Write anything… lists, plans, passwords hint, grocery…">${esc(d.body)}</textarea>
+      <div class="set-row note-opts"><div class="swatches">${Object.keys(NOTE_COLORS).map(c => `<button type="button" class="swatch ${d.color === c ? 'active' : ''}" style="background:${NOTE_COLORS[c]}" aria-label="${c}" onclick="noteColor('${c}')"></button>`).join('')}</div>
+        <label class="pin-tg">Pin<span class="switch"><input type="checkbox" id="n-pin" ${d.pinned ? 'checked' : ''} /><i></i></span></label></div>
       <div class="btn-row"><button type="button" class="btn btn-primary btn-block" style="flex:1" onclick="saveNote()">Save note</button>
         ${d.id ? `<button type="button" class="btn btn-danger btn-block" style="flex:0 0 100px" onclick="deleteNote('${d.id}', true)">Delete</button>` : ''}</div>`;
   }
