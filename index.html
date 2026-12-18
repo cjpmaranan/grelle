@@ -1229,6 +1229,27 @@
       .sal-row { grid-template-columns: 170px 220px 220px minmax(0, 1fr); }
     }
 
+
+    /* Phones: compact month header so the whole calendar fits on one screen */
+    @media (max-width: 639px) {
+      #panel-calendar .toolbar { padding-top: 2px; row-gap: 8px; }
+      #panel-calendar .month-select { font-size: 24px; height: 38px; }
+      #panel-calendar .arrow-btn { width: 36px; height: 36px; }
+      #panel-calendar .stats-3 .stat { padding: 8px 10px; }
+      #panel-calendar .stat-label { font-size: 11px; }
+      #panel-calendar .stat-value { font-size: 14.5px; margin-top: 1px; }
+      #panel-calendar .month-progress { margin-top: -6px; }
+      #panel-calendar.panel { gap: 12px; }
+      .wk-cell { padding: 6px 0 5px; }
+      .day-cell { padding: 3px 2px 3px; gap: 2px; }
+      .day-num { width: 21px; height: 21px; font-size: 11.5px; }
+      .cal-pill { padding: 1px 2px; border-radius: 3px; }
+    }
+
+
+    .cal-grid.no-amt .pill-a { display: none; }
+    .day-cell.crowded { -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
+
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -2125,11 +2146,24 @@
   function fitGrid() {
     const g = $('cal-grid'); if (!g || !g.offsetParent) return;
     const phone = innerWidth < 640, cells = [...g.querySelectorAll('.day-cell:not(.empty)')];
-    let rowH = phone ? 98 : 120, fs = phone ? 10 : 12;
-    const min = phone ? 8.5 : 11, over = () => cells.some(c => c.scrollHeight > c.clientHeight + 1);
+    const rows = Math.round(g.querySelectorAll('.day-cell').length / 7) || 6;
+    let rowH = phone ? 98 : 120, fs = phone ? 10 : 12, min = phone ? 7 : 11;
+    if (phone) {
+      // Whole month on one screen (no scrolling): rows share the space between the top of the grid and the menu bar
+      const nav = document.querySelector('.nav'), navTop = nav ? nav.getBoundingClientRect().top : innerHeight;
+      const gridTop = g.getBoundingClientRect().top + window.scrollY;
+      rowH = Math.max(50, Math.min(98, Math.floor((navTop - gridTop - 10) / rows)));
+    }
+    const over = () => cells.some(c => c.scrollHeight > c.clientHeight + 1);
+    g.classList.remove('no-amt'); cells.forEach(c => c.classList.remove('crowded'));
     g.style.setProperty('--rowh', rowH + 'px'); g.style.setProperty('--pfs', fs + 'px');
-    while (over() && fs > min) { fs = Math.round((fs - .5) * 2) / 2; g.style.setProperty('--pfs', fs + 'px'); }
-    while (over() && rowH < 240) { rowH += 8; g.style.setProperty('--rowh', rowH + 'px'); }
+    const shrink = to => { while (over() && fs > to) { fs = Math.round((fs - .5) * 2) / 2; g.style.setProperty('--pfs', fs + 'px'); } };
+    if (!phone) { shrink(min); while (over() && rowH < 240) { rowH += 4; g.style.setProperty('--rowh', rowH + 'px'); } return; }
+    // Phones never scroll the month: shrink text, then drop amounts in crowded months (they show when you tap the day),
+    // and as a last resort mark the few still-full days so their last line fades out
+    shrink(8);
+    if (over()) { g.classList.add('no-amt'); fs = phone ? 10 : fs; g.style.setProperty('--pfs', fs + 'px'); shrink(min); }
+    cells.forEach(c => { if (c.scrollHeight > c.clientHeight + 1) c.classList.add('crowded'); });
   }
   window.addEventListener('resize', () => { clearTimeout(fitGrid.t); fitGrid.t = setTimeout(fitGrid, 150); });
   // The selected day in the month grid (today when viewing this month, otherwise the 1st)
