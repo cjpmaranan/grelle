@@ -1250,6 +1250,14 @@
     .cal-grid.no-amt .pill-a { display: none; }
     .day-cell.crowded { -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
 
+
+    /* Daily words: a small label for the kind, tap for another */
+    .hero-word { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .hero-word figcaption { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .w-kind { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; background: rgba(242,200,204,.14); color: var(--mint); font-size: 11px; font-weight: 700; letter-spacing: .01em; }
+    .hero-word.swap blockquote, .hero-word.swap figcaption { animation: rise .35s var(--ease); }
+    .hero-word:active blockquote { opacity: .8; }
+
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -1741,6 +1749,7 @@
     moveInd();
   }
   function moveInd() {
+    if (!ui) return;
     const inner = document.querySelector('.nav-inner'); if (!inner) return;
     let ind = inner.querySelector('.nav-ind');
     if (!ind) { ind = document.createElement('span'); ind.className = 'nav-ind'; ind.setAttribute('aria-hidden', 'true'); inner.insertBefore(ind, inner.firstChild); inner.closest('.nav').classList.add('has-ind'); }
@@ -1884,52 +1893,115 @@
   function entryKey(e) { return dkey(e.year, e.month, e.day); }
 
   /* Daily words: King James Version verses (public domain) and short original encouragements */
+  // Verses (KJV), motivation, classic quotes and Filipino salawikain, mixed so each day feels different
   const DAILY_WORDS = [
-    ['This is the day which the LORD hath made; we will rejoice and be glad in it.', 'Psalm 118:24 (KJV)'],
-    ['I can do all things through Christ which strengtheneth me.', 'Philippians 4:13 (KJV)'],
-    ['Trust in the LORD with all thine heart; and lean not unto thine own understanding.', 'Proverbs 3:5 (KJV)'],
-    ['God is our refuge and strength, a very present help in trouble.', 'Psalm 46:1 (KJV)'],
-    ['The LORD is my shepherd; I shall not want.', 'Psalm 23:1 (KJV)'],
-    ['Come unto me, all ye that labour and are heavy laden, and I will give you rest.', 'Matthew 11:28 (KJV)'],
-    ['Casting all your care upon him; for he careth for you.', '1 Peter 5:7 (KJV)'],
-    ['His compassions fail not. They are new every morning: great is thy faithfulness.', 'Lamentations 3:22–23 (KJV)'],
-    ['Delight thyself also in the LORD; and he shall give thee the desires of thine heart.', 'Psalm 37:4 (KJV)'],
-    ['Commit thy works unto the LORD, and thy thoughts shall be established.', 'Proverbs 16:3 (KJV)'],
-    ['They that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles.', 'Isaiah 40:31 (KJV)'],
-    ['My help cometh from the LORD, which made heaven and earth.', 'Psalm 121:2 (KJV)'],
-    ['Let us not be weary in well doing: for in due season we shall reap, if we faint not.', 'Galatians 6:9 (KJV)'],
-    ['Whatsoever ye do, do it heartily, as to the Lord, and not unto men.', 'Colossians 3:23 (KJV)'],
-    ['O taste and see that the LORD is good.', 'Psalm 34:8 (KJV)'],
-    ['Let all your things be done with charity.', '1 Corinthians 16:14 (KJV)'],
-    ['Strength and honour are her clothing; and she shall rejoice in time to come.', 'Proverbs 31:25 (KJV)'],
-    ['The joy of the LORD is your strength.', 'Nehemiah 8:10 (KJV)'],
-    ['For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.', '2 Timothy 1:7 (KJV)'],
-    ['So teach us to number our days, that we may apply our hearts unto wisdom.', 'Psalm 90:12 (KJV)'],
-    ['I will never leave thee, nor forsake thee.', 'Hebrews 13:5 (KJV)'],
-    ['Let not your heart be troubled, neither let it be afraid.', 'John 14:27 (KJV)'],
-    ['To every thing there is a season, and a time to every purpose under the heaven.', 'Ecclesiastes 3:1 (KJV)'],
-    ['Rejoicing in hope; patient in tribulation; continuing instant in prayer.', 'Romans 12:12 (KJV)'],
-    ['In every thing by prayer and supplication with thanksgiving let your requests be made known unto God.', 'Philippians 4:6 (KJV)'],
-    ['And we know that all things work together for good to them that love God.', 'Romans 8:28 (KJV)'],
-    ['Cast thy burden upon the LORD, and he shall sustain thee.', 'Psalm 55:22 (KJV)'],
-    ['Take therefore no thought for the morrow: for the morrow shall take thought for the things of itself.', 'Matthew 6:34 (KJV)'],
-    ['The LORD thy God in the midst of thee is mighty; he will rejoice over thee with joy.', 'Zephaniah 3:17 (KJV)'],
-    ['Thou wilt shew me the path of life: in thy presence is fulness of joy.', 'Psalm 16:11 (KJV)'],
-    ['Small steps still move you forward. Pay one bill, cross off one task, rest a little.', 'Today’s reminder'],
-    ['Every peso you plan is a peso that works for you.', 'Today’s reminder'],
-    ['You don’t have to do it all today. Just the next right thing.', 'Today’s reminder'],
-    ['Be proud of how far you’ve come, and kind to yourself about how far there is to go.', 'Today’s reminder'],
-    ['Saving a little often beats saving a lot someday.', 'Today’s reminder'],
-    ['A calm plan today makes for a lighter tomorrow.', 'Today’s reminder'],
-    ['Rest is part of the plan, not a break from it.', 'Today’s reminder'],
-    ['Progress, not perfection. You’re doing great.', 'Today’s reminder'],
-    ['Make room for the people and moments that fill your heart.', 'Today’s reminder'],
-    ['Write it down, then let it go. Your planner will remember.', 'Today’s reminder']
+    ['This is the day which the LORD hath made; we will rejoice and be glad in it.', 'Psalm 118:24 (KJV)', 'Verse'],
+    ['Small steps still move you forward. Pay one bill, cross off one task, rest a little.', '', 'Motivation'],
+    ['Beware of little expenses; a small leak will sink a great ship.', 'Benjamin Franklin', 'Quote'],
+    ['I can do all things through Christ which strengtheneth me.', 'Philippians 4:13 (KJV)', 'Verse'],
+    ['Every peso you plan is a peso that works for you.', '', 'Motivation'],
+    ['Kapag may tiyaga, may nilaga.', 'Patience brings its reward', 'Salawikain'],
+    ['Trust in the LORD with all thine heart; and lean not unto thine own understanding.', 'Proverbs 3:5 (KJV)', 'Verse'],
+    ['You don’t have to do it all today. Just the next right thing.', '', 'Motivation'],
+    ['Well done is better than well said.', 'Benjamin Franklin', 'Quote'],
+    ['God is our refuge and strength, a very present help in trouble.', 'Psalm 46:1 (KJV)', 'Verse'],
+    ['Be proud of how far you’ve come, and kind to yourself about how far there is to go.', '', 'Motivation'],
+    ['Pag may isinuksok, may madudukot.', 'Save now, have something later', 'Salawikain'],
+    ['The LORD is my shepherd; I shall not want.', 'Psalm 23:1 (KJV)', 'Verse'],
+    ['Saving a little often beats saving a lot someday.', '', 'Motivation'],
+    ['Lost time is never found again.', 'Benjamin Franklin', 'Quote'],
+    ['Come unto me, all ye that labour and are heavy laden, and I will give you rest.', 'Matthew 11:28 (KJV)', 'Verse'],
+    ['A calm plan today makes for a lighter tomorrow.', '', 'Motivation'],
+    ['Habang maikli ang kumot, matutong mamaluktot.', 'Live within what you have', 'Salawikain'],
+    ['Casting all your care upon him; for he careth for you.', '1 Peter 5:7 (KJV)', 'Verse'],
+    ['Rest is part of the plan, not a break from it.', '', 'Motivation'],
+    ['Write it on your heart that every day is the best day in the year.', 'Ralph Waldo Emerson', 'Quote'],
+    ['His compassions fail not. They are new every morning: great is thy faithfulness.', 'Lamentations 3:22–23 (KJV)', 'Verse'],
+    ['Progress, not perfection. You’re doing great.', '', 'Motivation'],
+    ['Daig ng maagap ang masipag.', 'Being early beats working hard late', 'Salawikain'],
+    ['Delight thyself also in the LORD; and he shall give thee the desires of thine heart.', 'Psalm 37:4 (KJV)', 'Verse'],
+    ['Make room for the people and moments that fill your heart.', '', 'Motivation'],
+    ['Adopt the pace of nature: her secret is patience.', 'Ralph Waldo Emerson', 'Quote'],
+    ['Commit thy works unto the LORD, and thy thoughts shall be established.', 'Proverbs 16:3 (KJV)', 'Verse'],
+    ['Write it down, then let it go. Your planner will remember.', '', 'Motivation'],
+    ['Nasa Diyos ang awa, nasa tao ang gawa.', 'God gives mercy, we do the work', 'Salawikain'],
+    ['They that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles.', 'Isaiah 40:31 (KJV)', 'Verse'],
+    ['Paid bills, quiet mind. One less thing to carry.', '', 'Motivation'],
+    ['The journey of a thousand miles begins with a single step.', 'Lao Tzu', 'Quote'],
+    ['My help cometh from the LORD, which made heaven and earth.', 'Psalm 121:2 (KJV)', 'Verse'],
+    ['Your future self is cheering for the choice you make today.', '', 'Motivation'],
+    ['Ang hindi lumingon sa pinanggalingan ay hindi makararating sa paroroonan.', 'Remember where you came from', 'Salawikain'],
+    ['Let us not be weary in well doing: for in due season we shall reap, if we faint not.', 'Galatians 6:9 (KJV)', 'Verse'],
+    ['Start where you are. Use what you have. Do what you can.', '', 'Motivation'],
+    ['Very little is needed to make a happy life.', 'Marcus Aurelius', 'Quote'],
+    ['Whatsoever ye do, do it heartily, as to the Lord, and not unto men.', 'Colossians 3:23 (KJV)', 'Verse'],
+    ['A good day isn’t a perfect day. It’s a day you showed up for.', '', 'Motivation'],
+    ['Kung ano ang itinanim, siya ring aanihin.', 'You reap what you sow', 'Salawikain'],
+    ['O taste and see that the LORD is good.', 'Psalm 34:8 (KJV)', 'Verse'],
+    ['Drink water, take a breath, then tackle the next thing.', '', 'Motivation'],
+    ['Do what you can, with what you have, where you are.', 'Theodore Roosevelt', 'Quote'],
+    ['Let all your things be done with charity.', '1 Corinthians 16:14 (KJV)', 'Verse'],
+    ['Little wins add up. Notice them today.', '', 'Motivation'],
+    ['Ang pagsasabi ng tapat ay pagsasama ng maluwat.', 'Honesty keeps people together', 'Salawikain'],
+    ['Strength and honour are her clothing; and she shall rejoice in time to come.', 'Proverbs 31:25 (KJV)', 'Verse'],
+    ['Budget for joy, too. A small treat is part of a good plan.', '', 'Motivation'],
+    ['Well begun is half done.', 'Aristotle', 'Quote'],
+    ['The joy of the LORD is your strength.', 'Nehemiah 8:10 (KJV)', 'Verse'],
+    ['You’ve handled every hard day so far. Today is no different.', '', 'Motivation'],
+    ['Bawat palayok ay may kasukat na suklob.', 'Every pot has its matching lid', 'Salawikain'],
+    ['For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.', '2 Timothy 1:7 (KJV)', 'Verse'],
+    ['Be gentle with yourself on busy days. You’re doing more than you think.', '', 'Motivation'],
+    ['Love all, trust a few, do wrong to none.', 'William Shakespeare', 'Quote'],
+    ['So teach us to number our days, that we may apply our hearts unto wisdom.', 'Psalm 90:12 (KJV)', 'Verse'],
+    ['Done is better than perfect. Tick it off and move on.', '', 'Motivation'],
+    ['I will never leave thee, nor forsake thee.', 'Hebrews 13:5 (KJV)', 'Verse'],
+    ['Clear the small things first and the big ones feel lighter.', '', 'Motivation'],
+    ['There is no charm equal to tenderness of heart.', 'Jane Austen', 'Quote'],
+    ['Let not your heart be troubled, neither let it be afraid.', 'John 14:27 (KJV)', 'Verse'],
+    ['Your effort today is building the life you’re praying for.', '', 'Motivation'],
+    ['To every thing there is a season, and a time to every purpose under the heaven.', 'Ecclesiastes 3:1 (KJV)', 'Verse'],
+    ['Call someone you love today. That counts as productive too.', '', 'Motivation'],
+    ['I am not afraid of storms, for I am learning how to sail my ship.', 'Louisa May Alcott', 'Quote'],
+    ['Rejoicing in hope; patient in tribulation; continuing instant in prayer.', 'Romans 12:12 (KJV)', 'Verse'],
+    ['Make today’s list short and kind.', '', 'Motivation'],
+    ['In every thing by prayer and supplication with thanksgiving let your requests be made known unto God.', 'Philippians 4:6 (KJV)', 'Verse'],
+    ['Plan the week, then leave space for surprises.', '', 'Motivation'],
+    ['Little by little, one travels far.', 'Proverb', 'Quote'],
+    ['And we know that all things work together for good to them that love God.', 'Romans 8:28 (KJV)', 'Verse'],
+    ['Every saved peso is a little vote for your dreams.', '', 'Motivation'],
+    ['Cast thy burden upon the LORD, and he shall sustain thee.', 'Psalm 55:22 (KJV)', 'Verse'],
+    ['Some days you bloom, some days you grow roots. Both matter.', '', 'Motivation'],
+    ['Patience is bitter, but its fruit is sweet.', 'Proverb', 'Quote'],
+    ['Take therefore no thought for the morrow: for the morrow shall take thought for the things of itself.', 'Matthew 6:34 (KJV)', 'Verse'],
+    ['Celebrate the bills you paid this month. That’s discipline.', '', 'Motivation'],
+    ['The LORD thy God in the midst of thee is mighty; he will rejoice over thee with joy.', 'Zephaniah 3:17 (KJV)', 'Verse'],
+    ['Peace over pressure. You set the pace today.', '', 'Motivation'],
+    ['Thou wilt shew me the path of life: in thy presence is fulness of joy.', 'Psalm 16:11 (KJV)', 'Verse'],
+    ['Grateful heart, steady hands, one task at a time.', '', 'Motivation'],
+    ['Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee.', 'Joshua 1:9 (KJV)', 'Verse'],
+    ['A merry heart doeth good like a medicine.', 'Proverbs 17:22 (KJV)', 'Verse'],
+    ['Charity suffereth long, and is kind.', '1 Corinthians 13:4 (KJV)', 'Verse'],
+    ['Thy word is a lamp unto my feet, and a light unto my path.', 'Psalm 119:105 (KJV)', 'Verse'],
+    ['Be still, and know that I am God.', 'Psalm 46:10 (KJV)', 'Verse'],
+    ['The LORD bless thee, and keep thee.', 'Numbers 6:24 (KJV)', 'Verse'],
+    ['The plans of the diligent tend only to plenteousness.', 'Proverbs 21:5 (KJV)', 'Verse'],
+    ['Wealth gotten by vanity shall be diminished: but he that gathereth by labour shall increase.', 'Proverbs 13:11 (KJV)', 'Verse'],
+    ['And now abideth faith, hope, charity, these three; but the greatest of these is charity.', '1 Corinthians 13:13 (KJV)', 'Verse'],
+    ['Weeping may endure for a night, but joy cometh in the morning.', 'Psalm 30:5 (KJV)', 'Verse']
   ];
-  function wordOfDay() {
+  function wordIndex() {
     const t = new Date(), start = new Date(t.getFullYear(), 0, 0);
-    const doy = Math.floor((t - start) / 864e5) + t.getFullYear() * 7;
-    return DAILY_WORDS[doy % DAILY_WORDS.length];
+    return Math.floor((t - start) / 864e5) + t.getFullYear() * 7;
+  }
+  let wordShift = 0;
+  function wordOfDay() { return DAILY_WORDS[(wordIndex() + wordShift) % DAILY_WORDS.length]; }
+  // Tap the words on Today to see another one (goes back to today's on the next day)
+  function nextWord() {
+    wordShift++; const w = wordOfDay(), f = document.querySelector('.hero-word'); if (!f) return;
+    f.classList.remove('swap'); void f.offsetWidth; f.classList.add('swap');
+    f.querySelector('blockquote').textContent = w[0];
+    f.querySelector('figcaption').innerHTML = `<span class="w-kind">${esc(w[2])}</span>${esc(w[1])}`;
+    buzz();
   }
 
   /* =====================================================================
@@ -1984,7 +2056,7 @@
           <div class="hero-day" aria-hidden="true">${t.d}</div>
           <div class="hero-meta"><h1 class="hero-date">${wdName}<span>${MONTHS[t.m]} ${t.y}</span></h1><p class="hero-line">${line}</p></div>
         </div>
-        <figure class="hero-word"><blockquote>${esc(wordOfDay()[0])}</blockquote><figcaption>${esc(wordOfDay()[1])}</figcaption></figure>
+        <figure class="hero-word" role="button" tabindex="0" aria-label="Show another verse or quote" onclick="nextWord()" onkeydown="if(event.key==='Enter')nextWord()"><blockquote>${esc(wordOfDay()[0])}</blockquote><figcaption><span class="w-kind">${esc(wordOfDay()[2])}</span>${esc(wordOfDay()[1])}</figcaption></figure>
         <div class="week" role="list" aria-label="This week">${weekStrip(t)}</div>
       </section>`;
 
@@ -2144,6 +2216,7 @@
   }
   // Every day box keeps the same size; all text wraps inside it at ONE shared size, as large as fits
   function fitGrid() {
+    if (!ui) return;
     const g = $('cal-grid'); if (!g || !g.offsetParent) return;
     const phone = innerWidth < 640, cells = [...g.querySelectorAll('.day-cell:not(.empty)')];
     const rows = Math.round(g.querySelectorAll('.day-cell').length / 7) || 6;
