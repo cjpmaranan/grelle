@@ -2147,7 +2147,7 @@
     const g = $('cal-grid'); if (!g || !g.offsetParent) return;
     const phone = innerWidth < 640, cells = [...g.querySelectorAll('.day-cell:not(.empty)')];
     const rows = Math.round(g.querySelectorAll('.day-cell').length / 7) || 6;
-    let rowH = phone ? 98 : 120, fs = phone ? 10 : 12, min = phone ? 7 : 11;
+    let rowH = phone ? 98 : 120, fs = phone ? 10 : 12, min = phone ? 6.5 : 11;
     if (phone) {
       // Whole month on one screen (no scrolling): rows share the space between the top of the grid and the menu bar
       const nav = document.querySelector('.nav'), navTop = nav ? nav.getBoundingClientRect().top : innerHeight;
