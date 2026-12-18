@@ -1258,6 +1258,42 @@
     .hero-word.swap blockquote, .hero-word.swap figcaption { animation: rise .35s var(--ease); }
     .hero-word:active blockquote { opacity: .8; }
 
+
+    /* Salary vs bills chart */
+    .sc-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 4px 18px 6px; border-radius: 14px; background: var(--fill); overflow: hidden; }
+    .sc-sum > div { padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .sc-sum > div + div { box-shadow: inset 1px 0 0 var(--line-2); }
+    .sc-sum span { font-size: 11.5px; font-weight: 650; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+    .sc-sum b { font-size: 14.5px; font-weight: 750; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+    .sc-sum i, .sc-tip i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+    .sal-svg { padding: 10px 14px 6px; }
+    .sal-svg svg { height: auto !important; }
+    .sc-m { cursor: pointer; }
+    .sc-hit { fill: transparent; }
+    .sc-m.sel .sc-hit { fill: var(--fill); }
+    .sc-m.cur .sc-ml, .sc-m.sel .sc-ml { fill: var(--ink); font-weight: 800; }
+    .sc-tip { display: none; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 0 18px 16px; padding: 10px 12px; border-radius: 12px; background: var(--fill); font-size: 13px; font-weight: 650; }
+    .sc-tip.on { display: flex; animation: rise .25s var(--ease); }
+    .sc-tip b { font-size: 14px; font-weight: 800; margin-right: 2px; }
+    .sc-tip span { display: inline-flex; align-items: center; gap: 5px; }
+    .sal-chart .card-header { padding-bottom: 6px; }
+
+    /* Settings: Backup & data list */
+    .set-list { display: flex; flex-direction: column; border-radius: 14px; background: var(--sheet); box-shadow: var(--lift); overflow: hidden; }
+    .set-item { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 11px 14px; border: 0; background: transparent; text-align: left; color: var(--ink); font: inherit; cursor: pointer; }
+    .set-item + .set-item { box-shadow: inset 62px 1px 0 -61px var(--line); border-top: 1px solid var(--line); }
+    .set-item:active { background: var(--fill); }
+    .si-ic { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--hc); background: color-mix(in srgb, var(--hc) 13%, transparent); }
+    .si-ic svg { width: 19px; height: 19px; }
+    [data-theme="dark"] .si-ic { color: color-mix(in srgb, var(--hc) 40%, #fff); background: color-mix(in srgb, var(--hc) 26%, transparent); }
+    .si-t { display: flex; flex-direction: column; min-width: 0; }
+    .si-t b { font-size: 14.5px; font-weight: 700; }
+    .si-t em { font-style: normal; font-size: 12.5px; color: var(--muted); }
+    .si-go { font-size: 22px; color: var(--faint); line-height: 1; }
+    .set-danger { margin-top: 10px; width: 100%; height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px; background: transparent; color: var(--blush); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .set-danger svg { width: 17px; height: 17px; }
+    .set-danger:hover, .set-danger:active { background: var(--blush-bg); }
+
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -1879,7 +1915,7 @@
   function queueFit() { if (!fitText.q) fitText.q = requestAnimationFrame(() => { fitText(); decorateCards(); }); }
   new MutationObserver(queueFit).observe(document.querySelector('main'), { childList: true, subtree: true, characterData: true });
   window.addEventListener('resize', queueFit);
-  let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (ui && ui.tab === 'funds' && ui.fundsView !== 'debts') renderChart(); }, 200); });
+  let rzT; window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (ui && ui.tab === 'funds' && ui.fundsView !== 'debts') renderChart(); if (ui && ui.tab === 'salary') drawSalaryChart(); }, 200); });
 
   /* =====================================================================
      ENTRY QUERIES
@@ -2500,16 +2536,42 @@
   /* =====================================================================
      SALARY TAB
      ===================================================================== */
+  function peso0(v) { const n = Math.round(Number(v) || 0); return (n < 0 ? '-₱' : '₱') + Math.abs(n).toLocaleString('en-US'); }
   function salaryChart(y) {
-    const rows = state.salaries[y], t = todayObj();
+    const rows = state.salaries[y];
     const data = rows.map((r, m) => ({ m, pay: (hasAmt(r.c15) ? Number(r.c15) : 0) + (hasAmt(r.c30) ? Number(r.c30) : 0), bills: billTotals(monthEntries(y, m)).tot }));
-    const max = Math.max(1, ...data.map(x => Math.max(x.pay, x.bills)));
-    const H = 120, bw = 9, gap = 4, step = 2 * bw + gap + 12, W = step * 12;
-    const bars = data.map((x, i) => { const x0 = i * step + 6, hp = Math.round(x.pay / max * H), hb = Math.round(x.bills / max * H);
-      return `<g class="${t.y === y && t.m === x.m ? 'cur' : ''}">${hp ? `<rect x="${x0}" y="${H - hp}" width="${bw}" height="${hp}" rx="3" class="b-pay"/>` : ''}${hb ? `<rect x="${x0 + bw + gap}" y="${H - hb}" width="${bw}" height="${hb}" rx="3" class="b-bill"/>` : ''}<line x1="${x0 - 2}" x2="${x0 + 2 * bw + gap + 2}" y1="${H + .5}" y2="${H + .5}" class="b-base"/><text x="${x0 + bw + gap / 2}" y="${H + 16}" text-anchor="middle">${MON[x.m][0]}</text></g>`; }).join('');
-    const hasPay = data.some(x => x.pay > 0);
-    return `<div class="card sal-chart"><div class="card-header"><div><h2 class="card-title">Salary vs bills</h2><p class="card-subtitle">${hasPay ? 'Each month in ' + y : 'Bills each month. Type your cutoffs below to compare.'}</p><div class="lg-mini"><span><i class="b-pay"></i>Salary</span><span><i class="b-bill"></i>Bills</span></div></div></div>
-      <div class="sal-svg"><svg viewBox="0 0 ${W} ${H + 22}" preserveAspectRatio="none" role="img" aria-label="Salary and bills per month">${bars}</svg></div></div>`;
+    const hasPay = data.some(x => x.pay > 0), totPay = data.reduce((a, x) => a + x.pay, 0), totBills = data.reduce((a, x) => a + x.bills, 0);
+    salaryChart.data = data; salaryChart.y = y;
+    return `<div class="card sal-chart"><div class="card-header"><div><h2 class="card-title">Salary vs bills</h2><p class="card-subtitle">${hasPay ? 'Tap a month to see its numbers' : 'Type your cutoffs below to compare with your bills'}</p></div></div>
+      <div class="sc-sum"><div><span><i class="b-pay"></i>Salary</span><b>${peso0(totPay)}</b></div><div><span><i class="b-bill"></i>Bills</span><b>${peso0(totBills)}</b></div><div><span>Left</span><b class="${totPay - totBills < 0 ? 'rose' : 'green'}">${peso0(totPay - totBills)}</b></div></div>
+      <div class="sal-svg" id="sal-svg"></div><div class="sc-tip" id="sc-tip" aria-live="polite"></div></div>`;
+  }
+  function drawSalaryChart() {
+    const box = $('sal-svg'), data = salaryChart.data; if (!box || !data) return;
+    const t = todayObj(), y = salaryChart.y, W = Math.max(280, Math.round(box.clientWidth || 600)), H = W < 500 ? 170 : 210, pL = 40, pR = 6, pT = 16, pB = 24;
+    const w = W - pL - pR, h = H - pT - pB, max = Math.max(1, ...data.map(x => Math.max(x.pay, x.bills)));
+    const nice = (() => { const p = Math.pow(10, Math.floor(Math.log10(max))), f = max / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; })();
+    const Y = v => pT + h - (v / nice) * h, step = w / 12, bw = Math.max(4, Math.min(16, step * .28)), gap = Math.max(2, bw * .25);
+    let svg = '';
+    [0, .5, 1].forEach(k => { const v = nice * k, yy = Y(v).toFixed(1); svg += `<line x1="${pL}" x2="${W - pR}" y1="${yy}" y2="${yy}" class="ch-grid"/><text x="${pL - 6}" y="${+yy + 4}" text-anchor="end" class="ch-lbl">${shortPHP(v)}</text>`; });
+    data.forEach((x, i) => {
+      const cx = pL + step * i + step / 2, cur = t.y === y && t.m === x.m, sel = salaryChart.sel === i;
+      const bar = (v, cls, x0) => { if (!v) return ''; const hh = Math.max(3, (v / nice) * h), r = Math.min(bw / 2, 5); return `<path class="${cls}" d="M${x0},${(pT + h).toFixed(1)}v${-(hh - r).toFixed(1)}a${r},${r} 0 0 1 ${r},${-r}h${(bw - 2 * r).toFixed(1)}a${r},${r} 0 0 1 ${r},${r}v${(hh - r).toFixed(1)}z"/>`; };
+      svg += `<g class="sc-m ${cur ? 'cur' : ''} ${sel ? 'sel' : ''}" onclick="pickSalMonth(${i})">
+        <rect x="${(cx - step / 2).toFixed(1)}" y="${pT - 6}" width="${step.toFixed(1)}" height="${h + pB + 6}" class="sc-hit"/>
+        ${bar(x.pay, 'b-pay', (cx - gap / 2 - bw).toFixed(1))}${bar(x.bills, 'b-bill', (cx + gap / 2).toFixed(1))}
+        <text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" class="ch-lbl sc-ml">${MON[x.m]}</text></g>`;
+    });
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="width:100%;height:auto;display:block;overflow:visible" role="img" aria-label="Salary and bills per month in ${y}">${svg}</svg>`;
+    showSalTip();
+  }
+  function pickSalMonth(i) { salaryChart.sel = salaryChart.sel === i ? null : i; buzz(); drawSalaryChart(); }
+  function showSalTip() {
+    const el = $('sc-tip'), d = salaryChart.data; if (!el || !d) return;
+    const i = salaryChart.sel; if (i == null) { el.innerHTML = ''; el.classList.remove('on'); return; }
+    const x = d[i], left = x.pay - x.bills;
+    el.innerHTML = `<b>${MONTHS[x.m]}</b><span><i class="b-pay"></i>Salary ${php(x.pay)}</span><span><i class="b-bill"></i>Bills ${php(x.bills)}</span><span class="${left < 0 ? 'rose' : 'green'}">Left ${php(left)}</span>`;
+    el.classList.add('on');
   }
   function renderSalary() {
     const y = ui.year, rows = state.salaries[y], t = todayObj();
@@ -2539,7 +2601,7 @@
     $('sal-month').textContent = php(active ? total / active : 0);
     $('sal-ytd-l').textContent = 'Total ' + y; const th = $('sal-title-h'); if (th) th.textContent = 'Salary ' + y;
     $('sal-ytd').textContent = php(total);
-    const ch = document.querySelector('.sal-chart'); if (ch) ch.outerHTML = salaryChart(y);
+    const ch = document.querySelector('.sal-chart'); if (ch) { ch.outerHTML = salaryChart(y); drawSalaryChart(); }
   }
 
   /* =====================================================================
@@ -2878,8 +2940,12 @@
         <div class="hint">Holidays use fixed dates + Holy Week. Movable ones (Eid, Chinese New Year, special days) depend on yearly proclamations — add them as Events if needed.</div>
       </div>
       <div class="set-section"><div class="set-title">Backup &amp; data</div>
-        <div class="btn-row"><button type="button" class="btn" onclick="exportCSV()">Export CSV</button><button type="button" class="btn" onclick="exportJSON()">Backup (.json)</button><button type="button" class="btn" onclick="$('restore-file').click()">Restore backup</button></div>
-        <button type="button" class="btn btn-danger" onclick="resetAll()">Reset everything to defaults</button>
+        <div class="set-list">
+          <button type="button" class="set-item" onclick="exportCSV()"><span class="si-ic" style="--hc:#5f7f55">${IC('M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M8 13h8M8 17h8M12 11v8')}</span><span class="si-t"><b>Export to spreadsheet</b><em>All bills and entries as a CSV file</em></span><span class="si-go" aria-hidden="true">›</span></button>
+          <button type="button" class="set-item" onclick="exportJSON()"><span class="si-ic" style="--hc:#3f6e9e">${IC('M12 3v12M7 10l5 5 5-5M5 21h14')}</span><span class="si-t"><b>Download a backup</b><em>Everything in one file you can keep</em></span><span class="si-go" aria-hidden="true">›</span></button>
+          <button type="button" class="set-item" onclick="$('restore-file').click()"><span class="si-ic" style="--hc:#c2650f">${IC('M12 21V9M7 14l5-5 5 5M5 3h14')}</span><span class="si-t"><b>Restore a backup</b><em>Replace everything with a saved backup file</em></span><span class="si-go" aria-hidden="true">›</span></button>
+        </div>
+        <button type="button" class="set-danger" onclick="resetAll()">${IC('M3 12a9 9 0 1 0 3-6.7M3 4v5h5')}Reset everything to defaults</button>
       </div>
       <div class="hint" style="text-align:center">Grelle · made with 💚 for Grethel</div>`;
     showSheet();
