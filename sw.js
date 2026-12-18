@@ -1,5 +1,5 @@
 // Grelle: lets the app open even with no signal. Data itself syncs with Google Sheets.
-const CACHE = 'grelle-v26.12.18-1315';
+const CACHE = 'grelle-v26.12.18-1445';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './fonts/bricolage.woff2', './fonts/figtree-400.woff2', './fonts/figtree-500.woff2', './fonts/figtree-600.woff2', './fonts/figtree-700.woff2', './fonts/figtree-800.woff2'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

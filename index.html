@@ -961,7 +961,10 @@
 
     /* ---------- Others: tile hub ---------- */
     .hub-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    @media (min-width: 760px) { .hub-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+    @media (min-width: 760px) { .hub-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .hub-link { color: var(--ink); }
+    .hub em.hub-go { font-family: inherit; font-size: 15px; font-weight: 700; color: var(--hc); }
+    .list-date { font-size: 11.5px; font-weight: 600; color: var(--muted, #8a7a72); margin-bottom: 1px; }
     .hub { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 12px 11px; border: 0; border-radius: 18px; background: var(--sheet); box-shadow: var(--lift); color: var(--ink); text-align: left; cursor: pointer; min-width: 0; transition: transform .12s var(--ease), background-color .2s; }
     .hub i { width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center; background: color-mix(in srgb, var(--hc) 14%, transparent); color: var(--hc); }
     .hub i svg { width: 19px; height: 19px; }
@@ -1518,8 +1521,10 @@
     buy: { label: 'To buy', ph: 'Something to buy…', done: 'Bought', icon: '🛍️', empty: 'Your shopping list is empty.' },
     try: { label: 'To try', ph: 'A food, café, hobby to try…', done: 'Tried', icon: '✨', empty: 'Nothing to try yet.' },
     place: { label: 'Places to visit', ph: 'A place you want to go…', done: 'Visited', icon: '📍', empty: 'No places yet.' },
-    fav: { label: 'Favorites', ph: 'A favorite thing, song, food…', done: '', icon: '♥', empty: 'No favorites yet.' }
+    fav: { label: 'Favorites', ph: 'A favorite thing, song, food…', done: '', icon: '♥', empty: 'No favorites yet.' },
+    grat: { label: 'Gratitude Log', ph: 'Something you\'re thankful for…', done: '', icon: '🌷', empty: 'Nothing logged yet. What made you smile today?', mark: '🌷', dated: true }
   };
+  const KARAOKE_URL = 'https://cjpmaranan.github.io/karaoke/';
   const NOTE_COLORS = { yellow: '#fef9c3', green: '#dcfce7', blue: '#dbeafe', pink: '#fce7f3', purple: '#ede9fe', white: '#ffffff' };
 
   /* =====================================================================
@@ -2782,7 +2787,7 @@
       <div class="todo-text ${n.done ? 'done' : ''}">${esc(n.title)}</div>${chip}
       <button type="button" class="x-btn" style="height:30px;width:30px" aria-label="Delete" onclick="deleteNote('${n.id}')">&times;</button></div>`;
   }
-  const OTHER_TABS = [['notes', 'Notes', '✎'], ['todos', 'To-do', '✓'], ['buy', 'To buy', '🛍️'], ['try', 'To try', '✨'], ['place', 'Places to visit', '📍'], ['fav', 'Favorites', '♥']];
+  const OTHER_TABS = [['notes', 'Notes', '✎'], ['todos', 'To-do', '✓'], ['buy', 'To buy', '🛍️'], ['try', 'To try', '✨'], ['place', 'Places to visit', '📍'], ['fav', 'Favorites', '♥'], ['grat', 'Gratitude Log', '🌷']];
   const IC = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const HUB = {
     notes: ['Notes', IC('M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4'), '#b5737a'],
@@ -2790,12 +2795,13 @@
     buy: ['To buy', IC('M6 7h12l-1 13H7zM9 7a3 3 0 0 1 6 0'), '#c2650f'],
     try: ['To try', IC('M12 3l2.2 5.4L20 9l-4.4 3.8L17 19l-5-3-5 3 1.4-6.2L4 9l5.8-.6z'), '#8a6d1d'],
     place: ['Places', IC('M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z'), '#3f6b4f'],
-    fav: ['Favorites', IC('M12 20s-7.5-4.6-9.3-9.2C1.5 7.6 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.5 3.1 4.3 6.3C19.5 15.4 12 20 12 20z'), '#a1252b']
+    fav: ['Favorites', IC('M12 20s-7.5-4.6-9.3-9.2C1.5 7.6 3.6 4.5 7 4.5c2 0 3.5 1.1 5 3 1.5-1.9 3-3 5-3 3.4 0 5.5 3.1 4.3 6.3C19.5 15.4 12 20 12 20z'), '#a1252b'],
+    grat: ['Gratitude', IC('M12 21V11M12 11c-3.5 0-5.5-2.4-5.5-6 2.6 0 4.6 1 5.5 3 .9-2 2.9-3 5.5-3 0 3.6-2 6-5.5 6zM8 16c-2 0-3.5-1-4-3 2 0 3.3.6 4 2M16 16c2 0 3.5-1 4-3-2 0-3.3.6-4 2'), '#b5737a']
   };
   function listRow(n) {
     const k = LIST_KINDS[n.kind];
-    return `<div class="todo-row">${k.done ? `<button type="button" class="check ${n.done ? 'on' : ''}" aria-label="${k.done}" title="${k.done}" onclick="toggleTodo('${n.id}')">${n.done ? '✓' : ''}</button>` : '<span class="fav-ic">♥</span>'}
-      <div class="todo-text ${n.done ? 'done' : ''}">${esc(n.title)}${n.body ? `<div class="list-note">${esc(n.body)}</div>` : ''}</div>
+    return `<div class="todo-row">${k.done ? `<button type="button" class="check ${n.done ? 'on' : ''}" aria-label="${k.done}" title="${k.done}" onclick="toggleTodo('${n.id}')">${n.done ? '✓' : ''}</button>` : `<span class="fav-ic">${k.mark || '♥'}</span>`}
+      <div class="todo-text ${n.done ? 'done' : ''}">${k.dated && n.updated ? `<div class="list-date">${new Date(n.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</div>` : ''}${esc(n.title)}${n.body ? `<div class="list-note">${esc(n.body)}</div>` : ''}</div>
       <button type="button" class="x-btn" style="height:30px;width:30px" aria-label="Delete" onclick="deleteNote('${n.id}')">&times;</button></div>`;
   }
   function quickAdd(kind) {
@@ -2814,7 +2820,7 @@
       const c = k === 'notes' ? state.notes.filter(n => n.kind === 'note').length : state.notes.filter(n => n.kind === (k === 'todos' ? 'todo' : k) && !n.done).length;
       const h = HUB[k];
       return `<button type="button" role="tab" aria-selected="${ui.notesView === k}" aria-label="${l}${c ? ', ' + c : ''}" class="hub ${ui.notesView === k ? 'active' : ''}" style="--hc:${h[2]}" onclick="setNotesView('${k}')"><i>${h[1]}</i><b>${h[0]}</b><em>${c || ''}</em></button>`;
-    }).join('');
+    }).join('') + `<a class="hub hub-link" style="--hc:#7a3d8f;text-decoration:none" href="${KARAOKE_URL}" target="_blank" rel="noopener" aria-label="Karaoke (opens the karaoke app)"><i>${IC('M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z')}</i><b>Karaoke</b><em class="hub-go" aria-hidden="true">↗</em></a>`;
     $('note-new').classList.toggle('hidden', ui.notesView !== 'notes');
     const q = (ui.noteQuery || '').toLowerCase().trim();
     const match = n => !q || (n.title + ' ' + n.body).toLowerCase().indexOf(q) >= 0;
