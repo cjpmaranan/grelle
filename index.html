@@ -2919,7 +2919,7 @@
 </div>
       </div>
       ${connected && PIN_ON ? `<div class="set-section"><div class="set-title">Security</div>
-        <div class="set-list"><button type="button" class="set-item" onclick="changePinStart()"><span class="si-ic" style="--hc:#4a2e25">${IC('M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3')}</span><span class="si-t"><b>Change PIN</b><em>${ui.pin === '0000' ? 'Still the default 0000. Choose your own.' : 'The 4-digit PIN that opens Grelle'}</em></span><span class="si-go" aria-hidden="true">›</span></button></div></div>` : ''}
+        <div class="set-list"><button type="button" class="set-item" onclick="changePinStart()"><span class="si-ic" style="--hc:#4a2e25">${IC('M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3')}</span><span class="si-t"><b>Change PIN</b><em>The 4-digit PIN that opens Grelle</em></span><span class="si-go" aria-hidden="true">›</span></button></div></div>` : ''}
       <div class="set-section"><div class="set-title">Email reminders</div>
         <div class="hint">Every morning, Google emails you bills due soon, overdue bills, events, reminders &amp; to-dos. Works even when the app is closed.</div>
         <div class="grid-2">
@@ -3034,7 +3034,7 @@
   }
   function setPinMode(m) {
     if (m) pinUI.mode = m;
-    const t = { enter: ['Enter your PIN', pinUI.isDefault ? 'First time? The PIN is 0000. You can change it in Settings.' : 'Only once on this phone.'], create: ['Create a 4-digit PIN', 'You\'ll use it to open Grelle on each phone.'], confirm: ['Type it again', 'To make sure it\'s right.'] }[pinUI.mode];
+    const t = { enter: ['Enter your PIN', 'Only once on this phone.'], create: ['Create a 4-digit PIN', 'You\'ll use it to open Grelle on each phone.'], confirm: ['Type it again', 'To make sure it\'s right.'] }[pinUI.mode];
     $('pin-title').textContent = m === null ? 'Grelle' : t[0]; $('pin-sub').textContent = m === null ? 'Connecting…' : t[1];
     drawDots();
   }
@@ -3071,7 +3071,6 @@
     $('sheet-body').innerHTML = `<div class="field"><label class="field-label" for="cp-old">Current PIN</label><input type="password" inputmode="numeric" maxlength="4" id="cp-old" class="input" autocomplete="off" /></div>
       <div class="field"><label class="field-label" for="cp-new">New 4-digit PIN</label><input type="password" inputmode="numeric" maxlength="4" id="cp-new" class="input" autocomplete="off" /></div>
       <div class="field"><label class="field-label" for="cp-new2">Type the new PIN again</label><input type="password" inputmode="numeric" maxlength="4" id="cp-new2" class="input" autocomplete="off" /></div>
-      <div class="hint">If you haven't changed it before, the current PIN is 0000.</div>
       <button type="button" class="btn btn-primary btn-block" onclick="changePinSave()">Save new PIN</button>`;
     showSheet(); setTimeout(() => $('cp-old') && $('cp-old').focus(), 60);
   }
@@ -3079,7 +3078,6 @@
     const o = $('cp-old').value.trim(), n = $('cp-new').value.trim();
     if (!/^\d{4}$/.test(n)) { toast('The new PIN must be 4 numbers'); return; }
     if (n !== $('cp-new2').value.trim()) { toast('The new PINs don\'t match'); return; }
-    if (n === '0000') { toast('Choose a PIN other than 0000'); return; }
     Backend.call('changePin', n, o).then(() => { ui.pin = n; saveUI(); closeSheet(); toast('PIN changed. Other phones will ask for the new one.'); })
       .catch(e => toast(e.auth ? 'Current PIN is wrong' : e.message));
   }
