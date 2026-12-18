@@ -1297,6 +1297,19 @@
     .set-danger svg { width: 17px; height: 17px; }
     .set-danger:hover, .set-danger:active { background: var(--blush-bg); }
 
+    /* audit Dec 18: bigger touch areas, no iOS zoom on focus */
+    .peso-wrap input, .acc-amt input { align-self: stretch; height: auto; }
+    .due-box input { flex: 1; align-self: stretch; height: auto; }
+    .peso-wrap, .acc-amt, .due-box { cursor: text; }
+    .bal-date input { font-size: 16px; }
+    .year-seg button { min-height: 34px; }
+    @media (max-width: 440px) { .sync-pill::after { content: ''; position: absolute; inset: -10px; border-radius: 50%; } }
+    .check { position: relative; }
+    .check::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; }
+    .x-btn { position: relative; }
+    .x-btn::after { content: ''; position: absolute; inset: -4px; border-radius: 999px; }
+    .pay-hist button { position: relative; }
+    .pay-hist button::after { content: ''; position: absolute; inset: -7px; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
@@ -2271,7 +2284,13 @@
     const over = () => cells.some(c => c.scrollHeight > c.clientHeight + 1);
     g.classList.remove('no-amt'); cells.forEach(c => c.classList.remove('crowded'));
     g.style.setProperty('--rowh', rowH + 'px'); g.style.setProperty('--pfs', fs + 'px');
-    const shrink = to => { while (over() && fs > to) { fs = Math.round((fs - .5) * 2) / 2; g.style.setProperty('--pfs', fs + 'px'); } };
+    // binary search the biggest size (half-pixel steps) that fits: ~3 layout passes instead of up to 8
+    const shrink = to => {
+      if (!over() || fs <= to) return;
+      let lo = Math.round(to * 2), hi = Math.round(fs * 2) - 1;
+      while (lo < hi) { const mid = (lo + hi + 1) >> 1; g.style.setProperty('--pfs', mid / 2 + 'px'); if (over()) hi = mid - 1; else lo = mid; }
+      fs = lo / 2; g.style.setProperty('--pfs', fs + 'px');
+    };
     if (!phone) { shrink(min); while (over() && rowH < 240) { rowH += 4; g.style.setProperty('--rowh', rowH + 'px'); } return; }
     // Phones never scroll the month: shrink text, then drop amounts in crowded months (they show when you tap the day),
     // and as a last resort mark the few still-full days so their last line fades out
@@ -2879,7 +2898,7 @@
   function renderNoteSheet() {
     const d = noteDraft;
     $('sheet-body').innerHTML = `
-      <input type="text" id="n-title" class="input" placeholder="Title" value="${esc(d.title)}" style="font-weight:800;font-size:15px" />
+      <input type="text" id="n-title" class="input" placeholder="Title" value="${esc(d.title)}" style="font-weight:800;font-size:16px" />
       <textarea id="n-body" class="textarea note-ta" style="min-height:200px;background:${NOTE_COLORS[d.color]}" placeholder="Write anything… lists, plans, passwords hint, grocery…">${esc(d.body)}</textarea>
       <div class="set-row note-opts"><div class="swatches">${Object.keys(NOTE_COLORS).map(c => `<button type="button" class="swatch ${d.color === c ? 'active' : ''}" style="background:${NOTE_COLORS[c]}" aria-label="${c}" onclick="noteColor('${c}')"></button>`).join('')}</div>
         <label class="pin-tg">Pin<span class="switch"><input type="checkbox" id="n-pin" ${d.pinned ? 'checked' : ''} /><i></i></span></label></div>
@@ -3087,6 +3106,12 @@
     Backend.call('changePin', n, o).then(() => { ui.pin = n; saveUI(); closeSheet(); toast('PIN changed. Other phones will ask for the new one.'); })
       .catch(e => toast(e.auth ? 'Current PIN is wrong' : e.message));
   }
+  // tapping anywhere on an amount box (the ₱ sign, padding) focuses its input
+  document.addEventListener('pointerdown', e => {
+    const box = e.target.closest && e.target.closest('.peso-wrap, .acc-amt, .due-box');
+    if (!box || e.target.tagName === 'INPUT') return;
+    const inp = box.querySelector('input'); if (inp) { e.preventDefault(); inp.focus(); }
+  });
   function hideSplash() { const s = $('splash'); if (s) s.classList.add('gone'); }
   function boot() {
     loadLocal(); applyTheme();
